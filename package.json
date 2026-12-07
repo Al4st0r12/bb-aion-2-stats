@@ -8,8 +8,8 @@
   "scripts": {
     "build:api": "tsc --target ES2022 --module ES2022 --moduleResolution Bundler --lib ES2022,DOM --types node --strict --skipLibCheck --outDir build src/aion2-api.ts src/profile-image-api.ts",
     "start": "npm run build:api && electron .",
-    "dist:installer": "npm run build:api && electron-builder --win nsis",
-    "dist:portable": "npm run build:api && electron-builder --win portable"
+    "dist:installer": "npm run build:api && electron-builder --win nsis --publish never",
+    "dist:portable": "npm run build:api && electron-builder --win portable --publish never"
   },
   "dependencies": {},
   "devDependencies": {
