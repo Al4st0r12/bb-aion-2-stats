@@ -19,12 +19,19 @@ const classIcons = {
   sorcerer: "class_icon_sorcerer.png", zauberer: "class_icon_sorcerer.png",
   templar: "class_icon_templar.png", templer: "class_icon_templar.png"
 };
+const equipmentSlotNames = {
+  amulet: "Amulett", belt: "Gürtel", boots: "Stiefel", bracelet1: "Armband 1", bracelet2: "Armband 2",
+  cape: "Umhang", earring1: "Ohrring 1", earring2: "Ohrring 2", gloves: "Handschuhe", helmet: "Helm",
+  mainhand: "Hauptwaffe", necklace: "Halskette", pants: "Beine", ring1: "Ring 1", ring2: "Ring 2",
+  rune1: "Rune 1", rune2: "Rune 2", shoulder: "Schulter", subhand: "Nebenhand", torso: "Brust"
+};
 let settings = null;
 let activeProfileId = null;
 let eventSchedule = null;
 let lookupBusy = false;
 let visibleProfileKey = "";
 let audioContext = null;
+let equipmentDetailRequestToken = 0;
 const profileRefreshTimers = new Map();
 const backgroundRefreshIds = new Set();
 
@@ -56,6 +63,9 @@ function setProfileState(text, state) {
 
 function clearStats() {
   visibleProfileKey = "";
+  equipmentDetailRequestToken += 1;
+  const equipmentDialog = document.getElementById("equipment-dialog");
+  if (equipmentDialog.open) equipmentDialog.close();
   document.getElementById("character-name").textContent = "Noch kein Profil";
   document.getElementById("character-meta").textContent = "Charakterdaten eintragen";
   document.getElementById("combat-power").textContent = "—";
@@ -65,12 +75,18 @@ function clearStats() {
   const avatar = document.getElementById("profile-avatar");
   avatar.src = "../assets/brand/logo.png";
   avatar.alt = "BB-AION 2 Stats";
+  renderEquipment(null);
   setProfileState("BEREIT", "idle");
 }
 
 function renderStats(stats, fetchedAt, cached) {
   if (!stats) return;
   const identity = [stats.region, stats.serverName, stats.name].join(":").toLocaleLowerCase();
+  if (visibleProfileKey && visibleProfileKey !== identity) {
+    equipmentDetailRequestToken += 1;
+    const equipmentDialog = document.getElementById("equipment-dialog");
+    if (equipmentDialog.open) equipmentDialog.close();
+  }
   visibleProfileKey = identity;
   document.getElementById("character-name").textContent = stats.name;
   document.getElementById("character-meta").textContent = [stats.className, stats.level > 0 ? "Level " + stats.level : "", stats.serverName].filter(Boolean).join(" · ");
@@ -83,6 +99,7 @@ function renderStats(stats, fetchedAt, cached) {
   const avatar = document.getElementById("profile-avatar");
   avatar.src = icon ? "../assets/aion2/" + icon : "../assets/brand/logo.png";
   avatar.alt = icon ? "Klassenicon: " + stats.className : "BB-AION 2 Stats";
+  renderEquipment(stats);
   if (stats.profileImageUrl) {
     const expected = identity;
     void api.loadProfileImage(stats.profileImageUrl).then(function(result) {
@@ -93,6 +110,172 @@ function renderStats(stats, fetchedAt, cached) {
     });
   }
   setProfileState(cached ? "LETZTER STAND" : "PROFIL GELADEN", cached ? "error" : "online");
+}
+
+function gradeKey(value) {
+  return String(value || "").toLocaleLowerCase().replace(/[^a-z]/g, "");
+}
+
+function localizedEquipmentSlot(value) {
+  const raw = String(value || "").trim();
+  const key = raw.toLocaleLowerCase().replace(/[\s_-]/g, "");
+  const arcana = key.match(/^arcana(\d*)$/);
+  if (arcana) return "Arkane Karte" + (arcana[1] ? " " + arcana[1] : "");
+  return equipmentSlotNames[key] || raw || "Ausrüstung";
+}
+
+function renderEquipment(stats) {
+  const grid = document.getElementById("equipment-grid");
+  const count = document.getElementById("equipment-count");
+  const status = document.getElementById("equipment-status");
+  grid.replaceChildren();
+  if (!stats) {
+    count.textContent = "PROFIL AUSWÄHLEN";
+    status.textContent = "Ausrüstung wird nach dem Laden eines öffentlichen Profils angezeigt.";
+    return;
+  }
+  const items = Array.isArray(stats.equipment) ? stats.equipment : [];
+  if (!stats.equipmentAvailable) {
+    count.textContent = "DERZEIT NICHT VERFÜGBAR";
+    status.textContent = "Der öffentliche Profildienst hat die Ausrüstung gerade nicht geliefert.";
+    return;
+  }
+  if (!items.length) {
+    count.textContent = "0 ITEMS";
+    status.textContent = "Im öffentlichen Charakterprofil ist aktuell keine Ausrüstung gelistet.";
+    return;
+  }
+  count.textContent = items.length + (items.length === 1 ? " ITEM" : " ITEMS");
+  status.textContent = "Item auswählen, um Verstärkung, Werte und eingesetzte Steine anzusehen.";
+  for (const item of items) {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "equipment-item grade-" + gradeKey(item.grade);
+    tile.disabled = !Number.isSafeInteger(item.slotPos) || !item.id;
+    const slotLabel = localizedEquipmentSlot(item.slotPosName);
+    tile.title = [slotLabel, item.name, item.enchantLevel > 0 ? "+" + item.enchantLevel : "", item.grade].filter(Boolean).join(" · ");
+
+    const iconFrame = document.createElement("span");
+    iconFrame.className = "equipment-item-icon";
+    const fallback = document.createElement("span");
+    fallback.className = "equipment-item-fallback";
+    fallback.textContent = "✦";
+    const image = document.createElement("img");
+    image.alt = "";
+    image.hidden = true;
+    iconFrame.append(fallback, image);
+    if (item.iconUrl) {
+      void api.loadProfileImage(item.iconUrl).then(function(result) {
+        if (result.ok && tile.isConnected) {
+          image.src = result.dataUri;
+          image.hidden = false;
+          fallback.hidden = true;
+        }
+      });
+    }
+
+    const copy = document.createElement("span");
+    copy.className = "equipment-item-copy";
+    const slot = document.createElement("span");
+    slot.className = "equipment-item-slot";
+    slot.textContent = slotLabel;
+    const name = document.createElement("strong");
+    name.className = "equipment-item-name";
+    name.textContent = item.name;
+    const meta = document.createElement("span");
+    meta.className = "equipment-item-meta";
+    meta.textContent = [item.enchantLevel > 0 ? "+" + item.enchantLevel : "", item.grade].filter(Boolean).join(" · ") || "Itemdetails";
+    copy.append(slot, name, meta);
+    tile.append(iconFrame, copy);
+    tile.addEventListener("click", function() { void showEquipmentDetails(item); });
+    grid.append(tile);
+  }
+}
+
+function fillEquipmentDetailList(id, values, emptyText) {
+  const list = document.getElementById(id);
+  list.replaceChildren();
+  if (!Array.isArray(values) || !values.length) {
+    const empty = document.createElement("li");
+    empty.className = "equipment-detail-empty";
+    empty.textContent = emptyText || "Keine öffentlichen Angaben";
+    list.append(empty);
+    return;
+  }
+  for (const value of values) {
+    const row = document.createElement("li");
+    row.className = "equipment-detail-row";
+    const name = document.createElement("span");
+    name.textContent = value.name || "Wert";
+    row.append(name);
+    const displayValue = value.minValue && value.minValue !== value.value
+      ? value.minValue + " – " + (value.value || "")
+      : value.value;
+    if (displayValue) {
+      const number = document.createElement("strong");
+      number.textContent = displayValue;
+      row.append(number);
+    }
+    if (value.extra) {
+      const extra = document.createElement("small");
+      extra.textContent = value.extra;
+      row.append(extra);
+    }
+    list.append(row);
+  }
+}
+
+async function showEquipmentDetails(item) {
+  const profileId = activeProfileId;
+  const requestToken = ++equipmentDetailRequestToken;
+  const dialog = document.getElementById("equipment-dialog");
+  const title = document.getElementById("equipment-dialog-title");
+  const image = document.getElementById("equipment-detail-image");
+  const fallback = document.getElementById("equipment-detail-fallback");
+  const slot = document.getElementById("equipment-detail-slot");
+  const grade = document.getElementById("equipment-detail-grade");
+  const state = document.getElementById("equipment-detail-state");
+  title.textContent = item.name;
+  slot.textContent = [localizedEquipmentSlot(item.slotPosName), item.enchantLevel > 0 ? "+" + item.enchantLevel : ""].filter(Boolean).join(" · ");
+  grade.textContent = item.grade || "Ausrüstung";
+  document.getElementById("equipment-soul-bind").textContent = "";
+  image.hidden = true;
+  fallback.hidden = false;
+  image.removeAttribute("src");
+  if (item.iconUrl) {
+    void api.loadProfileImage(item.iconUrl).then(function(result) {
+      if (result.ok && requestToken === equipmentDetailRequestToken) {
+        image.src = result.dataUri;
+        image.hidden = false;
+        fallback.hidden = true;
+      }
+    });
+  }
+  for (const id of ["equipment-main-stats", "equipment-sub-stats", "equipment-gems", "equipment-skills"]) {
+    fillEquipmentDetailList(id, [], "Werte werden geladen …");
+  }
+  state.textContent = "Itemwerte werden aus dem öffentlichen AION-2-Profil geladen …";
+  if (!dialog.open) dialog.showModal();
+  try {
+    const result = await api.loadEquipmentDetails(profileId, item.slotPos);
+    if (requestToken !== equipmentDetailRequestToken || profileId !== activeProfileId) return;
+    if (!result.ok) {
+      state.textContent = result.error || "Die Itemwerte sind derzeit nicht verfügbar.";
+      for (const id of ["equipment-main-stats", "equipment-sub-stats", "equipment-gems", "equipment-skills"]) {
+        fillEquipmentDetailList(id, [], "Vom Profildienst nicht geliefert");
+      }
+      return;
+    }
+    const details = result.details || {};
+    fillEquipmentDetailList("equipment-main-stats", details.mainStats, "Keine Grundwerte geliefert");
+    fillEquipmentDetailList("equipment-sub-stats", details.subStats, "Keine Zusatzeffekte geliefert");
+    fillEquipmentDetailList("equipment-gems", [...(details.magicStones || []), ...(details.godStones || [])], "Keine Steine eingesetzt");
+    fillEquipmentDetailList("equipment-skills", details.subSkills, "Keine Fähigkeiten eingetragen");
+    document.getElementById("equipment-soul-bind").textContent = details.soulBindRate ? "Seelenbindung · " + details.soulBindRate : "";
+    state.textContent = "Angezeigte Werte stammen aus dem öffentlichen Charakterprofil.";
+  } catch {
+    if (requestToken === equipmentDetailRequestToken) state.textContent = "Die Itemwerte konnten nicht geladen werden. Bitte später erneut versuchen.";
+  }
 }
 
 function renderProfiles() {
@@ -446,6 +629,12 @@ form.addEventListener("submit", function(event) {
   void refreshProfile(true);
 });
 document.getElementById("refresh-button").addEventListener("click", function() { void refreshProfile(true); });
+document.getElementById("equipment-dialog-close").addEventListener("click", function() {
+  document.getElementById("equipment-dialog").close();
+});
+document.getElementById("equipment-dialog").addEventListener("click", function(event) {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
 regionField.addEventListener("change", async function() {
   void loadEventSchedule();
   if (nameField.value.trim()) await refreshProfile(false);
@@ -460,7 +649,10 @@ api.onProfileUpdated(function(update) {
   if (!settings || !update?.entry) return;
   const index = settings.profiles.findIndex(function(entry) { return entry.id === update.profileId; });
   if (index >= 0) settings.profiles[index] = update.entry;
-  if (update.profileId === activeProfileId) renderProfiles();
+  if (update.profileId === activeProfileId) {
+    renderProfiles();
+    if (update.entry.stats) renderStats(update.entry.stats, update.entry.fetchedAt, false);
+  }
 });
 api.onEventAlert(function(alert) {
   showEventToast(alert);

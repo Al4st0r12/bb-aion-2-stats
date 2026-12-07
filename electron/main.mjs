@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lookupCharacter } from "../build/aion2-api.js";
+import { lookupCharacter, lookupEquipmentDetails } from "../build/aion2-api.js";
 import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
 
@@ -443,6 +443,21 @@ ipcMain.handle("profile:lookup", async function(_event, input) {
 ipcMain.handle("profile:image", async function(_event, url) {
   try { return { ok: true, dataUri: await getProfileImageDataUri(String(url || "")) }; }
   catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Profilbild nicht verfügbar." }; }
+});
+
+ipcMain.handle("profile:equipment-details", async function(_event, input) {
+  const settings = await readSettings();
+  const entry = getEntry(settings, String(input?.profileId || ""));
+  const slotPos = Number(input?.slotPos);
+  if (!entry || !entry.stats || !Number.isSafeInteger(slotPos)) {
+    return { ok: false, error: "Dieses Ausrüstungsteil ist nicht verfügbar." };
+  }
+  try {
+    const details = await lookupEquipmentDetails(entry.stats, slotPos);
+    return { ok: true, details: details };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Die Itemwerte konnten nicht geladen werden." };
+  }
 });
 
 ipcMain.handle("events:get", async function(_event, region) { return getEventSchedule(String(region || "eu")); });

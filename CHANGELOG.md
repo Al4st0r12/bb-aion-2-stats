@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.1.0 – Ausrüstungsansicht
+
+- Aktuell ausgerüstete Items mit Spiel-Icons, Ausrüstungsplatz, Seltenheit und Verstärkungsstufe direkt unter den Charakterwerten anzeigen.
+- Itemdetails bei Bedarf öffnen: Grundwerte, Zusatzeffekte, eingesetzte Steine und Itemfähigkeiten, sofern vom öffentlichen Profil geliefert.
+- Ausrüstungsplätze für die deutsche Oberfläche benennen und die Dashboard-Vorschau aktualisieren.
+
 ## 1.0.0 – Erste öffentliche Version
 
 - Eigenständige Windows-Anwendung, getrennt vom Elgato Stream Deck Plugin.

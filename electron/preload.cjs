@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   saveProfile: function(profileId, profile) { return ipcRenderer.invoke("settings:save-profile", { profileId: profileId, profile: profile }); },
   lookupCharacter: function(profileId, profile) { return ipcRenderer.invoke("profile:lookup", { profileId: profileId, profile: profile }); },
   loadProfileImage: function(url) { return ipcRenderer.invoke("profile:image", url); },
+  loadEquipmentDetails: function(profileId, slotPos) { return ipcRenderer.invoke("profile:equipment-details", { profileId: profileId, slotPos: slotPos }); },
   loadEvents: function(region) { return ipcRenderer.invoke("events:get", region); },
   openOverlay: function(profileId) { return ipcRenderer.invoke("overlay:open", profileId); },
   closeOverlay: function(profileId) { return ipcRenderer.invoke("overlay:close", profileId); },

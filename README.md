@@ -1,23 +1,25 @@
 # BB-Aion 2 Stats
 
-Eigenständiges Desktopprogramm für Windows: Charakterwerte, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
+Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.0.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.1.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
-![BB-Aion 2 Stats – Dashboard mit Charakterwerten und Event-Zeitplan](docs/images/bb-aion-2-stats-dashboard.png)
+![BB-Aion 2 Stats – Dashboard mit Charakterwerten, aktueller Ausrüstung und Event-Zeitplan](docs/images/bb-aion-2-stats-dashboard.png)
 
 | Kompaktfenster | Benachrichtigungseinstellungen |
 | --- | --- |
 | ![Kompaktfenster mit immer sichtbaren Event-Timern](docs/images/bb-aion-2-stats-kompaktfenster.png) | ![Einstellungen für Events und Signalton](docs/images/bb-aion-2-stats-benachrichtigungen.png) |
 
-Die Screenshots stammen aus der Programmoberfläche. Sie verwenden **fiktive Beispieldaten** und zeigen keine echten Charakterwerte oder Live-Eventzeiten.
+Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeispielen**. Ausrüstung und Itemnamen dienen der Gestaltungsvorschau und zeigen keinen aktuellen Live-Stand eines Spielers.
 
 ## Funktionen
 
 - Mehrere Charakterprofile mit Region und optionalem Server speichern
 - Kampfkraft, Item-Level, Klasse, Level und öffentliches Profilbild anzeigen
+- Aktuell ausgerüstete Items mit Spiel-Icons, Verstärkungsstufe und Seltenheit im Dashboard ansehen
+- Item anklicken, um die vom öffentlichen Profil gelieferten Werte, Zusatzeffekte und Steine aufzurufen
 - Profilwerte automatisch aktualisieren und den letzten erfolgreichen Abruf lokal behalten
 - Für jedes Profil ein kleines, verschiebbares und in der Größe anpassbares Kompaktfenster öffnen
 - Deckkraft und Größe einstellen; Positionen werden gespeichert
@@ -27,7 +29,7 @@ Die Screenshots stammen aus der Programmoberfläche. Sie verwenden **fiktive Bei
 
 ## Installation
 
-1. Den [Installer der Version 1.0.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.0.0.exe) herunterladen.
+1. Den [Installer der Version 1.1.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.1.0.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
@@ -37,7 +39,7 @@ Das Programm benötigt weder das Stream Deck noch das Elgato Plugin. Windows kan
 
 ## Zeitplan und Daten
 
-Charakterdaten werden von öffentlichen AION-2-Profilinformationen gelesen. Die Profilauswahl und der letzte erfolgreiche Abruf bleiben lokal auf diesem PC. Das Programm liest weder den Spielprozess noch Kontozugangsdaten aus und erkennt nicht automatisch, welcher Charakter gerade im Spiel aktiv ist.
+Charakterdaten und Ausrüstung werden aus öffentlichen AION-2-Profilinformationen gelesen. Einzelne Itemdetails werden erst beim Anklicken abgerufen. Die Profilauswahl und der letzte erfolgreiche Abruf bleiben lokal auf diesem PC. Das Programm liest weder den Spielprozess noch Kontozugangsdaten aus und erkennt nicht automatisch, welcher Charakter gerade im Spiel aktiv ist. Die öffentliche Profilschnittstelle ist nicht als stabile API dokumentiert; einzelne Details können fehlen oder sich ändern.
 
 Die Event-Countdowns und Benachrichtigungen verwenden den eingebauten Zeitplan. Spontane Spieländerungen und Live-Ergebnisse werden nicht abgerufen; prüfe den tatsächlichen Eventstatus im Spiel.
 

@@ -9,6 +9,39 @@ export type CharacterStats = {
 	combatPower: number;
 	gearScore: number;
 	profileImageUrl?: string;
+	characterId: string;
+	serverId: string;
+	equipmentAvailable: boolean;
+	equipment: EquippedItem[];
+};
+
+export type EquippedItem = {
+	id: string;
+	slotPos: number | null;
+	slotPosName: string;
+	name: string;
+	grade: string;
+	enchantLevel: number;
+	exceedLevel: number;
+	itemLevel?: number;
+	iconUrl?: string;
+};
+
+export type EquipmentDetailLine = {
+	name: string;
+	value?: string;
+	minValue?: string;
+	extra?: string;
+	iconUrl?: string;
+};
+
+export type EquipmentItemDetails = {
+	mainStats: EquipmentDetailLine[];
+	subStats: EquipmentDetailLine[];
+	magicStones: EquipmentDetailLine[];
+	godStones: EquipmentDetailLine[];
+	subSkills: EquipmentDetailLine[];
+	soulBindRate?: string;
 };
 
 export type ProfileIssue = "missing-name" | "not-found" | "ambiguous" | "rate-limited" | "connection" | "timeout" | "unavailable" | "incomplete" | "rejected";
@@ -52,10 +85,18 @@ type CharacterResponse = {
 	};
 };
 
+type EquipmentResponse = {
+	equipmentList?: unknown[];
+	equipment?: { equipmentList?: unknown[] };
+	data?: { equipmentList?: unknown[]; equipment?: { equipmentList?: unknown[] } };
+};
+
 const USER_AGENT = "BBAION2StatsDesktop/1.0.0 (read-only public profile display)";
 const CACHE_TTL_MS = 60_000;
 const responseCache = new Map<string, { expiresAt: number; value: FetchedProfile }>();
 const inFlight = new Map<string, Promise<FetchedProfile>>();
+const equipmentDetailCache = new Map<string, { expiresAt: number; value: EquipmentItemDetails }>();
+const equipmentDetailInFlight = new Map<string, Promise<EquipmentItemDetails>>();
 
 function stripMarkup(value: string): string {
 	return value.replace(/<[^>]*>/g, "").trim();
@@ -102,7 +143,7 @@ function normalizeRegion(region: string): AionRegion {
 	return valid.includes(region as AionRegion) ? (region as AionRegion) : "eu";
 }
 
-function publicProfileImageUrl(value?: string): string | undefined {
+function publicImageUrl(value?: string): string | undefined {
 	if (!value) return undefined;
 	try {
 		const url = new URL(value);
@@ -112,6 +153,81 @@ function publicProfileImageUrl(value?: string): string | undefined {
 	} catch {
 		return undefined;
 	}
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+	return value !== null && typeof value === "object" && !Array.isArray(value)
+		? value as Record<string, unknown> : {};
+}
+
+function stringValue(value: unknown): string | undefined {
+	if (typeof value === "string" && value.trim()) return value.trim();
+	if (typeof value === "number" && Number.isFinite(value)) return String(value);
+	return undefined;
+}
+
+function numberValue(value: unknown): number | undefined {
+	if (typeof value === "number" && Number.isFinite(value)) return value;
+	if (typeof value === "string" && value.trim()) {
+		const parsed = Number(value);
+		if (Number.isFinite(parsed)) return parsed;
+	}
+	return undefined;
+}
+
+function imageValue(value: unknown): string | undefined {
+	const candidate = typeof value === "string" ? value : stringValue(asRecord(value).url);
+	return publicImageUrl(candidate);
+}
+
+function parseEquippedItem(value: unknown): EquippedItem | undefined {
+	const item = asRecord(value);
+	const name = stringValue(item.name);
+	if (!name) return undefined;
+	return {
+		id: stringValue(item.id ?? item.itemId) ?? "",
+		slotPos: numberValue(item.slotPos) ?? null,
+		slotPosName: stringValue(item.slotPosName ?? item.slotName) ?? "Ausrüstung",
+		name,
+		grade: stringValue(item.gradeName ?? item.grade) ?? "",
+		enchantLevel: numberValue(item.enchantLevel) ?? 0,
+		exceedLevel: numberValue(item.exceedLevel) ?? numberValue(item.exceedEnchantLevel) ?? 0,
+		itemLevel: numberValue(item.itemLevel ?? item.level),
+		iconUrl: imageValue(item.icon ?? item.iconUrl),
+	};
+}
+
+function detailLines(value: unknown): EquipmentDetailLine[] {
+	if (!Array.isArray(value)) return [];
+	return value.flatMap((entry): EquipmentDetailLine[] => {
+		const row = asRecord(entry);
+		const name = stringValue(row.name ?? row.desc ?? row.statName ?? row.type ?? row.id);
+		if (!name) return [];
+		const result: EquipmentDetailLine = { name };
+		const statValue = stringValue(row.value ?? row.level);
+		const minimum = stringValue(row.minValue);
+		const extra = stringValue(row.extra);
+		if (statValue) result.value = statValue;
+		if (minimum) result.minValue = minimum;
+		if (extra) result.extra = extra;
+		result.iconUrl = imageValue(row.icon ?? row.iconUrl);
+		return [result];
+	});
+}
+
+function parseEquipmentDetails(payload: unknown): EquipmentItemDetails {
+	const root = asRecord(payload);
+	const data = asRecord(root.data);
+	const nested = root.item ?? root.equipmentItem ?? root.detail ?? data.item ?? data.equipmentItem ?? data.detail ?? root.data ?? payload;
+	const item = asRecord(nested);
+	return {
+		mainStats: detailLines(item.mainStats ?? item.mainStatList ?? item.statList),
+		subStats: detailLines(item.subStats ?? item.subStatList),
+		magicStones: detailLines(item.magicStoneStat ?? item.magicStones ?? item.magicStoneList),
+		godStones: detailLines(item.godStoneStat ?? item.godStones ?? item.godStoneList),
+		subSkills: detailLines(item.subSkills ?? item.subSkillList),
+		soulBindRate: stringValue(item.soulBindRate),
+	};
 }
 
 async function lookupUncached(characterName: string, server: string, region: AionRegion): Promise<CharacterStats> {
@@ -169,6 +285,34 @@ async function lookupUncached(characterName: string, server: string, region: Aio
 		throw new ProfileLookupError("incomplete", "Im öffentlichen Profil fehlt das Item-Level. Versuche es später erneut.");
 	}
 
+	let equipmentAvailable = false;
+	let equipment: EquippedItem[] = [];
+	const equipmentUrl = new URL("https://aion2.plaync.com/api/character/equipment");
+	equipmentUrl.search = new URLSearchParams({
+		region,
+		lang: "en-US",
+		characterId,
+		serverId: String(match.serverId),
+	}).toString();
+	try {
+		const response = await getJson<EquipmentResponse>(equipmentUrl);
+		const outer = asRecord(response);
+		const nested = asRecord(outer.equipment);
+		const data = asRecord(outer.data);
+		const nestedData = asRecord(data.equipment);
+		const rows = Array.isArray(outer.equipmentList) ? outer.equipmentList
+			: Array.isArray(nested.equipmentList) ? nested.equipmentList
+				: Array.isArray(data.equipmentList) ? data.equipmentList
+					: Array.isArray(nestedData.equipmentList) ? nestedData.equipmentList : undefined;
+		if (rows) {
+			equipmentAvailable = true;
+			equipment = rows.map(parseEquippedItem).filter((item): item is EquippedItem => item !== undefined)
+				.sort((left, right) => (left.slotPos ?? Number.MAX_SAFE_INTEGER) - (right.slotPos ?? Number.MAX_SAFE_INTEGER));
+		}
+	} catch {
+		// Kampfkraft und Item-Level bleiben nutzbar, auch wenn der optionale Ausrüstungsabruf ausfällt.
+	}
+
 	return {
 		name: typeof profile.characterName === "string" && profile.characterName.trim() ? profile.characterName : stripMarkup(match.name!),
 		region,
@@ -177,8 +321,45 @@ async function lookupUncached(characterName: string, server: string, region: Aio
 		level: Number(profile.characterLevel) || 0,
 		combatPower: profile.combatPower,
 		gearScore,
-		profileImageUrl: publicProfileImageUrl(profile.profileImage),
+		profileImageUrl: publicImageUrl(profile.profileImage),
+		characterId,
+		serverId: String(match.serverId),
+		equipmentAvailable,
+		equipment,
 	};
+}
+
+export async function lookupEquipmentDetails(stats: CharacterStats, slotPos: number): Promise<EquipmentItemDetails> {
+	const item = stats.equipment.find((candidate) => candidate.slotPos === slotPos);
+	if (!item || !item.id || !stats.characterId || !stats.serverId) {
+		throw new ProfileLookupError("unavailable", "Die Detaildaten für dieses Ausrüstungsteil sind nicht verfügbar.");
+	}
+	const key = [stats.region, stats.characterId, stats.serverId, item.id, slotPos, item.enchantLevel, item.exceedLevel].join(":");
+	const cached = equipmentDetailCache.get(key);
+	if (cached && cached.expiresAt > Date.now()) return cached.value;
+	const existing = equipmentDetailInFlight.get(key);
+	if (existing) return existing;
+
+	const url = new URL("https://aion2.plaync.com/api/character/equipment/item");
+	url.search = new URLSearchParams({
+		region: stats.region,
+		lang: "en-US",
+		characterId: stats.characterId,
+		serverId: stats.serverId,
+		id: item.id,
+		slotPos: String(slotPos),
+		enchantLevel: String(item.enchantLevel),
+		exceedLevel: String(item.exceedLevel),
+	}).toString();
+	const pending = getJson<Record<string, unknown>>(url).then((response) => parseEquipmentDetails(response))
+		.then((details) => {
+			equipmentDetailCache.set(key, { expiresAt: Date.now() + 5 * 60_000, value: details });
+			if (equipmentDetailCache.size > 128) equipmentDetailCache.delete(equipmentDetailCache.keys().next().value!);
+			return details;
+		})
+		.finally(() => equipmentDetailInFlight.delete(key));
+	equipmentDetailInFlight.set(key, pending);
+	return pending;
 }
 
 export async function lookupCharacter(characterName: string, server: string, rawRegion: string): Promise<FetchedProfile> {
