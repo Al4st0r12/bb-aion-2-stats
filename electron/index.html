@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BB-AION 2 Stats</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="renderer.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../assets/brand/logo.png" alt="">
+      <div><p class="brand-kicker">DASHBOARD · DESKTOP</p><h1>BB-AION <span>2</span> STATS</h1></div>
+    </div>
+    <div class="top-actions">
+      <div id="connection-status" class="connection-badge" data-state="idle"><i></i><span>Noch nicht geprüft</span></div>
+      <button id="settings-open-button" class="icon-button" type="button" aria-label="Einstellungen öffnen" title="Einstellungen">⚙</button>
+      <button id="refresh-button" class="icon-button" type="button" aria-label="Charakter aktualisieren" title="Aktualisieren">↻</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro-row">
+      <div><div class="eyebrow"><span class="eyebrow-line"></span>DEIN AION-ÜBERBLICK</div><h2>Alles Wichtige.<br><em>Ein eigenes Fenster.</em></h2></div>
+      <p class="intro-copy">Charakterwerte, Profilbild und Event-Countdowns direkt auf dem Desktop – unabhängig vom Stream Deck.</p>
+    </section>
+
+    <section class="dashboard-grid">
+      <aside class="setup-panel panel">
+        <div class="panel-heading"><div><p class="section-label">PROFIL VERBINDEN</p><h3>Dein Charakter</h3></div><span class="step-number">01</span></div>
+        <div class="profiles-heading"><span>GESPEICHERTE PROFILE</span><button id="new-profile-button" class="small-add-button" type="button" title="Profil hinzufügen">＋ Profil</button></div>
+        <div id="profiles-list" class="profiles-list" aria-label="Gespeicherte Profile"></div>
+        <form id="profile-form">
+          <label for="profile-name">Charaktername</label>
+          <input id="profile-name" name="name" maxlength="60" autocomplete="off" placeholder="z. B. Al4st0r" required>
+          <div class="field-row">
+            <div class="field-wide"><label for="profile-server">Server</label><input id="profile-server" name="server" maxlength="80" autocomplete="off" placeholder="z. B. Lumiel"></div>
+            <div><label for="profile-region">Region</label><select id="profile-region" name="region"><option value="eu">Europa</option><option value="nae">Nordamerika Ost</option><option value="naw">Nordamerika West</option><option value="la">Südamerika</option><option value="as">Asien</option></select></div>
+          </div>
+          <label for="refresh-minutes">Aktualisierung</label>
+          <select id="refresh-minutes" name="refreshMinutes"><option value="1">Jede Minute</option><option value="5">Alle 5 Minuten</option><option value="10">Alle 10 Minuten</option><option value="15">Alle 15 Minuten</option></select>
+          <button class="primary-button" type="submit"><span>PROFIL LADEN</span><b>↗</b></button>
+        </form>
+        <div id="profile-message" class="message" role="status">Die Werte werden aus dem öffentlichen AION-2-Profil geladen.</div>
+        <div class="privacy-note"><span class="privacy-dot"></span><span>Die Auswahl wird nur auf diesem PC gespeichert.</span></div>
+      </aside>
+
+      <section class="character-panel panel">
+        <div class="character-heading">
+          <div class="avatar-frame"><img id="profile-avatar" src="../assets/brand/logo.png" alt="BB-AION 2 Stats"></div>
+          <div class="character-identity"><p class="section-label">AION 2 · CHARAKTER</p><h3 id="character-name">Noch kein Profil</h3><div id="character-meta" class="character-meta">Name und Region auswählen</div></div>
+          <div id="character-state" class="profile-state" data-state="idle"><i></i><span>BEREIT</span></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card combat"><div class="stat-label"><img src="../assets/aion2/profile_power_icon_pc.png" alt="">KAMPFKRAFT</div><div id="combat-power" class="stat-value">—</div><div class="stat-caption">Öffentlicher Profilwert</div></article>
+          <article class="stat-card gear"><div class="stat-label"><img src="../assets/aion2/profile_level_icon_pc.png" alt="">ITEM-LEVEL</div><div id="gear-score" class="stat-value">—</div><div class="stat-caption">Offizieller Gearscore-Wert</div></article>
+        </div>
+        <div class="character-footer"><span id="last-updated">LETZTER ABRUF · —</span><span id="server-region">SERVER · —</span></div>
+      </section>
+    </section>
+
+    <section class="events-section">
+      <div class="section-head"><div><p class="section-label">ZEITPLAN IM BLICK</p><h3>Die nächsten Events</h3></div><div class="schedule-label"><span></span><b id="event-region-label">EUROPA</b><i>GEPLANTE ZEITEN</i></div></div>
+      <div class="events-grid">
+        <article class="event-card shugo" data-event="shugo">
+          <div class="event-top"><img src="../assets/aion2/shugo_festa_icon.png" alt=""><span class="event-type">REGISTRIERUNG · 3 MIN.</span></div>
+          <h4>Shugo-Festival</h4><div class="event-timer" id="timer-shugo">--:--</div><div class="event-state" id="state-shugo">Zeitplan wird geladen</div><div class="event-footer" id="meta-shugo">EUROPA</div>
+        </article>
+        <article class="event-card invasion" data-event="invasion">
+          <div class="event-top"><img src="../assets/aion2/dimensional-invasion.png" alt=""><span class="event-type">BEITRITTSFENSTER · 3 MIN.</span></div>
+          <h4>Dimensionsüberfall</h4><div class="event-timer" id="timer-invasion">--:--</div><div class="event-state" id="state-invasion">Zeitplan wird geladen</div><div class="event-footer" id="meta-invasion">EUROPA</div>
+        </article>
+        <article class="event-card abyss" data-event="abyss">
+          <div class="event-top"><img src="../assets/aion2/abyss-corridor-icon.svg" alt=""><span class="event-type">ARTEFAKTKAMPF</span></div>
+          <h4>Abyss-Korridor</h4><div class="event-timer" id="timer-abyss">--:--</div><div class="event-state" id="state-abyss">Zeitplan wird geladen</div><div class="event-footer" id="meta-abyss">EUROPA · ZEITPLAN</div>
+        </article>
+      </div>
+      <p class="event-disclaimer">Die Eventzeiten folgen dem hinterlegten Zeitplan. Spontane Änderungen und Live-Ergebnisse werden nicht abgerufen.</p>
+    </section>
+    <footer><span>BB-AION 2 STATS · DESKTOP</span><span>ÖFFENTLICHE PROFILDATEN · NUR LESEND</span><a id="website-link" href="https://bbaion.nightclubcity.de/">BBAION WEBSITES ↗</a></footer>
+  </main>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-relevant="additions"></div>
+  <dialog id="settings-dialog" class="settings-dialog">
+    <div class="dialog-header"><div><p class="section-label">BB-AION 2 STATS</p><h2>Einstellungen</h2></div><button id="settings-close-button" class="dialog-close" type="button" aria-label="Schließen">×</button></div>
+    <div class="settings-content">
+      <section class="settings-group">
+        <h3>Event-Benachrichtigungen</h3>
+        <label class="toggle-row"><span>Benachrichtigungen aktiv</span><input id="notify-enabled" type="checkbox"></label>
+        <label class="toggle-row"><span>Shugo-Festival</span><input id="notify-shugo" type="checkbox"></label>
+        <label class="toggle-row"><span>Dimensionsüberfall</span><input id="notify-invasion" type="checkbox"></label>
+        <label class="toggle-row"><span>Abyss-Korridor</span><input id="notify-abyss" type="checkbox"></label>
+        <p class="settings-hint">Der Hinweis erscheint zum geplanten Start. Die Zeiten beruhen auf dem hinterlegten Event-Zeitplan.</p>
+      </section>
+      <section class="settings-group">
+        <h3>Ton</h3>
+        <label for="notification-sound">Benachrichtigungston</label>
+        <select id="notification-sound"><option value="bell">AION-Glocke</option><option value="crystal">Kristall</option><option value="deep">Tiefer Signalton</option><option value="custom">Eigene Audiodatei</option><option value="off">Ohne Ton</option></select>
+        <div class="sound-actions"><button id="choose-sound-button" class="secondary-button" type="button">Ton auswählen …</button><button id="test-sound-button" class="secondary-button" type="button">Test abspielen</button></div>
+        <div id="custom-sound-name" class="settings-hint">Kein eigener Ton ausgewählt</div>
+        <label for="notification-volume">Lautstärke <output id="volume-value">65 %</output></label>
+        <input id="notification-volume" class="range-input" type="range" min="0" max="100" value="65">
+      </section>
+    </div>
+    <div class="dialog-actions"><button id="settings-save-button" class="primary-button" type="button"><span>EINSTELLUNGEN SPEICHERN</span><b>✓</b></button></div>
+  </dialog>
+</body>
+</html>

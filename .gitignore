@@ -1,0 +1,19 @@
+# Dependencies and generated build output
+node_modules/
+build/
+release/
+win-unpacked/
+*.blockmap
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+settings.json
+*.log
+
+# Windows and editor files
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

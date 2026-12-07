@@ -1,0 +1,50 @@
+{
+  "name": "bb-aion-2-stats-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eigenständiges BB-AION-2-Stats-Programm für Windows",
+  "type": "module",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "build:api": "tsc --target ES2022 --module ES2022 --moduleResolution Bundler --lib ES2022,DOM --types node --strict --skipLibCheck --outDir build src/aion2-api.ts src/profile-image-api.ts",
+    "start": "npm run build:api && electron .",
+    "dist:installer": "npm run build:api && electron-builder --win nsis",
+    "dist:portable": "npm run build:api && electron-builder --win portable"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "24.0.0",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "typescript": "5.9.3"
+  },
+  "build": {
+    "appId": "de.nightclubcity.bbaion2stats",
+    "productName": "BB-AION 2 Stats",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "build/**/*",
+      "src/event-schedule.mjs",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/brand/app.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

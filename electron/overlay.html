@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BB-AION 2 Stats · Kompaktansicht</title>
+  <link rel="stylesheet" href="overlay.css">
+  <script defer src="overlay.js"></script>
+</head>
+<body>
+  <main class="overlay-card">
+    <header class="drag-strip">
+      <div class="avatar"><img id="overlay-avatar" src="../assets/brand/logo.png" alt=""></div>
+      <div class="identity"><span class="eyebrow">AION 2 · PROFIL</span><strong id="overlay-name">Profil wird geladen</strong><small id="overlay-meta">—</small></div>
+      <button id="overlay-settings-button" class="window-button no-drag" type="button" title="Deckkraft und Größe" aria-label="Deckkraft und Größe einstellen">⚙</button>
+      <button id="overlay-close-button" class="window-button close no-drag" type="button" title="Fenster ausblenden" aria-label="Fenster ausblenden">×</button>
+    </header>
+    <section class="stats">
+      <div class="stat combat"><span>KAMPFKRAFT</span><strong id="overlay-combat">—</strong></div>
+      <div class="divider"></div>
+      <div class="stat gear"><span>ITEM-LEVEL</span><strong id="overlay-gear">—</strong></div>
+    </section>
+    <section id="overlay-event-strip" class="event-strip" aria-label="Event-Countdowns">
+      <div class="mini-event shugo" role="group" aria-label="Shugo-Festival" title="Shugo-Festival">
+        <div class="mini-event-heading"><img src="../assets/aion2/shugo_festa_icon.png" alt=""><span>SHUGO</span></div>
+        <div class="mini-event-timing"><strong id="mini-timer-shugo">--:--</strong><small id="mini-state-shugo">START IN</small></div>
+      </div>
+      <div class="mini-event invasion" role="group" aria-label="Dimensionsüberfall" title="Dimensionsüberfall">
+        <div class="mini-event-heading"><img src="../assets/aion2/dimensional-invasion.png" alt=""><span>DIMENSION</span></div>
+        <div class="mini-event-timing"><strong id="mini-timer-invasion">--:--</strong><small id="mini-state-invasion">START IN</small></div>
+      </div>
+      <div class="mini-event abyss" role="group" aria-label="Abyss-Korridor" title="Abyss-Korridor">
+        <div class="mini-event-heading"><img src="../assets/aion2/abyss-corridor-icon.svg" alt=""><span>ABYSS</span></div>
+        <div class="mini-event-timing"><strong id="mini-timer-abyss">--:--</strong><small id="mini-state-abyss">START IN</small></div>
+      </div>
+    </section>
+    <footer><span id="overlay-server">SERVER · —</span><span id="overlay-updated">ABRUF · —</span></footer>
+    <section id="overlay-settings" class="overlay-settings" hidden>
+      <label><span>Deckkraft</span><input id="overlay-opacity" type="range" min="45" max="100" value="90"><output id="opacity-value">90 %</output></label>
+      <label><span>Breite</span><input id="overlay-width" type="range" min="320" max="800" step="10" value="400"><output id="width-value">400 px</output></label>
+      <label><span>Höhe</span><input id="overlay-height" type="range" min="150" max="500" step="10" value="172"><output id="height-value">172 px</output></label>
+      <div class="settings-actions"><small>Fenster am oberen Rand ziehen. Größe auch direkt an der Ecke ändern.</small><button id="overlay-save-button" type="button">Speichern</button></div>
+    </section>
+    <div id="overlay-toast" class="overlay-toast" hidden></div>
+  </main>
+</body>
+</html>

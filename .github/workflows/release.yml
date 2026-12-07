@@ -1,0 +1,53 @@
+name: Build and publish Windows release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Windows installer
+        run: npm run dist:installer
+
+      - name: Prepare release files
+        id: files
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $source = "release/BB-AION 2 Stats Setup $version.exe"
+          $installer = "release/BB-AION-2-Stats-Setup-$version.exe"
+          $notes = "release-notes/v$version.md"
+          if (-not (Test-Path $source)) { throw "Installer not found: $source" }
+          if (-not (Test-Path $notes)) { throw "Release notes not found: $notes" }
+          Move-Item -LiteralPath $source -Destination $installer -Force
+          "installer=$installer" >> $env:GITHUB_OUTPUT
+          "notes=$notes" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: BB-Aion 2 Stats v${{ steps.files.outputs.version }}
+          body_path: ${{ steps.files.outputs.notes }}
+          files: ${{ steps.files.outputs.installer }}
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
