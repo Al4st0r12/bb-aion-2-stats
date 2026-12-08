@@ -54,6 +54,8 @@
         <nav class="view-tabs" role="tablist" aria-label="Charakterbereiche">
           <button id="overview-tab" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="dashboard-view" data-view="dashboard">Übersicht</button>
           <button id="history-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="history-view" data-view="history">Charakterverlauf</button>
+          <button id="compare-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="compare-view" data-view="compare">Vergleich</button>
+          <button id="workspace-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="workspace-view" data-view="workspace">Ziele &amp; Notizen</button>
           <span id="active-profile-label" class="view-profile-label">Kein Profil ausgewählt</span>
         </nav>
         <div id="dashboard-view" class="content-view" role="tabpanel" aria-labelledby="overview-tab">
@@ -75,13 +77,13 @@
               <p id="equipment-status" class="equipment-status">Ausrüstung wird nach dem Laden eines öffentlichen Profils angezeigt.</p>
               <div id="equipment-grid" class="equipment-grid" aria-label="Aktuell ausgerüstete Items"></div>
             </section>
-            <div class="character-footer"><span id="last-updated">LETZTER ABRUF · —</span><span id="server-region">SERVER · —</span></div>
+            <div class="character-footer"><span id="last-updated" data-freshness="unknown" title="Noch kein erfolgreicher Abruf">DATENSTAND · —</span><span id="server-region">SERVER · —</span></div>
           </section>
         </div>
         <section id="history-view" class="history-panel panel" role="tabpanel" aria-labelledby="history-tab" hidden>
           <header class="history-panel-heading">
             <div><p class="section-label">FORTSCHRITT DEINES CHARAKTERS</p><h3>Charakterverlauf</h3><p id="history-identity" class="history-identity">Wähle ein geladenes Profil aus.</p></div>
-            <button id="history-refresh-button" class="small-add-button" type="button">↻ Jetzt aktualisieren</button>
+            <div class="history-heading-actions"><button id="history-export-button" class="small-add-button" type="button">HTML-Bericht exportieren</button><button id="history-refresh-button" class="small-add-button" type="button">↻ Jetzt aktualisieren</button></div>
           </header>
           <div class="history-summary">
             <article class="history-stat-card combat"><span>KAMPFKRAFT SEIT ERSTEM STAND</span><strong id="history-combat-delta">—</strong><small id="history-combat-caption">Noch keine Verlaufsdaten</small></article>
@@ -91,9 +93,12 @@
           <section class="history-chart-card" aria-labelledby="history-chart-title">
             <div class="history-card-heading">
               <div><h4 id="history-chart-title">Kampfkraft</h4><span id="history-chart-count">Werteverlauf</span></div>
-              <div class="history-metric-switch" role="group" aria-label="Verlaufswert auswählen">
-                <button class="active" type="button" data-history-metric="combatPower" aria-pressed="true">Kampfkraft</button>
-                <button type="button" data-history-metric="gearScore" aria-pressed="false">Item-Level</button>
+              <div class="history-chart-controls">
+                <div class="history-metric-switch" role="group" aria-label="Verlaufswert auswählen">
+                  <button class="active" type="button" data-history-metric="combatPower" aria-pressed="true">Kampfkraft</button>
+                  <button type="button" data-history-metric="gearScore" aria-pressed="false">Item-Level</button>
+                </div>
+                <label class="history-range-label" for="history-range">Zeitraum<select id="history-range"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="all">Gesamter Verlauf</option></select></label>
               </div>
             </div>
             <div class="history-chart-area">
@@ -103,7 +108,7 @@
             <div class="history-chart-axis"><span id="history-chart-oldest">—</span><span id="history-chart-newest">—</span></div>
           </section>
           <section class="history-compare-card" aria-labelledby="history-compare-title">
-            <div class="history-card-heading"><div><h4 id="history-compare-title">Ausrüstung vergleichen</h4><span>Aktueller gespeicherter Stand im Vergleich zu einem früheren Abruf</span></div>
+            <div class="history-card-heading"><div><h4 id="history-compare-title">Ausrüstungsveränderungen</h4><span>Neue, entfernte oder verbesserte Teile zwischen zwei gespeicherten Ständen</span></div>
               <label class="history-baseline-label" for="history-baseline">Vergleichsstand<select id="history-baseline" aria-label="Früheren Stand auswählen"></select></label>
             </div>
             <p id="history-compare-metrics" class="history-compare-metrics"></p>
@@ -115,6 +120,46 @@
             <p id="history-timeline-empty" class="history-empty">Der Verlauf beginnt nach dem nächsten erfolgreichen Profilabruf.</p>
           </section>
           <p class="history-footnote">Die Verlaufsdaten werden lokal auf diesem PC gespeichert. Itemdetails erscheinen nur, wenn der öffentliche Profildienst sie liefert.</p>
+        </section>
+        <section id="compare-view" class="history-panel compare-panel panel" role="tabpanel" aria-labelledby="compare-tab" hidden>
+          <header class="history-panel-heading">
+            <div><p class="section-label">PROFILE IM DIREKTVERGLEICH</p><h3>Charaktere vergleichen</h3><p class="history-identity">Vergleiche gespeicherte Werte und die öffentlich gelieferte Ausrüstung.</p></div>
+          </header>
+          <div class="profile-compare-selectors">
+            <label for="compare-profile-a">Charakter A<select id="compare-profile-a"></select></label>
+            <span class="compare-versus">VS</span>
+            <label for="compare-profile-b">Charakter B<select id="compare-profile-b"></select></label>
+          </div>
+          <p id="profile-compare-status" class="history-empty">Wähle zwei gespeicherte Profile aus.</p>
+          <div id="profile-compare-stats" class="profile-compare-stats"></div>
+          <section class="history-compare-card" aria-labelledby="profile-compare-equipment-title">
+            <div class="history-card-heading"><div><h4 id="profile-compare-equipment-title">Ausrüstung nach Platz</h4><span>Nur Unterschiede aus den gelieferten Profildaten werden gezeigt.</span></div></div>
+            <div id="profile-compare-equipment" class="history-equipment-diff"></div>
+          </section>
+        </section>
+        <section id="workspace-view" class="history-panel workspace-panel panel" role="tabpanel" aria-labelledby="workspace-tab" hidden>
+          <header class="history-panel-heading">
+            <div><p class="section-label">PERSÖNLICHER CHARAKTERPLANER</p><h3>Ziele &amp; Notizen</h3><p id="workspace-identity" class="history-identity">Wähle ein Profil aus.</p></div>
+          </header>
+          <div class="workspace-grid">
+            <section class="workspace-card">
+              <div class="history-card-heading"><div><h4>Ausrüstungsziele</h4><span>Eigene Wunsch-Items und Fortschritt pro Charakter festhalten.</span></div></div>
+              <form id="equipment-goal-form" class="goal-form">
+                <label class="sr-only" for="equipment-goal-input">Ausrüstungsziel</label>
+                <input id="equipment-goal-input" maxlength="120" autocomplete="off" placeholder="z. B. bessere Hauptwaffe">
+                <button class="secondary-button" type="submit">Ziel hinzufügen</button>
+              </form>
+              <ul id="equipment-goals-list" class="equipment-goals-list"></ul>
+              <p id="equipment-goals-empty" class="history-empty">Noch keine Ausrüstungsziele für dieses Profil eingetragen.</p>
+            </section>
+            <section class="workspace-card">
+              <div class="history-card-heading"><div><h4>Charakternotizen</h4><span>Nur lokal auf diesem PC gespeichert.</span></div></div>
+              <label class="sr-only" for="profile-notes">Notizen zum Charakter</label>
+              <textarea id="profile-notes" maxlength="5000" rows="9" placeholder="Halte hier eigene Hinweise, Pläne oder Ziele fest …"></textarea>
+              <div class="notes-footer"><span id="notes-count">0 / 5000</span><button id="notes-save-button" class="secondary-button" type="button">Notiz speichern</button></div>
+            </section>
+          </div>
+          <p class="history-footnote">Ausrüstungsziele und Notizen sind persönliche Einträge. Sie werden nicht automatisch aus dem Spiel abgeleitet oder mit AION 2 synchronisiert.</p>
         </section>
       </div>
     </section>
@@ -182,17 +227,44 @@
       </section>
       <section class="settings-group update-settings-group">
         <h3>Programm-Update</h3>
-        <p id="update-details" class="settings-hint">Installierte Version wird beim Programmstart mit der aktuellen Veröffentlichung verglichen.</p>
+        <p id="update-details" class="settings-hint">Die installierte Version wird über GitHub geprüft. Du kannst die Prüfung jederzeit manuell starten.</p>
         <div id="update-progress-wrap" class="update-progress-wrap" hidden><div id="update-progress-bar" class="update-progress-bar"></div></div>
         <div class="update-actions">
-          <button id="update-check-button" class="secondary-button" type="button">Jetzt auf Updates prüfen</button>
+          <button id="update-check-button" class="secondary-button" type="button">Auf GitHub nach Updates prüfen</button>
           <button id="update-download-button" class="secondary-button update-download-button" type="button" hidden>Update herunterladen</button>
           <button id="update-install-button" class="secondary-button update-install-button" type="button" hidden>Neu starten und aktualisieren</button>
         </div>
         <p class="settings-hint">Deine Profileinstellungen bleiben beim Aktualisieren erhalten. Das Programm wird zum Installieren geschlossen und danach neu gestartet.</p>
       </section>
+      <section class="settings-group settings-links-group">
+        <h3>BB-Aion 2 Stats im Web</h3>
+        <p class="settings-hint">Öffne die Projektseite oder die Website direkt in deinem Browser.</p>
+        <div class="update-actions">
+          <button id="github-open-button" class="secondary-button" type="button">GitHub-Projekt öffnen ↗</button>
+          <button id="website-open-button" class="secondary-button" type="button">Website öffnen ↗</button>
+        </div>
+      </section>
+      <section class="settings-group tutorial-settings-group">
+        <h3>Programmhilfe</h3>
+        <p class="settings-hint">Die kurze Einführung erklärt Profile, Verlauf, Vergleich, Notizen und Updates.</p>
+        <button id="tutorial-open-button" class="secondary-button" type="button">Einführung erneut ansehen</button>
+      </section>
     </div>
     <div class="dialog-actions"><button id="settings-save-button" class="primary-button" type="button"><span>EINSTELLUNGEN SPEICHERN</span><b>✓</b></button></div>
+  </dialog>
+  <dialog id="tutorial-dialog" class="tutorial-dialog" aria-labelledby="tutorial-title">
+    <div class="tutorial-content">
+      <div class="tutorial-brand"><img src="../assets/brand/logo.png" alt="BB-Aion 2 Stats"><span>START-HILFE · <b id="tutorial-step-count">1 / 5</b></span></div>
+      <div class="tutorial-progress"><span id="tutorial-progress-bar"></span></div>
+      <p class="section-label">BB-AION 2 STATS · ERSTE SCHRITTE</p>
+      <h2 id="tutorial-title">Willkommen</h2>
+      <p id="tutorial-copy" class="tutorial-copy"></p>
+      <div class="tutorial-highlight" id="tutorial-highlight"></div>
+      <div class="tutorial-actions">
+        <button id="tutorial-skip-button" class="secondary-button" type="button">Einführung überspringen</button>
+        <div><button id="tutorial-back-button" class="secondary-button" type="button">Zurück</button><button id="tutorial-next-button" class="primary-button" type="button"><span>Weiter</span><b>→</b></button></div>
+      </div>
+    </div>
   </dialog>
 </body>
 </html>

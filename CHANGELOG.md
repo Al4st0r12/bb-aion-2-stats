@@ -1,5 +1,17 @@
 # Änderungsprotokoll
 
+## 1.3.0 – Charaktervergleich, Ziele und HTML-Berichte
+
+- Gespeicherte Charakterprofile direkt vergleichen: Kampfkraft, Item-Level und gelieferte Ausrüstung werden nebeneinander dargestellt.
+- Pro Charakter eigene Ausrüstungsziele mit Erledigt-Status und private Notizen lokal speichern.
+- Charakterverlauf als gestaltete, eigenständige HTML-Datei exportieren; mit App-Farben, BB-AION-2-Stats-Logo unten links und Website-Verweis im Footer. Private Notizen und Ziele werden nicht in den Bericht übernommen.
+- Diagrammzeitraum zwischen 7 Tagen, 30 Tagen und dem gesamten Verlauf umschalten; Datenpunkte zeigen beim Überfahren Zeitpunkt und Wert.
+- Ausrüstungsveränderungen im Verlauf mit „Neu“, „Entfernt“, „Ausgetauscht“ und „Werte geändert“ kenntlich machen.
+- Alter des letzten erfolgreichen Abrufs und veraltete Daten sichtbarer anzeigen; häufige Abruffehler nennen passende nächste Schritte.
+- Einstellungen um direkte Links zum GitHub-Projekt und zur Website sowie eine gut sichtbare manuelle GitHub-Updateprüfung ergänzt.
+- Einmalige Einführung beim ersten Start hinzugefügt; über die Einstellungen erneut aufrufbar.
+- Oberfläche für kleine Fensterbreiten und Tastaturbedienung verbessert.
+
 ## 1.2.0 – Charakterverlauf und In-App-Updates
 
 - Eigenen Bereich für Kampfkraft- und Item-Level-Verlauf ergänzt.

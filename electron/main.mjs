@@ -19,7 +19,7 @@ const defaults = {
   profiles: [], activeProfileId: null,
   overlay: { opacity: 0.9, width: 400, height: 172, positions: {} },
   notifications: { enabled: true, shugo: true, invasion: true, abyss: true, sound: "bell", volume: 65, customSoundFile: "", customSoundName: "" },
-  lastNotified: {}
+  lastNotified: {}, tutorialCompleted: false
 };
 
 let mainWindow = null;
@@ -97,13 +97,26 @@ function cleanHistory(input) {
 
 function cleanProfileEntry(input, index) {
   const profile = cleanProfile(input?.profile || input || {});
+  const equipmentGoals = Array.isArray(input?.equipmentGoals) ? input.equipmentGoals.slice(0, 60).map(function(goal) {
+    if (!goal || typeof goal !== "object") return null;
+    const text = String(goal.text || "").trim().slice(0, 120);
+    if (!text) return null;
+    return {
+      id: String(goal.id || randomUUID()).slice(0, 100),
+      text: text,
+      done: goal.done === true,
+      createdAt: Number.isFinite(goal.createdAt) ? Math.max(0, Math.round(goal.createdAt)) : Date.now()
+    };
+  }).filter(Boolean) : [];
   return {
     id: String(input?.id || "profile-" + (index + 1)).slice(0, 100),
     label: String(input?.label || profile.name || "Profil " + (index + 1)).trim().slice(0, 80),
     profile: profile,
     stats: input?.stats && typeof input.stats === "object" ? input.stats : null,
     fetchedAt: input?.fetchedAt || null,
-    history: cleanHistory(input?.history)
+    history: cleanHistory(input?.history),
+    equipmentGoals: equipmentGoals,
+    notes: String(input?.notes || "").slice(0, 5000)
   };
 }
 
@@ -173,7 +186,8 @@ async function readSettings() {
     activeProfileId: activeProfileId,
     overlay: cleanOverlay({ ...defaults.overlay, ...(saved.overlay || {}) }),
     notifications: cleanNotifications({ ...defaults.notifications, ...(saved.notifications || {}) }),
-    lastNotified: saved.lastNotified && typeof saved.lastNotified === "object" ? saved.lastNotified : {}
+    lastNotified: saved.lastNotified && typeof saved.lastNotified === "object" ? saved.lastNotified : {},
+    tutorialCompleted: saved.tutorialCompleted === true
   };
 }
 
@@ -587,6 +601,41 @@ async function checkEventAlerts() {
 }
 
 ipcMain.handle("settings:load", async function() { return readSettings(); });
+ipcMain.handle("tutorial:complete", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return false;
+  const settings = await readSettings();
+  settings.tutorialCompleted = true;
+  await writeSettings(settings);
+  return true;
+});
+ipcMain.handle("brand:logo", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return "";
+  try { return "data:image/png;base64," + (await readFile(join(here, "../assets/brand/logo.png"))).toString("base64"); }
+  catch { return ""; }
+});
+ipcMain.handle("reports:export-html", async function(event, input) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, error: "HTML-Export nicht verfügbar." };
+  const html = typeof input?.html === "string" ? input.html : "";
+  if (!html.startsWith("<!doctype html>") || html.length > 10 * 1024 * 1024) {
+    return { ok: false, error: "Der HTML-Bericht ist ungültig oder zu groß." };
+  }
+  const safeName = String(input?.name || "Charakter")
+    .replace(/[<>:\"/\\|?*\x00-\x1f]/g, "-").trim().slice(0, 70) || "Charakter";
+  const defaultPath = join(app.getPath("documents"), "BB-AION-2-Stats-" + safeName + "-" + new Date().toISOString().slice(0, 10) + ".html");
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: "Charakterverlauf als HTML speichern",
+    defaultPath: defaultPath,
+    buttonLabel: "HTML-Bericht speichern",
+    filters: [{ name: "HTML-Bericht", extensions: ["html"] }]
+  });
+  if (result.canceled || !result.filePath) return { ok: false, canceled: true };
+  try {
+    await writeFile(result.filePath, html, "utf8");
+    return { ok: true, filePath: result.filePath };
+  } catch {
+    return { ok: false, error: "Der Bericht konnte nicht gespeichert werden. Prüfe den gewählten Ordner und versuche es erneut." };
+  }
+});
 ipcMain.handle("updates:load-state", function() { return updateState; });
 ipcMain.handle("updates:check", function(event) {
   if (event.sender !== mainWindow?.webContents) return { status: "error", detail: "Updateprüfung nicht verfügbar." };
@@ -651,6 +700,17 @@ ipcMain.handle("settings:save-profile", async function(_event, input) {
   if (changed) { entry.stats = null; entry.fetchedAt = null; entry.history = []; }
   await writeSettings(settings);
   return { ok: true, settings: settings };
+});
+
+ipcMain.handle("profiles:save-workspace", async function(event, input) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, error: "Profildaten konnten nicht gespeichert werden." };
+  const settings = await readSettings();
+  const entry = getEntry(settings, String(input?.profileId || ""));
+  if (!entry) return { ok: false, error: "Profil nicht gefunden." };
+  entry.notes = String(input?.notes || "").slice(0, 5000);
+  entry.equipmentGoals = cleanProfileEntry({ equipmentGoals: input?.equipmentGoals }, 0).equipmentGoals;
+  await writeSettings(settings);
+  return { ok: true, entry: entry, settings: settings };
 });
 
 ipcMain.handle("profile:lookup", async function(_event, input) {
@@ -735,8 +795,14 @@ ipcMain.handle("notifications:save", async function(_event, input) {
 ipcMain.handle("notifications:choose-sound", async function() { return importNotificationSound(); });
 ipcMain.handle("notifications:load-sound", async function() { return loadNotificationSound(); });
 
-ipcMain.handle("website:open", async function() {
+ipcMain.handle("website:open", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return false;
   await shell.openExternal("https://bbaion.nightclubcity.de/");
+  return true;
+});
+ipcMain.handle("github:open", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return false;
+  await shell.openExternal("https://github.com/Al4st0r12/bb-aion-2-stats");
   return true;
 });
 

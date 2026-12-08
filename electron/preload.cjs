@@ -2,6 +2,9 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   loadSettings: function() { return ipcRenderer.invoke("settings:load"); },
+  completeTutorial: function() { return ipcRenderer.invoke("tutorial:complete"); },
+  loadBrandLogo: function() { return ipcRenderer.invoke("brand:logo"); },
+  exportHtmlReport: function(input) { return ipcRenderer.invoke("reports:export-html", input); },
   loadUpdateState: function() { return ipcRenderer.invoke("updates:load-state"); },
   checkForUpdates: function() { return ipcRenderer.invoke("updates:check"); },
   downloadUpdate: function() { return ipcRenderer.invoke("updates:download"); },
@@ -10,6 +13,9 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   activateProfile: function(profileId) { return ipcRenderer.invoke("profiles:activate", profileId); },
   deleteProfile: function(profileId) { return ipcRenderer.invoke("profiles:delete", profileId); },
   saveProfile: function(profileId, profile) { return ipcRenderer.invoke("settings:save-profile", { profileId: profileId, profile: profile }); },
+  saveProfileWorkspace: function(profileId, notes, equipmentGoals) {
+    return ipcRenderer.invoke("profiles:save-workspace", { profileId: profileId, notes: notes, equipmentGoals: equipmentGoals });
+  },
   lookupCharacter: function(profileId, profile) { return ipcRenderer.invoke("profile:lookup", { profileId: profileId, profile: profile }); },
   loadProfileImage: function(url) { return ipcRenderer.invoke("profile:image", url); },
   loadEquipmentDetails: function(profileId, slotPos) { return ipcRenderer.invoke("profile:equipment-details", { profileId: profileId, slotPos: slotPos }); },
@@ -23,6 +29,7 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   chooseNotificationSound: function() { return ipcRenderer.invoke("notifications:choose-sound"); },
   loadNotificationSound: function() { return ipcRenderer.invoke("notifications:load-sound"); },
   openWebsite: function() { return ipcRenderer.invoke("website:open"); },
+  openGithub: function() { return ipcRenderer.invoke("github:open"); },
   onProfileUpdated: function(callback) {
     const listener = function(_event, value) { callback(value); };
     ipcRenderer.on("profile:updated", listener);
