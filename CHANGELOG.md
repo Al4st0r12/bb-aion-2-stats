@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.5.1 – Charaktersuche-Hotfix
+
+- Behebt die Suche nach Charakteren, deren Server im globalen Suchergebnis nicht unter den ersten Treffern lag.
+- Löst die offizielle Server-ID auf und fragt Charaktere gezielt auf dem gewählten Server ab.
+- Lädt bei Bedarf weitere Suchseiten und zeigt bei einem abweichenden Server weiterhin passende Trefferhinweise an.
+
 ## 1.5.0 – Ausrüstungsfilter, Ruhezeiten und Update-Auswahl
 
 - Ausrüstung im Dashboard durchsuchen und nach Seltenheit filtern; Sortierung nach Ausrüstungsplatz, Item-Level, Seltenheit oder Name ergänzt.
