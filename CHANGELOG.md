@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.4.1 – Diagramm-Hotfix
+
+- Fehler im Charakterverlauf behoben, durch den die Wertekurve als schwarze Fläche statt als Linie erschien.
+- Wertekurve, Datenpunkte, Skalenbeschriftungen und Gitternetz im dunklen AION-Design klarer und kontrastreicher dargestellt.
+- Dieselbe korrigierte Kurve wird auch in exportierten HTML-Berichten verwendet.
+
 ## 1.4.0 – Deutsch und Englisch
 
 - Programmsprache in den Einstellungen zwischen Deutsch und Englisch umschalten; die Auswahl wird auf diesem PC gespeichert.

@@ -486,11 +486,12 @@ function renderHistoryChart(history) {
   const padding = Math.max(1, (maxValue - minValue) * 0.1);
   const low = minValue - padding;
   const high = maxValue + padding;
+  const accent = metric === "combatPower" ? "#83e3f2" : "#edca7d";
   for (let index = 0; index <= 3; index += 1) {
     const y = top + (bottom - top) * index / 3;
     const value = high - (high - low) * index / 3;
-    svg.append(svgElement("line", { x1: left, y1: y, x2: right, y2: y, class: "chart-grid" }));
-    const labelNode = svgElement("text", { x: left - 8, y: y + 3, class: "chart-label", "text-anchor": "end" });
+    svg.append(svgElement("line", { x1: left, y1: y, x2: right, y2: y, class: "chart-grid", stroke: "rgba(136,169,193,.2)", "stroke-width": 1 }));
+    const labelNode = svgElement("text", { x: left - 8, y: y + 3, class: "chart-label", fill: "#91a7b9", "font-size": 10, "font-family": "Segoe UI, Arial, sans-serif", "text-anchor": "end" });
     labelNode.textContent = numberFormat.format(Math.round(value));
     svg.append(labelNode);
   }
@@ -500,13 +501,27 @@ function renderHistoryChart(history) {
     return { x: x, y: y, snapshot: snapshot };
   });
   if (points.length > 1) {
-    svg.append(svgElement("polyline", {
-      points: points.map(function(point) { return point.x.toFixed(1) + "," + point.y.toFixed(1); }).join(" "),
-      class: "chart-line"
+    svg.append(svgElement("path", {
+      d: points.map(function(point, index) { return (index === 0 ? "M " : "L ") + point.x.toFixed(1) + " " + point.y.toFixed(1); }).join(" "),
+      class: "chart-line",
+      fill: "none",
+      stroke: accent,
+      "stroke-width": 3,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      style: "fill:none;stroke:" + accent + ";stroke-width:3;stroke-linecap:round;stroke-linejoin:round"
     }));
   }
   for (const point of points) {
-    const circle = svgElement("circle", { cx: point.x, cy: point.y, r: points.length > 14 ? 3 : 4, class: "chart-point" });
+    const circle = svgElement("circle", {
+      cx: point.x,
+      cy: point.y,
+      r: points.length > 14 ? 3 : 4,
+      class: "chart-point",
+      fill: "#0a1a28",
+      stroke: accent,
+      "stroke-width": 2
+    });
     const title = svgElement("title");
     title.textContent = formatHistoryTime(point.snapshot.at) + " · " + label + " " + numberFormat.format(point.snapshot[metric]);
     circle.append(title);

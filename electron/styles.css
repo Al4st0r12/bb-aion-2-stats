@@ -134,12 +134,12 @@ footer{display:flex;align-items:center;gap:24px;margin-top:30px;padding:15px 0;b
 .history-metric-switch button.active{background:#16334a;color:#a6eaf2}
 .history-chart-area{position:relative;min-height:160px;margin-top:7px}
 .history-chart-area svg{display:block;width:100%;height:auto;min-height:150px;overflow:visible}
-.history-chart .chart-grid{stroke:rgba(136,169,193,.14);stroke-width:1}
-.history-chart .chart-label{fill:#73899c;font-family:"Segoe UI",Arial,sans-serif;font-size:10px}
-.history-chart .chart-line{fill:none;stroke:#83e3f2;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(131,227,242,.3))}
+.history-chart .chart-grid{stroke:rgba(136,169,193,.2);stroke-width:1}
+.history-chart .chart-label{fill:#91a7b9;font-family:"Segoe UI",Arial,sans-serif;font-size:10px}
+.history-chart .chart-line{fill:none!important;stroke:#83e3f2;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(131,227,242,.3))}
 .history-chart[data-metric=gearScore] .chart-line{stroke:#edca7d;filter:drop-shadow(0 0 5px rgba(237,202,125,.3))}
-.history-chart .chart-point{fill:#0a1a28;stroke:#a8eef6;stroke-width:2}
-.history-chart[data-metric=gearScore] .chart-point{stroke:#f2d894}
+.history-chart .chart-point{fill:#0a1a28;stroke:#83e3f2;stroke-width:2}
+.history-chart[data-metric=gearScore] .chart-point{stroke:#edca7d}
 .history-chart-axis{display:flex;justify-content:space-between;margin:0 3px;color:#71879a;font-size:8px}
 .history-empty{margin:8px 0;color:#8298aa;font-size:10px;line-height:1.55}
 .history-chart-area .history-empty{position:absolute;inset:30px 10px auto;text-align:center}
