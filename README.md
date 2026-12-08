@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.4.1.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.4.2.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -24,7 +24,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Diagramm-Zeitraum auf 7 Tage, 30 Tage oder den gesamten gespeicherten Verlauf einstellen
 - Zwei gespeicherte Charakterprofile mit Kampfkraft, Item-Level und gelieferter Ausrüstung direkt vergleichen
 - Eigene Ausrüstungsziele und private Notizen pro Charakter speichern
-- Charakterverlauf als gestaltete HTML-Datei exportieren, inklusive BB-AION-2-Stats-Logo und Website-Verweis im Footer
+- Charakterverlauf als gestaltete HTML-Datei direkt im Download-Ordner speichern, inklusive BB-AION-2-Stats-Logo und Website-Verweis im Footer
 - Geänderte Charakterwerte und Ausrüstung als Hinweis im Programm sehen
 - Datenfrische mit Alter des letzten erfolgreichen Abrufs anzeigen und Profilfehler mit konkreten nächsten Schritten erklären
 - Profilwerte automatisch aktualisieren und den letzten erfolgreichen Abruf lokal behalten
@@ -41,7 +41,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 1.4.1](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.4.1.exe) herunterladen.
+1. Den [Installer der Version 1.4.2](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.4.2.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.

@@ -655,26 +655,21 @@ ipcMain.handle("brand:logo", async function(event) {
 });
 ipcMain.handle("reports:export-html", async function(event, input) {
   if (event.sender !== mainWindow?.webContents) return { ok: false, error: "HTML-Export nicht verfügbar." };
-  const settings = await readSettings();
-  const html = typeof input?.html === "string" ? input.html : "";
-  if (!html.startsWith("<!doctype html>") || html.length > 10 * 1024 * 1024) {
+  const html = (typeof input?.html === "string" ? input.html : "").trimStart();
+  if (!/^<!doctype\s+html(?:\s|>)/i.test(html) || Buffer.byteLength(html, "utf8") > 10 * 1024 * 1024) {
     return { ok: false, error: "Der HTML-Bericht ist ungültig oder zu groß." };
   }
   const safeName = String(input?.name || "Charakter")
     .replace(/[<>:\"/\\|?*\x00-\x1f]/g, "-").trim().slice(0, 70) || "Charakter";
-  const defaultPath = join(app.getPath("documents"), "BB-AION-2-Stats-" + safeName + "-" + new Date().toISOString().slice(0, 10) + ".html");
-  const result = await dialog.showSaveDialog(mainWindow, {
-    title: t(settings.language, "Charakterverlauf als HTML speichern"),
-    defaultPath: defaultPath,
-    buttonLabel: t(settings.language, "HTML-Bericht speichern"),
-    filters: [{ name: t(settings.language, "HTML-Bericht"), extensions: ["html"] }]
-  });
-  if (result.canceled || !result.filePath) return { ok: false, canceled: true };
+  const timestamp = new Date().toISOString().replace("T", "_").replace(/[:.]/g, "-").replace(/Z$/, "");
+  const downloadsPath = app.getPath("downloads");
+  const filePath = join(downloadsPath, "BB-AION-2-Stats-" + safeName + "-" + timestamp + ".html");
   try {
-    await writeFile(result.filePath, html, "utf8");
-    return { ok: true, filePath: result.filePath };
+    await mkdir(downloadsPath, { recursive: true });
+    await writeFile(filePath, html, { encoding: "utf8", flag: "wx" });
+    return { ok: true, filePath: filePath };
   } catch {
-    return { ok: false, error: "Der Bericht konnte nicht gespeichert werden. Prüfe den gewählten Ordner und versuche es erneut." };
+    return { ok: false, error: "Der Bericht konnte nicht im Download-Ordner gespeichert werden. Prüfe den verfügbaren Speicherplatz und versuche es erneut." };
   }
 });
 ipcMain.handle("updates:load-state", function() { return updateState; });

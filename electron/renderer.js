@@ -1461,6 +1461,24 @@ function htmlEscape(value) {
   });
 }
 
+async function optimizeReportIcon(dataUri) {
+  const image = new Image();
+  image.src = dataUri;
+  try { await image.decode(); } catch { return ""; }
+  if (!image.naturalWidth || !image.naturalHeight) return "";
+  const maxDimension = 80;
+  const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = canvas.getContext("2d");
+  if (!context) return "";
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  try { return canvas.toDataURL("image/png"); } catch { return ""; }
+}
+
 async function exportHistoryReport(button) {
   const entry = activeEntry();
   if (!entry || (!entry.stats && !entry.history?.length)) {
@@ -1482,7 +1500,10 @@ async function exportHistoryReport(button) {
       if (item.iconUrl) {
         try {
           const image = await api.loadProfileImage(item.iconUrl);
-          if (image?.ok && String(image.dataUri || "").startsWith("data:image/")) icon = `<img src="${image.dataUri}" alt="">`;
+          if (image?.ok && String(image.dataUri || "").startsWith("data:image/")) {
+            const compactIcon = await optimizeReportIcon(image.dataUri);
+            if (compactIcon) icon = `<img src="${compactIcon}" alt="">`;
+          }
         } catch {}
       }
       return "<tr><td>" + htmlEscape(localizedEquipmentSlot(item.slotPosName)) + "</td><td><div class=\"item-cell\">" + icon + "<span>" +
@@ -1521,7 +1542,7 @@ async function exportHistoryReport(button) {
     applyStaticTranslations(reportDocument, language);
     const localizedHtml = "<!doctype html>\n" + reportDocument.documentElement.outerHTML;
     const result = await api.exportHtmlReport({ html: localizedHtml, name: stats.name || entry.profile.name || entry.label });
-    if (result.ok) setNotice("HTML-Bericht wurde gespeichert.", "success");
+    if (result.ok) setNotice("HTML-Bericht wurde im Download-Ordner gespeichert.", "success");
     else if (!result.canceled) setNotice(result.error || "HTML-Bericht konnte nicht gespeichert werden.", "error");
   } catch (error) {
     setNotice(error instanceof Error ? error.message : "HTML-Bericht konnte nicht erstellt werden.", "error");

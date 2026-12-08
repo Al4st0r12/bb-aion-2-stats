@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.4.2 – HTML-Export-Hotfix
+
+- Behebt den Fehler „Der HTML-Bericht ist ungültig oder zu groß“, wenn Ausrüstungsicons den Bericht unnötig aufblähen.
+- Verkleinert eingebettete Itemicons für den Bericht, während sie im Dashboard unverändert bleiben.
+- Speichert exportierte Berichte ohne zusätzlichen Speicherdialog automatisch mit eindeutigem Dateinamen im Download-Ordner.
+
 ## 1.4.1 – Diagramm-Hotfix
 
 - Fehler im Charakterverlauf behoben, durch den die Wertekurve als schwarze Fläche statt als Linie erschien.
