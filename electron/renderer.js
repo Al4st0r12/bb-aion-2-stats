@@ -31,6 +31,10 @@ const equipmentSlotNames = {
 let settings = null;
 let activeProfileId = null;
 let eventSchedule = null;
+let eventScheduleLoading = false;
+let eventScheduleReloadPending = false;
+let eventScheduleLoadRegion = "";
+let nextEventScheduleRetryAt = 0;
 let lookupBusy = false;
 let visibleProfileKey = "";
 let audioContext = null;
@@ -1213,17 +1217,48 @@ function paintEvent(id, event) {
 
 function updateEventClocks() {
   if (!eventSchedule) return;
-  paintEvent("shugo", eventSchedule.shugo);
-  paintEvent("invasion", eventSchedule.invasion);
-  paintEvent("abyss", eventSchedule.abyss);
+  const now = Date.now();
+  let scheduleExpired = false;
+  for (const id of ["shugo", "invasion", "abyss"]) {
+    const event = eventSchedule[id];
+    if (!event) continue;
+    paintEvent(id, event);
+    if (event.targetMs <= now) scheduleExpired = true;
+  }
+  if (scheduleExpired && !eventScheduleLoading && now >= nextEventScheduleRetryAt) {
+    void loadEventSchedule();
+  }
 }
 
 async function loadEventSchedule() {
+  const requestedRegion = regionField.value;
+  if (eventScheduleLoading) {
+    if (requestedRegion !== eventScheduleLoadRegion) eventScheduleReloadPending = true;
+    return;
+  }
+  eventScheduleLoading = true;
+  eventScheduleLoadRegion = requestedRegion;
   try {
-    eventSchedule = await api.loadEvents(regionField.value);
+    const nextSchedule = await api.loadEvents(requestedRegion);
+    if (requestedRegion !== regionField.value) {
+      eventScheduleReloadPending = true;
+      return;
+    }
+    eventSchedule = nextSchedule;
+    nextEventScheduleRetryAt = 0;
     document.getElementById("event-region-label").textContent = eventSchedule.regionName;
     updateEventClocks();
-  } catch { setNotice("Der Event-Zeitplan konnte nicht berechnet werden.", "error"); }
+  } catch {
+    nextEventScheduleRetryAt = Date.now() + 30_000;
+    setNotice("Der Event-Zeitplan konnte nicht berechnet werden.", "error");
+  } finally {
+    eventScheduleLoading = false;
+    eventScheduleLoadRegion = "";
+    if (eventScheduleReloadPending) {
+      eventScheduleReloadPending = false;
+      queueMicrotask(function() { void loadEventSchedule(); });
+    }
+  }
 }
 
 function currentNotificationPrefs() {

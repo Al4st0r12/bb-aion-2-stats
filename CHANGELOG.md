@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.5.2 – Eventtimer-Hotfix
+
+- Event-Countdowns im Hauptfenster laden den Zeitplan neu, sobald der angezeigte Start- oder Endzeitpunkt erreicht ist.
+- Shugo-, Dimensionsüberfall- und Abyss-Timer springen danach auf den nächsten berechneten Termin, statt bei 00:00 stehenzubleiben.
+- Bei einem Berechnungsfehler wird der Zeitplan nach kurzer Pause erneut geladen, ohne die Abfrage jede Sekunde zu wiederholen.
+
 ## 1.5.1 – Charaktersuche-Hotfix
 
 - Behebt die Suche nach Charakteren, deren Server im globalen Suchergebnis nicht unter den ersten Treffern lag.

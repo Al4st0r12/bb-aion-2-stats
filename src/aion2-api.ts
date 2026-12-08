@@ -116,7 +116,7 @@ type EquipmentResponse = {
 	data?: { equipmentList?: unknown[]; equipment?: { equipmentList?: unknown[] } };
 };
 
-const USER_AGENT = "BBAION2StatsDesktop/1.5.1 (read-only public profile display)";
+const USER_AGENT = "BBAION2StatsDesktop/1.5.2 (read-only public profile display)";
 const CACHE_TTL_MS = 60_000;
 const SERVER_CACHE_TTL_MS = 30 * 60_000;
 const responseCache = new Map<string, { expiresAt: number; value: FetchedProfile }>();
