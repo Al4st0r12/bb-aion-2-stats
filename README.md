@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.1.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.2.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -20,16 +20,19 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Kampfkraft, Item-Level, Klasse, Level und öffentliches Profilbild anzeigen
 - Aktuell ausgerüstete Items mit Spiel-Icons, Verstärkungsstufe und Seltenheit im Dashboard ansehen
 - Item anklicken, um die vom öffentlichen Profil gelieferten Werte, Zusatzeffekte und Steine aufzurufen
+- Separater Charakterverlauf mit Kampfkraft- und Item-Level-Diagramm, gespeicherten Änderungen und Ausrüstungsvergleich
+- Geänderte Charakterwerte und Ausrüstung als Hinweis im Programm sehen
 - Profilwerte automatisch aktualisieren und den letzten erfolgreichen Abruf lokal behalten
 - Für jedes Profil ein kleines, verschiebbares und in der Größe anpassbares Kompaktfenster öffnen
 - Deckkraft und Größe einstellen; Positionen werden gespeichert
 - Shugo-Festival, Dimensionsüberfall und Abyss-Korridor mit eigenen Icons und sichtbaren Countdowns im Kompaktfenster anzeigen
 - Desktopmeldungen mit einstellbarem Ton, Lautstärke oder eigener WAV-, MP3- oder OGG-Datei
+- Beim Start automatisch nach einer neueren Programmversion suchen und Updates mit Fortschrittsanzeige direkt herunterladen und installieren
 - Profilregion auswählen; Eventzeiten folgen dem hinterlegten Zeitplan
 
 ## Installation
 
-1. Den [Installer der Version 1.1.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.1.0.exe) herunterladen.
+1. Den [Installer der Version 1.2.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.2.0.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
@@ -37,9 +40,11 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 Das Programm benötigt weder das Stream Deck noch das Elgato Plugin. Windows kann beim Installer auf einen nicht signierten Herausgeber hinweisen, da für dieses Open-Source-Projekt derzeit kein Code-Signing-Zertifikat verwendet wird.
 
+Das installierte Programm prüft beim Start, ob eine neuere Veröffentlichung verfügbar ist. Öffne über den Versionshinweis oben rechts die Einstellungen, um ein Update herunterzuladen und zu installieren. Zum Abschluss startet das Programm neu. Profile, Verlauf und Einstellungen bleiben dabei auf diesem PC erhalten. Die portable Ausgabe bietet diese In-App-Aktualisierung nicht. Beim ersten Wechsel von Version 1.1.0 muss der Installer 1.2.0 einmal manuell gestartet werden; danach funktionieren die In-App-Updates.
+
 ## Zeitplan und Daten
 
-Charakterdaten und Ausrüstung werden aus öffentlichen AION-2-Profilinformationen gelesen. Einzelne Itemdetails werden erst beim Anklicken abgerufen. Die Profilauswahl und der letzte erfolgreiche Abruf bleiben lokal auf diesem PC. Das Programm liest weder den Spielprozess noch Kontozugangsdaten aus und erkennt nicht automatisch, welcher Charakter gerade im Spiel aktiv ist. Die öffentliche Profilschnittstelle ist nicht als stabile API dokumentiert; einzelne Details können fehlen oder sich ändern.
+Charakterdaten und Ausrüstung werden aus öffentlichen AION-2-Profilinformationen gelesen. Einzelne Itemdetails werden erst beim Anklicken abgerufen. Die Profilauswahl, der letzte erfolgreiche Abruf und der Verlauf bleiben lokal auf diesem PC. Der Verlauf speichert einen Stand, wenn sich gelieferte Werte oder Ausrüstung ändern; identische Abrufe werden nicht erneut gespeichert. Das Programm liest weder den Spielprozess noch Kontozugangsdaten aus und erkennt nicht automatisch, welcher Charakter gerade im Spiel aktiv ist. Die öffentliche Profilschnittstelle ist nicht als stabile API dokumentiert; einzelne Details können fehlen oder sich ändern.
 
 Die Event-Countdowns und Benachrichtigungen verwenden den eingebauten Zeitplan. Spontane Spieländerungen und Live-Ergebnisse werden nicht abgerufen; prüfe den tatsächlichen Eventstatus im Spiel.
 

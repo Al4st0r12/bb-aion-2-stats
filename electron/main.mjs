@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, Notification, screen, shell, Tray } from "electron";
+import electronUpdater from "electron-updater";
 import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
@@ -8,10 +9,12 @@ import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const { autoUpdater } = electronUpdater;
 const iconPath = join(here, "../assets/brand/app.ico");
 const supportedRegions = Object.keys(eventTimeZones);
 const soundExtensions = new Set([".wav", ".mp3", ".ogg"]);
 const maxSoundBytes = 10 * 1024 * 1024;
+const maxHistoryEntries = 365;
 const defaults = {
   profiles: [], activeProfileId: null,
   overlay: { opacity: 0.9, width: 400, height: 172, positions: {} },
@@ -26,6 +29,14 @@ let eventPollTimer = null;
 let eventPollBusy = false;
 let previousEventSchedule = null;
 let previousEventRegion = "";
+let updateState = {
+  status: "checking",
+  currentVersion: app.getVersion(),
+  latestVersion: null,
+  percent: 0,
+  detail: "Versionsprüfung wird vorbereitet."
+};
+let updateCheckPromise = null;
 const overlayWindows = new Map();
 const overlayBoundsTimers = new Map();
 let settingsWriteQueue = Promise.resolve();
@@ -43,6 +54,47 @@ function cleanProfile(input) {
   };
 }
 
+function safeImageUrl(value) {
+  try {
+    const url = new URL(String(value || ""));
+    if (url.protocol !== "https:" || (url.hostname !== "profileimg.plaync.com" && !url.hostname.endsWith(".playnccdn.com"))) return "";
+    return url.href.slice(0, 1200);
+  } catch { return ""; }
+}
+
+function cleanHistoryItem(input) {
+  if (!input || typeof input !== "object") return null;
+  const slotPos = Number.isSafeInteger(input.slotPos) ? input.slotPos : null;
+  return {
+    id: String(input.id || "").slice(0, 100),
+    slotPos: slotPos,
+    slotPosName: String(input.slotPosName || "Ausrüstung").slice(0, 80),
+    name: String(input.name || "Unbekanntes Item").slice(0, 120),
+    grade: String(input.grade || "").slice(0, 60),
+    enchantLevel: Number.isFinite(input.enchantLevel) ? Math.max(0, Math.min(100, Math.round(input.enchantLevel))) : 0,
+    exceedLevel: Number.isFinite(input.exceedLevel) ? Math.max(0, Math.min(100, Math.round(input.exceedLevel))) : 0,
+    itemLevel: Number.isFinite(input.itemLevel) ? Math.max(0, Math.min(100000, Math.round(input.itemLevel))) : null,
+    iconUrl: safeImageUrl(input.iconUrl)
+  };
+}
+
+function cleanHistory(input) {
+  if (!Array.isArray(input)) return [];
+  return input.slice(-maxHistoryEntries).map(function(snapshot) {
+    if (!snapshot || typeof snapshot !== "object" || !Number.isFinite(snapshot.at)) return null;
+    const at = Math.round(snapshot.at);
+    if (!Number.isSafeInteger(at) || Math.abs(at) > 8_640_000_000_000_000) return null;
+    const equipmentAvailable = snapshot.equipmentAvailable === true && Array.isArray(snapshot.equipment);
+    return {
+      at: Math.max(0, at),
+      combatPower: Number.isFinite(snapshot.combatPower) ? Math.max(0, Math.round(snapshot.combatPower)) : null,
+      gearScore: Number.isFinite(snapshot.gearScore) ? Math.max(0, Math.round(snapshot.gearScore)) : null,
+      equipmentAvailable: equipmentAvailable,
+      equipment: equipmentAvailable ? snapshot.equipment.slice(0, 40).map(cleanHistoryItem).filter(Boolean) : null
+    };
+  }).filter(Boolean);
+}
+
 function cleanProfileEntry(input, index) {
   const profile = cleanProfile(input?.profile || input || {});
   return {
@@ -50,7 +102,8 @@ function cleanProfileEntry(input, index) {
     label: String(input?.label || profile.name || "Profil " + (index + 1)).trim().slice(0, 80),
     profile: profile,
     stats: input?.stats && typeof input.stats === "object" ? input.stats : null,
-    fetchedAt: input?.fetchedAt || null
+    fetchedAt: input?.fetchedAt || null,
+    history: cleanHistory(input?.history)
   };
 }
 
@@ -136,6 +189,105 @@ function safeSend(window, channel, value) {
   if (window && !window.isDestroyed() && !window.webContents.isDestroyed()) window.webContents.send(channel, value);
 }
 
+function publishUpdateState(values) {
+  updateState = { ...updateState, ...values, currentVersion: app.getVersion() };
+  safeSend(mainWindow, "updates:state", updateState);
+  return updateState;
+}
+
+function readableUpdateError(error) {
+  const raw = error instanceof Error ? error.message : String(error || "");
+  if (/ENOTFOUND|ECONN|ETIMEDOUT|network|fetch failed|404|403/i.test(raw)) {
+    return "GitHub ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.";
+  }
+  return "Das Update konnte nicht abgeschlossen werden. Bitte versuche es später erneut.";
+}
+
+function configureAutoUpdater() {
+  if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) {
+    updateState = {
+      status: "unavailable", currentVersion: app.getVersion(), latestVersion: null, percent: 0,
+      detail: process.env.PORTABLE_EXECUTABLE_DIR
+        ? "Updates innerhalb des Programms sind für die portable Version nicht verfügbar."
+        : "Die Versionsprüfung ist in der installierten Programmversion verfügbar."
+    };
+    return;
+  }
+  autoUpdater.crossOriginHeaders = function() { return []; };
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.allowDowngrade = false;
+  autoUpdater.disableWebInstaller = true;
+  autoUpdater.on("checking-for-update", function() {
+    publishUpdateState({ status: "checking", latestVersion: null, percent: 0, detail: "Suche nach der neuesten Version …" });
+  });
+  autoUpdater.on("update-available", function(info) {
+    publishUpdateState({
+      status: "available", latestVersion: info.version, percent: 0,
+      detail: "Version " + info.version + " ist verfügbar. Du kannst den Download jetzt starten."
+    });
+  });
+  autoUpdater.on("update-not-available", function(info) {
+    publishUpdateState({
+      status: "current", latestVersion: info.version || app.getVersion(), percent: 100,
+      detail: "Du verwendest bereits die aktuelle Version " + app.getVersion() + "."
+    });
+  });
+  autoUpdater.on("download-progress", function(progress) {
+    const percent = Number.isFinite(progress.percent) ? Math.min(100, Math.max(0, progress.percent)) : 0;
+    publishUpdateState({
+      status: "downloading", latestVersion: updateState.latestVersion, percent: percent,
+      detail: "Update wird heruntergeladen · " + Math.floor(percent) + "%"
+    });
+  });
+  autoUpdater.on("update-downloaded", function(info) {
+    publishUpdateState({
+      status: "downloaded", latestVersion: info.version || updateState.latestVersion, percent: 100,
+      detail: "Version " + (info.version || updateState.latestVersion) + " ist bereit zur Installation."
+    });
+  });
+  autoUpdater.on("error", function(error) {
+    const failedDownload = updateState.status === "downloading";
+    publishUpdateState({
+      status: failedDownload ? "download-error" : "error",
+      detail: readableUpdateError(error), percent: 0
+    });
+  });
+}
+
+async function checkForUpdates() {
+  if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) return publishUpdateState({
+    status: "unavailable", detail: process.env.PORTABLE_EXECUTABLE_DIR
+      ? "Updates innerhalb des Programms sind für die portable Version nicht verfügbar."
+      : "Die Versionsprüfung ist in der installierten Programmversion verfügbar."
+  });
+  if (updateCheckPromise) return updateCheckPromise;
+  if (updateState.status === "downloading" || updateState.status === "downloaded") return updateState;
+  publishUpdateState({ status: "checking", percent: 0, detail: "Suche nach der neuesten Version …" });
+  updateCheckPromise = autoUpdater.checkForUpdates().then(function() {
+    return updateState;
+  }).catch(function(error) {
+    if (updateState.status === "checking") publishUpdateState({ status: "error", detail: readableUpdateError(error), percent: 0 });
+    return updateState;
+  }).finally(function() { updateCheckPromise = null; });
+  return updateCheckPromise;
+}
+
+async function downloadUpdate() {
+  if (!app.isPackaged || !["available", "download-error"].includes(updateState.status)) {
+    return { ok: false, state: updateState };
+  }
+  publishUpdateState({ status: "downloading", percent: 0, detail: "Update wird heruntergeladen …" });
+  try {
+    await autoUpdater.downloadUpdate();
+    return { ok: true, state: updateState };
+  } catch (error) {
+    const state = publishUpdateState({ status: "download-error", percent: 0, detail: readableUpdateError(error) });
+    return { ok: false, state: state };
+  }
+}
+
 function showMainWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (mainWindow.isMinimized()) mainWindow.restore();
@@ -184,6 +336,79 @@ function createMainWindow() {
 
 function profileIdentity(profile) {
   return [profile.region, profile.server.toLocaleLowerCase(), profile.name.toLocaleLowerCase()].join(":");
+}
+
+function historySlotKey(item, index) {
+  return item.slotPos !== null ? "slot:" + item.slotPos : "name:" + item.slotPosName.toLocaleLowerCase() + ":" + index;
+}
+
+function historyItemSignature(item) {
+  return [item.id, item.name, item.grade, item.enchantLevel, item.exceedLevel, item.itemLevel].join("|");
+}
+
+function compareHistoryEquipment(previous, current) {
+  if (!previous?.equipmentAvailable || !current?.equipmentAvailable) return [];
+  const before = new Map(previous.equipment.map(function(item, index) { return [historySlotKey(item, index), item]; }));
+  const after = new Map(current.equipment.map(function(item, index) { return [historySlotKey(item, index), item]; }));
+  const changes = [];
+  for (const key of new Set([...before.keys(), ...after.keys()])) {
+    const oldItem = before.get(key) || null;
+    const newItem = after.get(key) || null;
+    if (oldItem && newItem && historyItemSignature(oldItem) === historyItemSignature(newItem)) continue;
+    changes.push({
+      slotPos: newItem?.slotPos ?? oldItem?.slotPos ?? null,
+      slotPosName: newItem?.slotPosName || oldItem?.slotPosName || "Ausrüstung",
+      before: oldItem,
+      after: newItem
+    });
+  }
+  return changes;
+}
+
+function snapshotSignature(snapshot) {
+  return JSON.stringify({
+    combatPower: snapshot.combatPower,
+    gearScore: snapshot.gearScore,
+    equipmentAvailable: snapshot.equipmentAvailable,
+    equipment: snapshot.equipment?.map(function(item) {
+      return [item.slotPos, item.slotPosName, item.id, item.name, item.grade, item.enchantLevel, item.exceedLevel, item.itemLevel];
+    }) || null
+  });
+}
+
+function recordHistorySnapshot(entry, stats, fetchedAt) {
+  const snapshot = {
+    at: Number.isFinite(fetchedAt) ? Math.max(0, Math.round(fetchedAt)) : Date.now(),
+    combatPower: Number.isFinite(stats.combatPower) ? Math.max(0, Math.round(stats.combatPower)) : null,
+    gearScore: Number.isFinite(stats.gearScore) ? Math.max(0, Math.round(stats.gearScore)) : null,
+    equipmentAvailable: stats.equipmentAvailable === true && Array.isArray(stats.equipment),
+    equipment: stats.equipmentAvailable === true && Array.isArray(stats.equipment)
+      ? stats.equipment.slice(0, 40).map(cleanHistoryItem).filter(Boolean) : null
+  };
+  entry.history = cleanHistory(entry.history);
+  const previous = entry.history.at(-1) || null;
+  if (previous && snapshotSignature(previous) === snapshotSignature(snapshot)) return null;
+  const valueChanges = [];
+  if (previous) {
+    for (const field of [
+      { key: "combatPower", label: "Kampfkraft" },
+      { key: "gearScore", label: "Item-Level" }
+    ]) {
+      const before = previous[field.key];
+      const after = snapshot[field.key];
+      if (before !== null && after !== null && before !== after) {
+        valueChanges.push({ label: field.label, before: before, after: after, delta: after - before });
+      }
+    }
+  }
+  const equipmentChanges = compareHistoryEquipment(previous, snapshot);
+  entry.history.push(snapshot);
+  entry.history = entry.history.slice(-maxHistoryEntries);
+  return {
+    firstSnapshot: !previous,
+    changes: valueChanges,
+    equipmentChanges: equipmentChanges
+  };
 }
 
 function openOverlay(profileId) {
@@ -362,6 +587,22 @@ async function checkEventAlerts() {
 }
 
 ipcMain.handle("settings:load", async function() { return readSettings(); });
+ipcMain.handle("updates:load-state", function() { return updateState; });
+ipcMain.handle("updates:check", function(event) {
+  if (event.sender !== mainWindow?.webContents) return { status: "error", detail: "Updateprüfung nicht verfügbar." };
+  return checkForUpdates();
+});
+ipcMain.handle("updates:download", function(event) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, state: updateState };
+  return downloadUpdate();
+});
+ipcMain.handle("updates:install", function(event) {
+  if (event.sender !== mainWindow?.webContents || !app.isPackaged || updateState.status !== "downloaded") {
+    return { ok: false, state: updateState };
+  }
+  setTimeout(function() { autoUpdater.quitAndInstall(true, true); }, 200);
+  return { ok: true };
+});
 
 ipcMain.handle("profiles:create", async function() {
   const settings = await readSettings();
@@ -407,7 +648,7 @@ ipcMain.handle("settings:save-profile", async function(_event, input) {
   const changed = profileIdentity(profile) !== profileIdentity(entry.profile);
   entry.profile = profile;
   entry.label = profile.name || entry.label;
-  if (changed) { entry.stats = null; entry.fetchedAt = null; }
+  if (changed) { entry.stats = null; entry.fetchedAt = null; entry.history = []; }
   await writeSettings(settings);
   return { ok: true, settings: settings };
 });
@@ -421,15 +662,21 @@ ipcMain.handle("profile:lookup", async function(_event, input) {
   if (!profile.name) return { ok: false, error: "Bitte zuerst einen Charakternamen eintragen.", lastStats: entry.stats, lastFetchedAt: entry.fetchedAt };
   try {
     const result = await lookupCharacter(profile.name, profile.server, profile.region);
-    entry.profile = profile;
-    entry.label = profile.name || entry.label;
-    entry.stats = result.stats;
-    entry.fetchedAt = result.fetchedAt;
-    await writeSettings(settings);
-    const update = { profileId: entry.id, entry: entry };
+    const latestSettings = await readSettings();
+    const latestEntry = getEntry(latestSettings, profileId);
+    if (!latestEntry || profileIdentity(latestEntry.profile) !== profileIdentity(profile)) {
+      return { ok: false, error: "Das Profil wurde während des Abrufs geändert. Bitte erneut laden." };
+    }
+    const historyChange = recordHistorySnapshot(latestEntry, result.stats, result.fetchedAt);
+    latestEntry.profile = profile;
+    latestEntry.label = profile.name || latestEntry.label;
+    latestEntry.stats = result.stats;
+    latestEntry.fetchedAt = result.fetchedAt;
+    await writeSettings(latestSettings);
+    const update = { profileId: latestEntry.id, entry: latestEntry, historyChange: historyChange };
     safeSend(mainWindow, "profile:updated", update);
-    safeSend(overlayWindows.get(entry.id), "profile:updated", update);
-    return { ok: true, stats: result.stats, fetchedAt: result.fetchedAt, settings: settings };
+    safeSend(overlayWindows.get(latestEntry.id), "profile:updated", update);
+    return { ok: true, stats: result.stats, fetchedAt: result.fetchedAt, settings: latestSettings, historyChange: historyChange };
   } catch (error) {
     return {
       ok: false,
@@ -495,8 +742,10 @@ ipcMain.handle("website:open", async function() {
 
 app.setAppUserModelId("de.nightclubcity.bbaion2stats");
 app.whenReady().then(function() {
+  configureAutoUpdater();
   createMainWindow();
   createTray();
+  if (app.isPackaged) setTimeout(function() { void checkForUpdates(); }, 5000);
   void checkEventAlerts();
   eventPollTimer = setInterval(function() { void checkEventAlerts(); }, 1000);
   app.on("activate", function() {

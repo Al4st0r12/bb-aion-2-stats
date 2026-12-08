@@ -1,6 +1,6 @@
 {
   "name": "bb-aion-2-stats-desktop",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Eigenständiges BB-AION-2-Stats-Programm für Windows",
   "type": "module",
@@ -11,7 +11,9 @@
     "dist:installer": "npm run build:api && electron-builder --win nsis --publish never",
     "dist:portable": "npm run build:api && electron-builder --win portable --publish never"
   },
-  "dependencies": {},
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
   "devDependencies": {
     "@types/node": "24.0.0",
     "electron": "45.6.1",
@@ -32,6 +34,13 @@
       "package.json"
     ],
     "asar": true,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Al4st0r12",
+        "repo": "bb-aion-2-stats"
+      }
+    ],
     "win": {
       "target": [
         "nsis",

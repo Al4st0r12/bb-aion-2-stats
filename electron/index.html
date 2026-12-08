@@ -18,6 +18,7 @@
     </div>
     <div class="top-actions">
       <div id="connection-status" class="connection-badge" data-state="idle"><i></i><span>Noch nicht geprüft</span></div>
+      <button id="update-status-button" class="update-status-button" type="button" aria-label="Programmversion und Updates"><i></i><span>Version wird geprüft</span></button>
       <button id="settings-open-button" class="icon-button" type="button" aria-label="Einstellungen öffnen" title="Einstellungen">⚙</button>
       <button id="refresh-button" class="icon-button" type="button" aria-label="Charakter aktualisieren" title="Aktualisieren">↻</button>
     </div>
@@ -49,26 +50,73 @@
         <div class="privacy-note"><span class="privacy-dot"></span><span>Die Auswahl wird nur auf diesem PC gespeichert.</span></div>
       </aside>
 
-      <section class="character-panel panel">
-        <div class="character-heading">
-          <div class="avatar-frame"><img id="profile-avatar" src="../assets/brand/logo.png" alt="BB-AION 2 Stats"></div>
-          <div class="character-identity"><p class="section-label">AION 2 · CHARAKTER</p><h3 id="character-name">Noch kein Profil</h3><div id="character-meta" class="character-meta">Name und Region auswählen</div></div>
-          <div id="character-state" class="profile-state" data-state="idle"><i></i><span>BEREIT</span></div>
+      <div class="profile-content">
+        <nav class="view-tabs" role="tablist" aria-label="Charakterbereiche">
+          <button id="overview-tab" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="dashboard-view" data-view="dashboard">Übersicht</button>
+          <button id="history-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="history-view" data-view="history">Charakterverlauf</button>
+          <span id="active-profile-label" class="view-profile-label">Kein Profil ausgewählt</span>
+        </nav>
+        <div id="dashboard-view" class="content-view" role="tabpanel" aria-labelledby="overview-tab">
+          <section class="character-panel panel">
+            <div class="character-heading">
+              <div class="avatar-frame"><img id="profile-avatar" src="../assets/brand/logo.png" alt="BB-AION 2 Stats"></div>
+              <div class="character-identity"><p class="section-label">AION 2 · CHARAKTER</p><h3 id="character-name">Noch kein Profil</h3><div id="character-meta" class="character-meta">Name und Region auswählen</div></div>
+              <div id="character-state" class="profile-state" data-state="idle"><i></i><span>BEREIT</span></div>
+            </div>
+            <div class="stats-grid">
+              <article class="stat-card combat"><div class="stat-label"><img src="../assets/aion2/profile_power_icon_pc.png" alt="">KAMPFKRAFT</div><div id="combat-power" class="stat-value">—</div><div class="stat-caption">Öffentlicher Profilwert</div></article>
+              <article class="stat-card gear"><div class="stat-label"><img src="../assets/aion2/profile_level_icon_pc.png" alt="">ITEM-LEVEL</div><div id="gear-score" class="stat-value">—</div><div class="stat-caption">Offizieller Gearscore-Wert</div></article>
+            </div>
+            <section class="equipment-section" aria-labelledby="equipment-title">
+              <div class="equipment-section-head">
+                <div><p class="section-label">DEINE AUSRÜSTUNG</p><h4 id="equipment-title">Aktuell ausgerüstet</h4></div>
+                <span id="equipment-count" class="equipment-count">PROFIL AUSWÄHLEN</span>
+              </div>
+              <p id="equipment-status" class="equipment-status">Ausrüstung wird nach dem Laden eines öffentlichen Profils angezeigt.</p>
+              <div id="equipment-grid" class="equipment-grid" aria-label="Aktuell ausgerüstete Items"></div>
+            </section>
+            <div class="character-footer"><span id="last-updated">LETZTER ABRUF · —</span><span id="server-region">SERVER · —</span></div>
+          </section>
         </div>
-        <div class="stats-grid">
-          <article class="stat-card combat"><div class="stat-label"><img src="../assets/aion2/profile_power_icon_pc.png" alt="">KAMPFKRAFT</div><div id="combat-power" class="stat-value">—</div><div class="stat-caption">Öffentlicher Profilwert</div></article>
-          <article class="stat-card gear"><div class="stat-label"><img src="../assets/aion2/profile_level_icon_pc.png" alt="">ITEM-LEVEL</div><div id="gear-score" class="stat-value">—</div><div class="stat-caption">Offizieller Gearscore-Wert</div></article>
-        </div>
-        <section class="equipment-section" aria-labelledby="equipment-title">
-          <div class="equipment-section-head">
-            <div><p class="section-label">DEINE AUSRÜSTUNG</p><h4 id="equipment-title">Aktuell ausgerüstet</h4></div>
-            <span id="equipment-count" class="equipment-count">PROFIL AUSWÄHLEN</span>
+        <section id="history-view" class="history-panel panel" role="tabpanel" aria-labelledby="history-tab" hidden>
+          <header class="history-panel-heading">
+            <div><p class="section-label">FORTSCHRITT DEINES CHARAKTERS</p><h3>Charakterverlauf</h3><p id="history-identity" class="history-identity">Wähle ein geladenes Profil aus.</p></div>
+            <button id="history-refresh-button" class="small-add-button" type="button">↻ Jetzt aktualisieren</button>
+          </header>
+          <div class="history-summary">
+            <article class="history-stat-card combat"><span>KAMPFKRAFT SEIT ERSTEM STAND</span><strong id="history-combat-delta">—</strong><small id="history-combat-caption">Noch keine Verlaufsdaten</small></article>
+            <article class="history-stat-card gear"><span>ITEM-LEVEL SEIT ERSTEM STAND</span><strong id="history-gear-delta">—</strong><small id="history-gear-caption">Noch keine Verlaufsdaten</small></article>
+            <article class="history-stat-card"><span>GESPEICHERTE STÄNDE</span><strong id="history-snapshot-count">0</strong><small id="history-range-caption">Neue Stände werden bei Änderungen gespeichert</small></article>
           </div>
-          <p id="equipment-status" class="equipment-status">Ausrüstung wird nach dem Laden eines öffentlichen Profils angezeigt.</p>
-          <div id="equipment-grid" class="equipment-grid" aria-label="Aktuell ausgerüstete Items"></div>
+          <section class="history-chart-card" aria-labelledby="history-chart-title">
+            <div class="history-card-heading">
+              <div><h4 id="history-chart-title">Kampfkraft</h4><span id="history-chart-count">Werteverlauf</span></div>
+              <div class="history-metric-switch" role="group" aria-label="Verlaufswert auswählen">
+                <button class="active" type="button" data-history-metric="combatPower" aria-pressed="true">Kampfkraft</button>
+                <button type="button" data-history-metric="gearScore" aria-pressed="false">Item-Level</button>
+              </div>
+            </div>
+            <div class="history-chart-area">
+              <p id="history-chart-empty" class="history-empty" hidden>Nach erfolgreichen Profilabrufen erscheinen hier die Veränderungen.</p>
+              <svg id="history-chart" viewBox="0 0 840 220" role="img" aria-label="Verlauf der Kampfkraft"></svg>
+            </div>
+            <div class="history-chart-axis"><span id="history-chart-oldest">—</span><span id="history-chart-newest">—</span></div>
+          </section>
+          <section class="history-compare-card" aria-labelledby="history-compare-title">
+            <div class="history-card-heading"><div><h4 id="history-compare-title">Ausrüstung vergleichen</h4><span>Aktueller gespeicherter Stand im Vergleich zu einem früheren Abruf</span></div>
+              <label class="history-baseline-label" for="history-baseline">Vergleichsstand<select id="history-baseline" aria-label="Früheren Stand auswählen"></select></label>
+            </div>
+            <p id="history-compare-metrics" class="history-compare-metrics"></p>
+            <div id="history-equipment-diff" class="history-equipment-diff"></div>
+          </section>
+          <section class="history-timeline-card" aria-labelledby="history-timeline-title">
+            <div class="history-card-heading"><div><h4 id="history-timeline-title">Gespeicherte Stände</h4><span>Nur bestätigte öffentliche Profilwerte</span></div><span id="history-timeline-count" class="equipment-count">0 STÄNDE</span></div>
+            <ol id="history-timeline" class="history-timeline"></ol>
+            <p id="history-timeline-empty" class="history-empty">Der Verlauf beginnt nach dem nächsten erfolgreichen Profilabruf.</p>
+          </section>
+          <p class="history-footnote">Die Verlaufsdaten werden lokal auf diesem PC gespeichert. Itemdetails erscheinen nur, wenn der öffentliche Profildienst sie liefert.</p>
         </section>
-        <div class="character-footer"><span id="last-updated">LETZTER ABRUF · —</span><span id="server-region">SERVER · —</span></div>
-      </section>
+      </div>
     </section>
 
     <dialog id="equipment-dialog" class="equipment-dialog" aria-labelledby="equipment-dialog-title">
@@ -131,6 +179,17 @@
         <div id="custom-sound-name" class="settings-hint">Kein eigener Ton ausgewählt</div>
         <label for="notification-volume">Lautstärke <output id="volume-value">65 %</output></label>
         <input id="notification-volume" class="range-input" type="range" min="0" max="100" value="65">
+      </section>
+      <section class="settings-group update-settings-group">
+        <h3>Programm-Update</h3>
+        <p id="update-details" class="settings-hint">Installierte Version wird beim Programmstart mit der aktuellen Veröffentlichung verglichen.</p>
+        <div id="update-progress-wrap" class="update-progress-wrap" hidden><div id="update-progress-bar" class="update-progress-bar"></div></div>
+        <div class="update-actions">
+          <button id="update-check-button" class="secondary-button" type="button">Jetzt auf Updates prüfen</button>
+          <button id="update-download-button" class="secondary-button update-download-button" type="button" hidden>Update herunterladen</button>
+          <button id="update-install-button" class="secondary-button update-install-button" type="button" hidden>Neu starten und aktualisieren</button>
+        </div>
+        <p class="settings-hint">Deine Profileinstellungen bleiben beim Aktualisieren erhalten. Das Programm wird zum Installieren geschlossen und danach neu gestartet.</p>
       </section>
     </div>
     <div class="dialog-actions"><button id="settings-save-button" class="primary-button" type="button"><span>EINSTELLUNGEN SPEICHERN</span><b>✓</b></button></div>

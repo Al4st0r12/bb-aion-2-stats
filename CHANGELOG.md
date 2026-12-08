@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 1.2.0 – Charakterverlauf und In-App-Updates
+
+- Eigenen Bereich für Kampfkraft- und Item-Level-Verlauf ergänzt.
+- Tatsächliche Änderungen an Profilwerten und gelieferter Ausrüstung lokal speichern und in der Zeitachse anzeigen.
+- Ausrüstung zwischen zwei gespeicherten Profilständen vergleichen und geänderte Werte im Programm melden.
+- Beim Programmstart die veröffentlichte Version prüfen und verfügbare Updates im Programm herunterladen und installieren.
+- GitHub-Release-Pipeline um Update-Metadaten und Blockmap für den Installer ergänzt.
+
 ## 1.1.0 – Ausrüstungsansicht
 
 - Aktuell ausgerüstete Items mit Spiel-Icons, Ausrüstungsplatz, Seltenheit und Verstärkungsstufe direkt unter den Charakterwerten anzeigen.

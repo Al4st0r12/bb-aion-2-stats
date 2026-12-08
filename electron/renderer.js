@@ -10,6 +10,7 @@ const connection = document.getElementById("connection-status");
 const profileState = document.getElementById("character-state");
 const numberFormat = new Intl.NumberFormat("de-DE");
 const timeFormat = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" });
+const historyDateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
 const classIcons = {
   assassin: "class_icon_assassin.png", assassine: "class_icon_assassin.png",
   chanter: "class_icon_chanter.png", kantor: "class_icon_chanter.png",
@@ -32,6 +33,7 @@ let lookupBusy = false;
 let visibleProfileKey = "";
 let audioContext = null;
 let equipmentDetailRequestToken = 0;
+let historyMetric = "combatPower";
 const profileRefreshTimers = new Map();
 const backgroundRefreshIds = new Set();
 
@@ -93,6 +95,7 @@ function renderStats(stats, fetchedAt, cached) {
   document.getElementById("combat-power").textContent = numberFormat.format(stats.combatPower);
   document.getElementById("gear-score").textContent = numberFormat.format(stats.gearScore);
   document.getElementById("server-region").textContent = "SERVER · " + stats.serverName.toLocaleUpperCase() + " · " + String(stats.region).toLocaleUpperCase();
+  document.getElementById("active-profile-label").textContent = [stats.name, stats.serverName, String(stats.region).toUpperCase()].filter(Boolean).join(" · ");
   document.getElementById("last-updated").textContent = "LETZTER ABRUF · " + (fetchedAt ? timeFormat.format(new Date(fetchedAt)) : "—");
   const classKey = String(stats.className).toLocaleLowerCase().replace(/[\s_-]/g, "");
   const icon = classIcons[classKey];
@@ -100,6 +103,7 @@ function renderStats(stats, fetchedAt, cached) {
   avatar.src = icon ? "../assets/aion2/" + icon : "../assets/brand/logo.png";
   avatar.alt = icon ? "Klassenicon: " + stats.className : "BB-AION 2 Stats";
   renderEquipment(stats);
+  renderHistory(activeEntry());
   if (stats.profileImageUrl) {
     const expected = identity;
     void api.loadProfileImage(stats.profileImageUrl).then(function(result) {
@@ -278,6 +282,300 @@ async function showEquipmentDetails(item) {
   }
 }
 
+function formatHistoryDelta(value) {
+  if (!Number.isFinite(value)) return "—";
+  const rounded = Math.round(value);
+  return (rounded > 0 ? "+" : rounded < 0 ? "−" : "") + numberFormat.format(Math.abs(rounded));
+}
+
+function formatHistoryTime(value) {
+  if (!Number.isFinite(value)) return "Zeit unbekannt";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Zeit unbekannt" : historyDateFormat.format(date);
+}
+
+function historySlotKey(item, index) {
+  return item.slotPos !== null && item.slotPos !== undefined
+    ? "slot:" + item.slotPos
+    : "name:" + String(item.slotPosName || "Ausrüstung").toLocaleLowerCase() + ":" + index;
+}
+
+function historyEquipmentChanges(previous, current) {
+  if (!previous?.equipmentAvailable || !current?.equipmentAvailable || !Array.isArray(previous.equipment) || !Array.isArray(current.equipment)) return null;
+  const before = new Map(previous.equipment.map(function(item, index) { return [historySlotKey(item, index), item]; }));
+  const after = new Map(current.equipment.map(function(item, index) { return [historySlotKey(item, index), item]; }));
+  const changes = [];
+  for (const key of new Set([...before.keys(), ...after.keys()])) {
+    const oldItem = before.get(key) || null;
+    const newItem = after.get(key) || null;
+    const signature = function(item) {
+      return item ? [item.id, item.name, item.grade, item.enchantLevel, item.exceedLevel, item.itemLevel].join("|") : "";
+    };
+    if (signature(oldItem) === signature(newItem)) continue;
+    changes.push({
+      slotPos: newItem?.slotPos ?? oldItem?.slotPos ?? null,
+      slotPosName: newItem?.slotPosName || oldItem?.slotPosName || "Ausrüstung",
+      before: oldItem,
+      after: newItem
+    });
+  }
+  return changes;
+}
+
+function historyChangeSummary(snapshot, previous) {
+  if (!previous) return "Ausgangsstand";
+  const parts = [];
+  if (Number.isFinite(snapshot.combatPower) && Number.isFinite(previous.combatPower) && snapshot.combatPower !== previous.combatPower) {
+    parts.push("Kampfkraft " + formatHistoryDelta(snapshot.combatPower - previous.combatPower));
+  }
+  if (Number.isFinite(snapshot.gearScore) && Number.isFinite(previous.gearScore) && snapshot.gearScore !== previous.gearScore) {
+    parts.push("Item-Level " + formatHistoryDelta(snapshot.gearScore - previous.gearScore));
+  }
+  const equipmentChanges = historyEquipmentChanges(previous, snapshot);
+  if (equipmentChanges?.length) parts.push(equipmentChanges.length + (equipmentChanges.length === 1 ? " Ausrüstungsteil geändert" : " Ausrüstungsteile geändert"));
+  return parts.join(" · ") || "Keine Werteänderung";
+}
+
+function renderHistory(entry) {
+  const history = Array.isArray(entry?.history) ? entry.history : [];
+  const identity = entry?.profile?.name
+    ? [entry.profile.name, entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ")
+    : "Wähle ein geladenes Profil aus.";
+  document.getElementById("history-identity").textContent = identity;
+  document.getElementById("history-snapshot-count").textContent = numberFormat.format(history.length);
+  document.getElementById("history-timeline-count").textContent = history.length + (history.length === 1 ? " STAND" : " STÄNDE");
+  const combatDelta = document.getElementById("history-combat-delta");
+  const gearDelta = document.getElementById("history-gear-delta");
+  const combatCaption = document.getElementById("history-combat-caption");
+  const gearCaption = document.getElementById("history-gear-caption");
+  const rangeCaption = document.getElementById("history-range-caption");
+  if (history.length >= 2) {
+    const first = history[0];
+    const latest = history[history.length - 1];
+    combatDelta.textContent = Number.isFinite(first.combatPower) && Number.isFinite(latest.combatPower)
+      ? formatHistoryDelta(latest.combatPower - first.combatPower) : "—";
+    gearDelta.textContent = Number.isFinite(first.gearScore) && Number.isFinite(latest.gearScore)
+      ? formatHistoryDelta(latest.gearScore - first.gearScore) : "—";
+    combatCaption.textContent = "" + numberFormat.format(first.combatPower || 0) + " → " + numberFormat.format(latest.combatPower || 0);
+    gearCaption.textContent = "" + numberFormat.format(first.gearScore || 0) + " → " + numberFormat.format(latest.gearScore || 0);
+    rangeCaption.textContent = formatHistoryTime(first.at) + " bis " + formatHistoryTime(latest.at);
+  } else {
+    combatDelta.textContent = history.length ? "0" : "—";
+    gearDelta.textContent = history.length ? "0" : "—";
+    combatCaption.textContent = history.length ? "Ausgangsstand gespeichert" : "Noch keine Verlaufsdaten";
+    gearCaption.textContent = history.length ? "Ausgangsstand gespeichert" : "Noch keine Verlaufsdaten";
+    rangeCaption.textContent = history.length ? "Weitere Werte erscheinen, sobald sich etwas ändert" : "Neue Stände werden bei Änderungen gespeichert";
+  }
+  renderHistoryChart(history);
+  renderHistoryComparison(history);
+  renderHistoryTimeline(history);
+}
+
+function svgElement(name, attributes) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [key, value] of Object.entries(attributes || {})) element.setAttribute(key, String(value));
+  return element;
+}
+
+function renderHistoryChart(history) {
+  const svg = document.getElementById("history-chart");
+  const empty = document.getElementById("history-chart-empty");
+  const metric = historyMetric;
+  const label = metric === "combatPower" ? "Kampfkraft" : "Item-Level";
+  svg.dataset.metric = metric;
+  svg.setAttribute("aria-label", "Verlauf der " + label.toLocaleLowerCase());
+  document.getElementById("history-chart-title").textContent = label;
+  const values = history.filter(function(snapshot) { return Number.isFinite(snapshot[metric]); }).slice(-40);
+  document.getElementById("history-chart-count").textContent = values.length + (values.length === 1 ? " gespeicherter Stand" : " gespeicherte Stände");
+  svg.replaceChildren();
+  empty.hidden = values.length > 0;
+  if (!values.length) {
+    document.getElementById("history-chart-oldest").textContent = "—";
+    document.getElementById("history-chart-newest").textContent = "—";
+    return;
+  }
+  const left = 68;
+  const right = 820;
+  const top = 17;
+  const bottom = 178;
+  const minValue = Math.min(...values.map(function(snapshot) { return snapshot[metric]; }));
+  const maxValue = Math.max(...values.map(function(snapshot) { return snapshot[metric]; }));
+  const padding = Math.max(1, (maxValue - minValue) * 0.1);
+  const low = minValue - padding;
+  const high = maxValue + padding;
+  for (let index = 0; index <= 3; index += 1) {
+    const y = top + (bottom - top) * index / 3;
+    const value = high - (high - low) * index / 3;
+    svg.append(svgElement("line", { x1: left, y1: y, x2: right, y2: y, class: "chart-grid" }));
+    const labelNode = svgElement("text", { x: left - 8, y: y + 3, class: "chart-label", "text-anchor": "end" });
+    labelNode.textContent = numberFormat.format(Math.round(value));
+    svg.append(labelNode);
+  }
+  const points = values.map(function(snapshot, index) {
+    const x = values.length === 1 ? (left + right) / 2 : left + (right - left) * index / (values.length - 1);
+    const y = bottom - (snapshot[metric] - low) / (high - low) * (bottom - top);
+    return { x: x, y: y, snapshot: snapshot };
+  });
+  if (points.length > 1) {
+    svg.append(svgElement("polyline", {
+      points: points.map(function(point) { return point.x.toFixed(1) + "," + point.y.toFixed(1); }).join(" "),
+      class: "chart-line"
+    }));
+  }
+  for (const point of points) svg.append(svgElement("circle", { cx: point.x, cy: point.y, r: points.length > 14 ? 3 : 4, class: "chart-point" }));
+  document.getElementById("history-chart-oldest").textContent = formatHistoryTime(values[0].at);
+  document.getElementById("history-chart-newest").textContent = formatHistoryTime(values[values.length - 1].at);
+}
+
+function renderHistoryComparison(history) {
+  const select = document.getElementById("history-baseline");
+  const metrics = document.getElementById("history-compare-metrics");
+  const results = document.getElementById("history-equipment-diff");
+  const previousSelection = select.value;
+  select.replaceChildren();
+  results.replaceChildren();
+  if (history.length < 2) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Mindestens zwei Stände nötig";
+    select.append(option);
+    select.disabled = true;
+    metrics.textContent = "Der Ausrüstungsvergleich erscheint nach einem weiteren erfolgreichen Abruf.";
+    return;
+  }
+  select.disabled = false;
+  const latestIndex = history.length - 1;
+  for (let index = latestIndex - 1; index >= 0; index -= 1) {
+    const snapshot = history[index];
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = formatHistoryTime(snapshot.at) + " · CP " + numberFormat.format(snapshot.combatPower || 0);
+    select.append(option);
+  }
+  const retainedSelection = Array.from(select.options).some(function(option) { return option.value === previousSelection; });
+  select.value = retainedSelection ? previousSelection : String(Math.max(0, latestIndex - 1));
+  const baseline = history[Number(select.value)];
+  const latest = history[latestIndex];
+  const combatDelta = Number.isFinite(baseline.combatPower) && Number.isFinite(latest.combatPower)
+    ? formatHistoryDelta(latest.combatPower - baseline.combatPower) : "Kampfkraft —";
+  const gearDelta = Number.isFinite(baseline.gearScore) && Number.isFinite(latest.gearScore)
+    ? formatHistoryDelta(latest.gearScore - baseline.gearScore) : "Item-Level —";
+  metrics.textContent = combatDelta + " Kampfkraft · " + gearDelta + " Item-Level seit " + formatHistoryTime(baseline.at);
+  const changes = historyEquipmentChanges(baseline, latest);
+  if (changes === null) {
+    const note = document.createElement("p");
+    note.className = "history-empty";
+    note.textContent = "Der Profildienst hat die Ausrüstung nicht bei beiden Ständen geliefert. Werte werden deshalb nicht geschätzt.";
+    results.append(note);
+    return;
+  }
+  if (!changes.length) {
+    const note = document.createElement("p");
+    note.className = "history-empty";
+    note.textContent = "Zwischen diesen Ständen wurde keine Ausrüstungsänderung gemeldet.";
+    results.append(note);
+    return;
+  }
+  for (const change of changes) {
+    const row = document.createElement("div");
+    row.className = "history-diff-row";
+    const slot = document.createElement("span");
+    slot.className = "history-diff-slot";
+    slot.textContent = localizedEquipmentSlot(change.slotPosName);
+    const items = document.createElement("div");
+    items.className = "history-diff-items";
+    if (change.before) appendHistoryItem(items, change.before);
+    else {
+      const empty = document.createElement("span");
+      empty.className = "history-diff-meta";
+      empty.textContent = "Nicht ausgerüstet";
+      items.append(empty);
+    }
+    const arrow = document.createElement("b");
+    arrow.className = "history-diff-arrow";
+    arrow.textContent = "→";
+    items.append(arrow);
+    if (change.after) appendHistoryItem(items, change.after);
+    else {
+      const empty = document.createElement("span");
+      empty.className = "history-diff-meta";
+      empty.textContent = "Entfernt";
+      items.append(empty);
+    }
+    row.append(slot, items);
+    results.append(row);
+  }
+}
+
+function appendHistoryItem(parent, item) {
+  const wrapper = document.createElement("span");
+  wrapper.className = "history-diff-item";
+  if (item.iconUrl) {
+    const image = document.createElement("img");
+    image.alt = "";
+    void api.loadProfileImage(item.iconUrl).then(function(result) {
+      if (result.ok && image.isConnected) image.src = result.dataUri;
+    });
+    wrapper.append(image);
+  }
+  const name = document.createElement("span");
+  name.textContent = item.name || "Unbekanntes Item";
+  wrapper.append(name);
+  const meta = document.createElement("small");
+  meta.className = "history-diff-meta";
+  meta.textContent = [item.enchantLevel > 0 ? "+" + item.enchantLevel : "", item.grade].filter(Boolean).join(" · ");
+  if (meta.textContent) wrapper.append(meta);
+  parent.append(wrapper);
+}
+
+function renderHistoryTimeline(history) {
+  const list = document.getElementById("history-timeline");
+  const empty = document.getElementById("history-timeline-empty");
+  list.replaceChildren();
+  empty.hidden = history.length > 0;
+  list.hidden = history.length === 0;
+  const firstIndex = Math.max(0, history.length - 30);
+  for (let index = history.length - 1; index >= firstIndex; index -= 1) {
+    const snapshot = history[index];
+    const previous = index > 0 ? history[index - 1] : null;
+    const row = document.createElement("li");
+    row.className = "history-timeline-row";
+    const time = document.createElement("time");
+    const timeValue = new Date(snapshot.at);
+    if (!Number.isNaN(timeValue.getTime())) time.dateTime = timeValue.toISOString();
+    time.textContent = formatHistoryTime(snapshot.at);
+    const combat = document.createElement("strong");
+    combat.textContent = "CP " + (Number.isFinite(snapshot.combatPower) ? numberFormat.format(snapshot.combatPower) : "—");
+    const gear = document.createElement("strong");
+    gear.textContent = "IL " + (Number.isFinite(snapshot.gearScore) ? numberFormat.format(snapshot.gearScore) : "—");
+    const change = document.createElement("span");
+    change.textContent = historyChangeSummary(snapshot, previous);
+    row.append(time, combat, gear, change);
+    list.append(row);
+  }
+}
+
+function showProfileChange(update) {
+  const change = update?.historyChange;
+  if (!change || change.firstSnapshot || (!change.changes?.length && !change.equipmentChanges?.length)) return;
+  const entry = update.entry;
+  const title = document.createElement("strong");
+  title.textContent = "Charakter geändert · " + (entry.profile.name || entry.label);
+  const details = [];
+  for (const item of change.changes || []) details.push(item.label + " " + formatHistoryDelta(item.delta));
+  if (change.equipmentChanges?.length) {
+    details.push(change.equipmentChanges.length + (change.equipmentChanges.length === 1 ? " Ausrüstungsteil aktualisiert" : " Ausrüstungsteile aktualisiert"));
+  }
+  const body = document.createElement("span");
+  body.textContent = details.join(" · ");
+  const toast = document.createElement("div");
+  toast.className = "event-toast history-toast";
+  toast.append(title, body);
+  const region = document.getElementById("toast-region");
+  region.append(toast);
+  setTimeout(function() { toast.classList.add("leaving"); setTimeout(function() { toast.remove(); }, 280); }, 6500);
+}
+
 function renderProfiles() {
   const list = document.getElementById("profiles-list");
   list.replaceChildren();
@@ -332,6 +630,10 @@ function loadProfileForm(entry) {
   serverField.value = profile.server || "";
   regionField.value = profile.region || "eu";
   refreshField.value = String(profile.refreshMinutes || 5);
+  document.getElementById("active-profile-label").textContent = profile.name
+    ? [profile.name, profile.server, String(profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ")
+    : "Kein Profil ausgewählt";
+  renderHistory(entry);
   if (entry?.stats) {
     renderStats(entry.stats, entry.fetchedAt, true);
     setConnection("Gespeicherter letzter Stand", "idle");
@@ -588,6 +890,10 @@ document.getElementById("settings-open-button").addEventListener("click", functi
   fillNotificationSettings(settings.notifications);
   document.getElementById("settings-dialog").showModal();
 });
+document.getElementById("update-status-button").addEventListener("click", function() {
+  fillNotificationSettings(settings.notifications);
+  document.getElementById("settings-dialog").showModal();
+});
 document.getElementById("settings-close-button").addEventListener("click", function() { document.getElementById("settings-dialog").close(); });
 document.getElementById("notification-volume").addEventListener("input", function(event) {
   document.getElementById("volume-value").textContent = event.target.value + " %";
@@ -629,6 +935,32 @@ form.addEventListener("submit", function(event) {
   void refreshProfile(true);
 });
 document.getElementById("refresh-button").addEventListener("click", function() { void refreshProfile(true); });
+document.getElementById("history-refresh-button").addEventListener("click", function() { void refreshProfile(false); });
+for (const tab of document.querySelectorAll(".view-tab")) {
+  tab.addEventListener("click", function() {
+    const historyActive = tab.dataset.view === "history";
+    document.getElementById("overview-tab").classList.toggle("active", !historyActive);
+    document.getElementById("overview-tab").setAttribute("aria-selected", String(!historyActive));
+    document.getElementById("history-tab").classList.toggle("active", historyActive);
+    document.getElementById("history-tab").setAttribute("aria-selected", String(historyActive));
+    document.getElementById("dashboard-view").hidden = historyActive;
+    document.getElementById("history-view").hidden = !historyActive;
+  });
+}
+for (const button of document.querySelectorAll("[data-history-metric]")) {
+  button.addEventListener("click", function() {
+    historyMetric = button.dataset.historyMetric === "gearScore" ? "gearScore" : "combatPower";
+    for (const option of document.querySelectorAll("[data-history-metric]")) {
+      const active = option === button;
+      option.classList.toggle("active", active);
+      option.setAttribute("aria-pressed", String(active));
+    }
+    renderHistoryChart(activeEntry()?.history || []);
+  });
+}
+document.getElementById("history-baseline").addEventListener("change", function() {
+  renderHistoryComparison(activeEntry()?.history || []);
+});
 document.getElementById("equipment-dialog-close").addEventListener("click", function() {
   document.getElementById("equipment-dialog").close();
 });
@@ -649,9 +981,62 @@ api.onProfileUpdated(function(update) {
   if (!settings || !update?.entry) return;
   const index = settings.profiles.findIndex(function(entry) { return entry.id === update.profileId; });
   if (index >= 0) settings.profiles[index] = update.entry;
+  showProfileChange(update);
   if (update.profileId === activeProfileId) {
     renderProfiles();
     if (update.entry.stats) renderStats(update.entry.stats, update.entry.fetchedAt, false);
+    else renderHistory(update.entry);
+  }
+});
+function renderUpdateState(state) {
+  if (!state) return;
+  const badge = document.getElementById("update-status-button");
+  const badgeText = badge.querySelector("span");
+  const details = document.getElementById("update-details");
+  const checkButton = document.getElementById("update-check-button");
+  const downloadButton = document.getElementById("update-download-button");
+  const installButton = document.getElementById("update-install-button");
+  const progressWrap = document.getElementById("update-progress-wrap");
+  const progressBar = document.getElementById("update-progress-bar");
+  badge.dataset.state = state.status || "idle";
+  details.textContent = state.detail || "Versionsprüfung wird vorbereitet.";
+  const labels = {
+    checking: "Version wird geprüft",
+    current: "Version " + (state.currentVersion || "") + " · aktuell",
+    available: "Update v" + (state.latestVersion || "") + " verfügbar",
+    downloading: "Update · " + Math.floor(state.percent || 0) + "%",
+    downloaded: "Update ist bereit",
+    error: "Versionsprüfung fehlgeschlagen",
+    "download-error": "Download fehlgeschlagen",
+    unavailable: "Versionscheck in installierter Version"
+  };
+  badgeText.textContent = labels[state.status] || "Versionsstatus";
+  badge.title = state.detail || "Programmversion und Updates";
+  downloadButton.hidden = !["available", "download-error"].includes(state.status) || !state.latestVersion;
+  installButton.hidden = state.status !== "downloaded";
+  progressWrap.hidden = state.status !== "downloading";
+  progressBar.style.width = Math.min(100, Math.max(0, Number(state.percent) || 0)) + "%";
+  checkButton.disabled = ["checking", "downloading", "downloaded"].includes(state.status) || state.status === "unavailable";
+  downloadButton.disabled = state.status === "downloading";
+  installButton.disabled = state.status !== "downloaded";
+}
+api.onUpdateState(renderUpdateState);
+document.getElementById("update-check-button").addEventListener("click", function() {
+  void api.checkForUpdates().then(renderUpdateState);
+});
+document.getElementById("update-download-button").addEventListener("click", function() {
+  void api.downloadUpdate().then(function(result) {
+    if (result?.state) renderUpdateState(result.state);
+  });
+});
+document.getElementById("update-install-button").addEventListener("click", async function(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = "Programm wird neu gestartet …";
+  const result = await api.installUpdate();
+  if (!result?.ok && result?.state) {
+    renderUpdateState(result.state);
+    button.textContent = "Neu starten und aktualisieren";
   }
 });
 api.onEventAlert(function(alert) {
@@ -674,6 +1059,7 @@ async function initialize() {
   activeProfileId = settings.activeProfileId;
   renderProfiles();
   loadProfileForm(activeEntry());
+  renderUpdateState(await api.loadUpdateState());
   await loadEventSchedule();
   setInterval(updateEventClocks, 1000);
   if (nameField.value.trim()) void refreshProfile(false);

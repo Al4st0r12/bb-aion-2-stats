@@ -2,6 +2,10 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   loadSettings: function() { return ipcRenderer.invoke("settings:load"); },
+  loadUpdateState: function() { return ipcRenderer.invoke("updates:load-state"); },
+  checkForUpdates: function() { return ipcRenderer.invoke("updates:check"); },
+  downloadUpdate: function() { return ipcRenderer.invoke("updates:download"); },
+  installUpdate: function() { return ipcRenderer.invoke("updates:install"); },
   createProfile: function() { return ipcRenderer.invoke("profiles:create"); },
   activateProfile: function(profileId) { return ipcRenderer.invoke("profiles:activate", profileId); },
   deleteProfile: function(profileId) { return ipcRenderer.invoke("profiles:delete", profileId); },
@@ -23,6 +27,11 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
     const listener = function(_event, value) { callback(value); };
     ipcRenderer.on("profile:updated", listener);
     return function() { ipcRenderer.removeListener("profile:updated", listener); };
+  },
+  onUpdateState: function(callback) {
+    const listener = function(_event, value) { callback(value); };
+    ipcRenderer.on("updates:state", listener);
+    return function() { ipcRenderer.removeListener("updates:state", listener); };
   },
   onEventAlert: function(callback) {
     const listener = function(_event, value) { callback(value); };

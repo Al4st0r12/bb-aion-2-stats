@@ -34,11 +34,19 @@ jobs:
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $source = "release/BB-AION 2 Stats Setup $version.exe"
           $installer = "release/BB-AION-2-Stats-Setup-$version.exe"
+          $blockmapSource = "$source.blockmap"
+          $blockmap = "$installer.blockmap"
+          $updateManifest = "release/latest.yml"
           $notes = "release-notes/v$version.md"
           if (-not (Test-Path $source)) { throw "Installer not found: $source" }
+          if (-not (Test-Path $blockmapSource)) { throw "Installer blockmap not found: $blockmapSource" }
+          if (-not (Test-Path $updateManifest)) { throw "Update manifest not found: $updateManifest" }
           if (-not (Test-Path $notes)) { throw "Release notes not found: $notes" }
           Move-Item -LiteralPath $source -Destination $installer -Force
+          Move-Item -LiteralPath $blockmapSource -Destination $blockmap -Force
           "installer=$installer" >> $env:GITHUB_OUTPUT
+          "blockmap=$blockmap" >> $env:GITHUB_OUTPUT
+          "update_manifest=$updateManifest" >> $env:GITHUB_OUTPUT
           "notes=$notes" >> $env:GITHUB_OUTPUT
           "version=$version" >> $env:GITHUB_OUTPUT
 
@@ -47,7 +55,10 @@ jobs:
         with:
           name: BB-Aion 2 Stats v${{ steps.files.outputs.version }}
           body_path: ${{ steps.files.outputs.notes }}
-          files: ${{ steps.files.outputs.installer }}
+          files: |
+            ${{ steps.files.outputs.installer }}
+            ${{ steps.files.outputs.blockmap }}
+            ${{ steps.files.outputs.update_manifest }}
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
