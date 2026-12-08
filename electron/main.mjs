@@ -19,8 +19,9 @@ const maxHistoryEntries = 365;
 const defaults = {
   language: "de",
   profiles: [], activeProfileId: null,
+  dashboard: { compact: false, showEquipment: true, showEvents: true, order: "profile-first" },
   overlay: { opacity: 0.9, width: 400, height: 172, positions: {} },
-  notifications: { enabled: true, shugo: true, invasion: true, abyss: true, sound: "bell", volume: 65, customSoundFile: "", customSoundName: "" },
+  notifications: { enabled: true, shugo: true, invasion: true, abyss: true, quietHoursEnabled: false, quietHoursStart: "22:00", quietHoursEnd: "08:00", sound: "bell", volume: 65, customSoundFile: "", customSoundName: "" },
   lastNotified: {}, tutorialCompleted: false
 };
 
@@ -139,6 +140,19 @@ function cleanOverlay(input) {
   };
 }
 
+function cleanDashboard(input) {
+  return {
+    compact: input?.compact === true,
+    showEquipment: input?.showEquipment !== false,
+    showEvents: input?.showEvents !== false,
+    order: input?.order === "events-first" ? "events-first" : "profile-first"
+  };
+}
+
+function cleanClockTime(value, fallback) {
+  return typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : fallback;
+}
+
 function cleanNotifications(input) {
   const allowedSounds = new Set(["bell", "crystal", "deep", "off", "custom"]);
   const file = String(input?.customSoundFile || "");
@@ -147,6 +161,9 @@ function cleanNotifications(input) {
     shugo: input?.shugo !== false,
     invasion: input?.invasion !== false,
     abyss: input?.abyss !== false,
+    quietHoursEnabled: input?.quietHoursEnabled === true,
+    quietHoursStart: cleanClockTime(input?.quietHoursStart, defaults.notifications.quietHoursStart),
+    quietHoursEnd: cleanClockTime(input?.quietHoursEnd, defaults.notifications.quietHoursEnd),
     sound: allowedSounds.has(input?.sound) ? input.sound : "bell",
     volume: Math.min(100, Math.max(0, Math.round(Number(input?.volume) || 0))),
     customSoundFile: basename(file),
@@ -204,6 +221,7 @@ async function readSettings() {
     language: normalizeLanguage(saved.language),
     profiles: profiles,
     activeProfileId: activeProfileId,
+    dashboard: cleanDashboard({ ...defaults.dashboard, ...(saved.dashboard || {}) }),
     overlay: cleanOverlay({ ...defaults.overlay, ...(saved.overlay || {}) }),
     notifications: cleanNotifications({ ...defaults.notifications, ...(saved.notifications || {}) }),
     lastNotified: saved.lastNotified && typeof saved.lastNotified === "object" ? saved.lastNotified : {},
@@ -569,7 +587,7 @@ async function loadNotificationSound() {
 
 function dispatchEventAlert(settings, id, startsAtMs) {
   const prefs = settings.notifications;
-  if (!prefs.enabled || !prefs[id]) return;
+  if (!prefs.enabled || !prefs[id] || isInQuietHours(prefs, new Date())) return;
   const germanDetails = {
     shugo: { title: "Shugo-Festival", body: "Das Shugo-Festival beginnt jetzt." },
     invasion: { title: "Dimensionsüberfall", body: "Der Dimensionsüberfall beginnt jetzt." },
@@ -588,6 +606,19 @@ function dispatchEventAlert(settings, id, startsAtMs) {
   }
   safeSend(mainWindow, "events:alert", payload);
   for (const window of overlayWindows.values()) safeSend(window, "events:alert", payload);
+}
+
+function isInQuietHours(prefs, date) {
+  if (!prefs.quietHoursEnabled) return false;
+  const toMinutes = function(value) {
+    const [hours, minutes] = String(value || "").split(":").map(Number);
+    return Number.isFinite(hours) && Number.isFinite(minutes) ? hours * 60 + minutes : null;
+  };
+  const start = toMinutes(prefs.quietHoursStart);
+  const end = toMinutes(prefs.quietHoursEnd);
+  if (start === null || end === null || start === end) return false;
+  const now = date.getHours() * 60 + date.getMinutes();
+  return start < end ? now >= start && now < end : now >= start || now < end;
 }
 
 async function checkEventAlerts() {
@@ -630,6 +661,15 @@ async function checkEventAlerts() {
 }
 
 ipcMain.handle("settings:load", async function() { return readSettings(); });
+ipcMain.handle("settings:save-dashboard", async function(event, input) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, error: "Dashboard-Einstellungen konnten nicht gespeichert werden." };
+  const dashboard = cleanDashboard(input);
+  const settings = await mutateSettings(function(current) {
+    current.dashboard = dashboard;
+    return current;
+  });
+  return { ok: true, settings: settings };
+});
 ipcMain.handle("settings:save-language", async function(event, value) {
   if (event.sender !== mainWindow?.webContents) return { ok: false, error: "Einstellungen konnten nicht gespeichert werden." };
   const settings = await mutateSettings(function(current) {
@@ -838,7 +878,8 @@ ipcMain.handle("profile:equipment-details", async function(_event, input) {
     return { ok: false, error: "Dieses Ausrüstungsteil ist nicht verfügbar." };
   }
   try {
-    const details = await lookupEquipmentDetails(entry.stats, slotPos);
+    const requestOptions = input?.quickReport === true ? { timeoutMs: 3_500, attempts: 1 } : undefined;
+    const details = await lookupEquipmentDetails(entry.stats, slotPos, requestOptions);
     return { ok: true, details: details };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Die Itemwerte konnten nicht geladen werden." };

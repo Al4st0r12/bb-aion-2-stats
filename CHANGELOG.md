@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## 1.5.0 – Ausrüstungsfilter, Ruhezeiten und Update-Auswahl
+
+- Ausrüstung im Dashboard durchsuchen und nach Seltenheit filtern; Sortierung nach Ausrüstungsplatz, Item-Level, Seltenheit oder Name ergänzt.
+- HTML-Bericht um Item-Level sowie gelieferte Grundwerte, Zusatzeffekte, Steine und Fähigkeiten erweitert. Wenn der Profildienst Details nicht liefert, wird das im Bericht ausgewiesen.
+- Charaktervergleich erweitert: Klasse und Level werden zusätzlich zu Server, Region, Kampfkraft, Item-Level und Ausrüstungsunterschieden angezeigt.
+- Dashboard-Einstellungen ergänzt: Kompaktansicht, Ausrüstung und Eventbereich ein- oder ausblenden und Profil- oder Eventbereich zuerst anzeigen.
+- Ruhezeiten für Eventmeldungen hinzugefügt. Währenddessen bleiben die Timer sichtbar; Desktopmeldung und Ton werden unterdrückt.
+- Vorübergehende Netzwerk- und Serverfehler lösen einen erneuten Abrufversuch aus; der lokal gespeicherte letzte erfolgreiche Stand bleibt verfügbar.
+- Gespeicherte Daten bei Abruffehlern im Dashboard klarer gekennzeichnet und die Ursache im Hinweis verständlicher benannt.
+- Wenn beim Programmstart ein Update verfügbar ist, erscheint ein Dialog im Vordergrund mit „Jetzt aktualisieren“ und „Später“ sowie sichtbarem Downloadfortschritt.
+
 ## 1.4.2 – HTML-Export-Hotfix
 
 - Behebt den Fehler „Der HTML-Bericht ist ungültig oder zu groß“, wenn Ausrüstungsicons den Bericht unnötig aufblähen.

@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   loadSettings: function() { return ipcRenderer.invoke("settings:load"); },
+  saveDashboardSettings: function(settings) { return ipcRenderer.invoke("settings:save-dashboard", settings); },
   saveLanguage: function(language) { return ipcRenderer.invoke("settings:save-language", language); },
   refreshLocalizedProfiles: function() { return ipcRenderer.invoke("profiles:refresh-localized"); },
   completeTutorial: function() { return ipcRenderer.invoke("tutorial:complete"); },
@@ -20,7 +21,7 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   },
   lookupCharacter: function(profileId, profile) { return ipcRenderer.invoke("profile:lookup", { profileId: profileId, profile: profile }); },
   loadProfileImage: function(url) { return ipcRenderer.invoke("profile:image", url); },
-  loadEquipmentDetails: function(profileId, slotPos) { return ipcRenderer.invoke("profile:equipment-details", { profileId: profileId, slotPos: slotPos }); },
+  loadEquipmentDetails: function(profileId, slotPos, options) { return ipcRenderer.invoke("profile:equipment-details", { profileId: profileId, slotPos: slotPos, quickReport: options?.quickReport === true }); },
   loadEvents: function(region) { return ipcRenderer.invoke("events:get", region); },
   openOverlay: function(profileId) { return ipcRenderer.invoke("overlay:open", profileId); },
   closeOverlay: function(profileId) { return ipcRenderer.invoke("overlay:close", profileId); },

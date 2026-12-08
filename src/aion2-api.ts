@@ -54,6 +54,8 @@ export type EquipmentItemDetails = {
 	soulBindRate?: string;
 };
 
+export type JsonRequestOptions = { timeoutMs?: number; attempts?: number };
+
 export type ProfileIssue = "missing-name" | "not-found" | "ambiguous" | "rate-limited" | "connection" | "timeout" | "unavailable" | "incomplete" | "rejected";
 
 export class ProfileLookupError extends Error {
@@ -101,7 +103,7 @@ type EquipmentResponse = {
 	data?: { equipmentList?: unknown[]; equipment?: { equipmentList?: unknown[] } };
 };
 
-const USER_AGENT = "BBAION2StatsDesktop/1.0.0 (read-only public profile display)";
+const USER_AGENT = "BBAION2StatsDesktop/1.5.0 (read-only public profile display)";
 const CACHE_TTL_MS = 60_000;
 const responseCache = new Map<string, { expiresAt: number; value: FetchedProfile }>();
 const inFlight = new Map<string, Promise<FetchedProfile>>();
@@ -112,18 +114,33 @@ function stripMarkup(value: string): string {
 	return value.replace(/<[^>]*>/g, "").trim();
 }
 
-async function getJson<T extends object>(url: URL, profileRequest = false): Promise<T> {
-	let response: Response;
-	try {
-		response = await fetch(url, {
-			headers: { Accept: "application/json", "User-Agent": USER_AGENT },
-			signal: AbortSignal.timeout(15_000),
-		});
-	} catch (error) {
-		if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-			throw new ProfileLookupError("timeout", "AION 2 hat zu lange nicht geantwortet. Versuche es in Kürze erneut.");
+	async function getJson<T extends object>(url: URL, profileRequest = false, options: JsonRequestOptions = {}): Promise<T> {
+	let response: Response | null = null;
+	let requestError: unknown = null;
+	const timeoutMs = Math.min(15_000, Math.max(1_000, Math.round(options.timeoutMs || 15_000)));
+	const attempts = Math.min(2, Math.max(1, Math.round(options.attempts || 2)));
+	for (let attempt = 0; attempt < attempts; attempt += 1) {
+		response = null;
+		requestError = null;
+		try {
+			response = await fetch(url, {
+				headers: { Accept: "application/json", "User-Agent": USER_AGENT },
+				signal: AbortSignal.timeout(timeoutMs),
+			});
+		} catch (error) {
+			requestError = error;
 		}
-		throw new ProfileLookupError("connection", "Die Verbindung zu AION 2 konnte nicht hergestellt werden. Prüfe deine Internetverbindung und drücke die Taste erneut.");
+		if (attempt < attempts - 1 && (requestError || (response && response.status >= 500))) {
+			await new Promise((resolve) => setTimeout(resolve, 650));
+			continue;
+		}
+		break;
+	}
+	if (requestError || !response) {
+		if (requestError instanceof Error && (requestError.name === "TimeoutError" || requestError.name === "AbortError")) {
+			throw new ProfileLookupError("timeout", "AION 2 hat nicht rechtzeitig geantwortet. Der letzte erfolgreiche Stand bleibt gespeichert; versuche es später erneut.");
+		}
+		throw new ProfileLookupError("connection", "Die Verbindung zu AION 2 konnte nicht hergestellt werden. Prüfe deine Internetverbindung; der letzte erfolgreiche Stand bleibt gespeichert.");
 	}
 	if (response.status === 429) {
 		throw new ProfileLookupError("rate-limited", "AION 2 erhält gerade zu viele Anfragen. Warte etwas oder stelle ein längeres Abfrageintervall ein.");
@@ -340,7 +357,7 @@ async function lookupUncached(characterName: string, server: string, region: Aio
 	};
 }
 
-export async function lookupEquipmentDetails(stats: CharacterStats, slotPos: number): Promise<EquipmentItemDetails> {
+export async function lookupEquipmentDetails(stats: CharacterStats, slotPos: number, options: JsonRequestOptions = {}): Promise<EquipmentItemDetails> {
 	const item = stats.equipment.find((candidate) => candidate.slotPos === slotPos);
 	if (!item || !item.id || !stats.characterId || !stats.serverId) {
 		throw new ProfileLookupError("unavailable", "Die Detaildaten für dieses Ausrüstungsteil sind nicht verfügbar.");
@@ -363,7 +380,7 @@ export async function lookupEquipmentDetails(stats: CharacterStats, slotPos: num
 		enchantLevel: String(item.enchantLevel),
 		exceedLevel: String(item.exceedLevel),
 	}).toString();
-	const pending = getJson<Record<string, unknown>>(url).then((response) => parseEquipmentDetails(response))
+	const pending = getJson<Record<string, unknown>>(url, false, options).then((response) => parseEquipmentDetails(response))
 		.then((details) => {
 			equipmentDetailCache.set(key, { expiresAt: Date.now() + 5 * 60_000, value: details });
 			if (equipmentDetailCache.size > 128) equipmentDetailCache.delete(equipmentDetailCache.keys().next().value!);

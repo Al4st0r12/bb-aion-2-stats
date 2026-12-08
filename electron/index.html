@@ -75,6 +75,12 @@
                 <span id="equipment-count" class="equipment-count">PROFIL AUSWÄHLEN</span>
               </div>
               <p id="equipment-status" class="equipment-status">Ausrüstung wird nach dem Laden eines öffentlichen Profils angezeigt.</p>
+              <div id="equipment-controls" class="equipment-controls" hidden>
+                <label class="equipment-search-label" for="equipment-search">Items suchen<input id="equipment-search" type="search" maxlength="80" autocomplete="off" placeholder="Name oder Ausrüstungsplatz"></label>
+                <label for="equipment-grade-filter">Seltenheit<select id="equipment-grade-filter"><option value="">Alle Seltenheiten</option></select></label>
+                <label for="equipment-sort">Sortieren<select id="equipment-sort"><option value="slot">Ausrüstungsplatz</option><option value="item-level">Item-Level</option><option value="rarity">Seltenheit</option><option value="name">Name</option></select></label>
+                <button id="equipment-filter-reset" class="secondary-button" type="button">Filter zurücksetzen</button>
+              </div>
               <div id="equipment-grid" class="equipment-grid" aria-label="Aktuell ausgerüstete Items"></div>
             </section>
             <div class="character-footer"><span id="last-updated" data-freshness="unknown" title="Noch kein erfolgreicher Abruf">DATENSTAND · —</span><span id="server-region">SERVER · —</span></div>
@@ -217,12 +223,26 @@
         </select>
         <p class="settings-hint">Alle Texte und – sofern vom Profildienst geliefert – Itemnamen werden in der gewählten Sprache angezeigt.</p>
       </section>
+      <section class="settings-group dashboard-settings-group">
+        <h3>Dashboard</h3>
+        <label class="toggle-row"><span>Kompaktansicht</span><input id="dashboard-compact" type="checkbox"></label>
+        <label class="toggle-row"><span>Ausrüstung anzeigen</span><input id="dashboard-show-equipment" type="checkbox"></label>
+        <label class="toggle-row"><span>Event-Zeitplan anzeigen</span><input id="dashboard-show-events" type="checkbox"></label>
+        <label for="dashboard-order">Bereichsreihenfolge<select id="dashboard-order"><option value="profile-first">Profil zuerst</option><option value="events-first">Events zuerst</option></select></label>
+        <p class="settings-hint">Ansicht und Reihenfolge werden nur auf diesem PC gespeichert.</p>
+      </section>
       <section class="settings-group">
         <h3>Event-Benachrichtigungen</h3>
         <label class="toggle-row"><span>Benachrichtigungen aktiv</span><input id="notify-enabled" type="checkbox"></label>
         <label class="toggle-row"><span>Shugo-Festival</span><input id="notify-shugo" type="checkbox"></label>
         <label class="toggle-row"><span>Dimensionsüberfall</span><input id="notify-invasion" type="checkbox"></label>
         <label class="toggle-row"><span>Abyss-Korridor</span><input id="notify-abyss" type="checkbox"></label>
+        <label class="toggle-row"><span>Ruhezeiten aktiv</span><input id="notify-quiet-enabled" type="checkbox"></label>
+        <div class="quiet-hours-row">
+          <label for="notify-quiet-start">Von<input id="notify-quiet-start" type="time" value="22:00"></label>
+          <label for="notify-quiet-end">Bis<input id="notify-quiet-end" type="time" value="08:00"></label>
+        </div>
+        <p class="settings-hint">Während der Ruhezeit bleiben die Timer sichtbar, Meldungen und Ton werden unterdrückt.</p>
         <p class="settings-hint">Der Hinweis erscheint zum geplanten Start. Die Zeiten beruhen auf dem hinterlegten Event-Zeitplan.</p>
       </section>
       <section class="settings-group">
@@ -260,6 +280,19 @@
       </section>
     </div>
     <div class="dialog-actions"><button id="settings-save-button" class="primary-button" type="button"><span>EINSTELLUNGEN SPEICHERN</span><b>✓</b></button></div>
+  </dialog>
+  <dialog id="update-prompt-dialog" class="update-prompt-dialog" aria-labelledby="update-prompt-title">
+    <div class="update-prompt-content">
+      <div class="update-prompt-brand"><img src="../assets/brand/logo.png" alt="BB-AION 2 Stats"><span>BB-AION 2 STATS · UPDATE</span></div>
+      <p class="section-label">PROGRAMM-UPDATE</p>
+      <h2 id="update-prompt-title">Neue Version verfügbar</h2>
+      <p id="update-prompt-copy" class="update-prompt-copy">Ein Update ist bereit. Möchtest du es jetzt herunterladen?</p>
+      <div id="update-prompt-progress-wrap" class="update-progress-wrap" hidden><div id="update-prompt-progress-bar" class="update-progress-bar"></div></div>
+      <div class="update-prompt-actions">
+        <button id="update-prompt-action" class="primary-button" type="button"><span>Jetzt aktualisieren</span><b>↗</b></button>
+        <button id="update-prompt-later" class="secondary-button" type="button">Später</button>
+      </div>
+    </div>
   </dialog>
   <dialog id="tutorial-dialog" class="tutorial-dialog" aria-labelledby="tutorial-title">
     <div class="tutorial-content">

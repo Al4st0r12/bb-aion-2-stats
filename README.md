@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.4.2.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v1.5.0**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.5.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -19,20 +19,23 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Mehrere Charakterprofile mit Region und optionalem Server speichern
 - Kampfkraft, Item-Level, Klasse, Level und öffentliches Profilbild anzeigen
 - Aktuell ausgerüstete Items mit Spiel-Icons, Verstärkungsstufe und Seltenheit im Dashboard ansehen
+- Ausrüstung direkt durchsuchen, nach Seltenheit filtern und nach Platz, Item-Level, Seltenheit oder Name sortieren
 - Item anklicken, um die vom öffentlichen Profil gelieferten Werte, Zusatzeffekte und Steine aufzurufen
 - Separater Charakterverlauf mit Kampfkraft- und Item-Level-Diagramm, gespeicherten Änderungen und Ausrüstungsvergleich
 - Diagramm-Zeitraum auf 7 Tage, 30 Tage oder den gesamten gespeicherten Verlauf einstellen
 - Zwei gespeicherte Charakterprofile mit Kampfkraft, Item-Level und gelieferter Ausrüstung direkt vergleichen
 - Eigene Ausrüstungsziele und private Notizen pro Charakter speichern
-- Charakterverlauf als gestaltete HTML-Datei direkt im Download-Ordner speichern, inklusive BB-AION-2-Stats-Logo und Website-Verweis im Footer
+- Charakterverlauf und Ausrüstung als gestaltete HTML-Datei direkt im Download-Ordner speichern, inklusive Itemicons und gelieferter Itemwerte sowie BB-AION-2-Stats-Logo und Website-Verweis im Footer
 - Geänderte Charakterwerte und Ausrüstung als Hinweis im Programm sehen
 - Datenfrische mit Alter des letzten erfolgreichen Abrufs anzeigen und Profilfehler mit konkreten nächsten Schritten erklären
-- Profilwerte automatisch aktualisieren und den letzten erfolgreichen Abruf lokal behalten
+- Vorübergehende Netzwerkfehler automatisch einmal erneut versuchen; den letzten erfolgreichen Abruf lokal behalten und bei Fehlern klar als gespeicherten Stand kennzeichnen
+- Dashboard in den Einstellungen kompakter darstellen, Ausrüstung oder Eventbereich ausblenden und die Reihenfolge von Profil und Events anpassen
 - Für jedes Profil ein kleines, verschiebbares und in der Größe anpassbares Kompaktfenster öffnen
 - Deckkraft und Größe einstellen; Positionen werden gespeichert
 - Shugo-Festival, Dimensionsüberfall und Abyss-Korridor mit eigenen Icons und sichtbaren Countdowns im Kompaktfenster anzeigen
+- Desktopmeldungen pro Event steuern; Ruhezeiten festlegen, in denen Timer sichtbar bleiben, aber Meldungen und Ton pausieren
+- Beim Start automatisch nach einer neueren Programmversion suchen; ein Vordergrunddialog bietet **Jetzt aktualisieren** oder **Später** und zeigt den Downloadfortschritt
 - Desktopmeldungen mit einstellbarem Ton, Lautstärke oder eigener WAV-, MP3- oder OGG-Datei
-- Beim Start automatisch nach einer neueren Programmversion suchen und Updates mit Fortschrittsanzeige direkt herunterladen und installieren
 - Beim ersten Programmstart eine kurze Einführung zu Profilen, Verlauf, Vergleich, Notizen und Updates erhalten
 - Programmsprache in den Einstellungen auf Deutsch oder Englisch stellen; Oberfläche, Kompaktfenster und HTML-Bericht folgen der Auswahl
 - Profil- und Ausrüstungsnamen in der gewählten Sprache abfragen, sofern der öffentliche AION-2-Profildienst sie in dieser Sprache bereitstellt
@@ -41,7 +44,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 1.4.2](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.4.2.exe) herunterladen.
+1. Den [Installer der Version 1.5.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.5.0.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
@@ -49,7 +52,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 Das Programm benötigt weder das Stream Deck noch das Elgato Plugin. Windows kann beim Installer auf einen nicht signierten Herausgeber hinweisen, da für dieses Open-Source-Projekt derzeit kein Code-Signing-Zertifikat verwendet wird.
 
-Das installierte Programm prüft beim Start, ob eine neuere Veröffentlichung verfügbar ist. Öffne über den Versionshinweis oben rechts die Einstellungen, um manuell auf GitHub zu prüfen und ein Update herunterzuladen und zu installieren. Zum Abschluss startet das Programm neu. Profile, Ziele, Notizen, Verlauf und Einstellungen bleiben dabei auf diesem PC erhalten. Die portable Ausgabe bietet diese In-App-Aktualisierung nicht.
+Das installierte Programm prüft beim Start, ob eine neuere Veröffentlichung verfügbar ist. Ist ein Update da, erscheint ein Dialog im Vordergrund: Du kannst es jetzt herunterladen oder später weitermachen. Während des Downloads bleibt der Fortschritt sichtbar; zum Installieren wird das Programm neu gestartet. Du kannst weiterhin über den Versionshinweis oben rechts in den Einstellungen manuell auf GitHub prüfen. Profile, Ziele, Notizen, Verlauf und Einstellungen bleiben erhalten. Die portable Ausgabe bietet diese In-App-Aktualisierung nicht.
 
 Die Sprache kannst du jederzeit in **Einstellungen → Sprache** umstellen. Öffentliche Itemnamen und Profilangaben werden in der ausgewählten Sprache angefragt, wenn die AION-2-Profilschnittstelle die Übersetzung bereitstellt. Nicht verfügbare Übersetzungen werden unverändert aus der öffentlichen Antwort angezeigt.
 
