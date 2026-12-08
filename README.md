@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.3.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.4.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -34,12 +34,14 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Desktopmeldungen mit einstellbarem Ton, Lautstärke oder eigener WAV-, MP3- oder OGG-Datei
 - Beim Start automatisch nach einer neueren Programmversion suchen und Updates mit Fortschrittsanzeige direkt herunterladen und installieren
 - Beim ersten Programmstart eine kurze Einführung zu Profilen, Verlauf, Vergleich, Notizen und Updates erhalten
+- Programmsprache in den Einstellungen auf Deutsch oder Englisch stellen; Oberfläche, Kompaktfenster und HTML-Bericht folgen der Auswahl
+- Profil- und Ausrüstungsnamen in der gewählten Sprache abfragen, sofern der öffentliche AION-2-Profildienst sie in dieser Sprache bereitstellt
 - GitHub-Projekt und Website in den Einstellungen öffnen; dort auch manuell auf GitHub nach Updates suchen
 - Profilregion auswählen; Eventzeiten folgen dem hinterlegten Zeitplan
 
 ## Installation
 
-1. Den [Installer der Version 1.3.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.3.0.exe) herunterladen.
+1. Den [Installer der Version 1.4.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.4.0.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
@@ -47,7 +49,9 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 Das Programm benötigt weder das Stream Deck noch das Elgato Plugin. Windows kann beim Installer auf einen nicht signierten Herausgeber hinweisen, da für dieses Open-Source-Projekt derzeit kein Code-Signing-Zertifikat verwendet wird.
 
-Das installierte Programm prüft beim Start, ob eine neuere Veröffentlichung verfügbar ist. Öffne über den Versionshinweis oben rechts die Einstellungen, um manuell auf GitHub zu prüfen und ein Update herunterzuladen und zu installieren. Zum Abschluss startet das Programm neu. Profile, Ziele, Notizen, Verlauf und Einstellungen bleiben dabei auf diesem PC erhalten. Die portable Ausgabe bietet diese In-App-Aktualisierung nicht. Beim ersten Wechsel von Version 1.1.0 muss der Installer 1.2.0 einmal manuell gestartet werden; danach funktionieren die In-App-Updates.
+Das installierte Programm prüft beim Start, ob eine neuere Veröffentlichung verfügbar ist. Öffne über den Versionshinweis oben rechts die Einstellungen, um manuell auf GitHub zu prüfen und ein Update herunterzuladen und zu installieren. Zum Abschluss startet das Programm neu. Profile, Ziele, Notizen, Verlauf und Einstellungen bleiben dabei auf diesem PC erhalten. Die portable Ausgabe bietet diese In-App-Aktualisierung nicht.
+
+Die Sprache kannst du jederzeit in **Einstellungen → Sprache** umstellen. Öffentliche Itemnamen und Profilangaben werden in der ausgewählten Sprache angefragt, wenn die AION-2-Profilschnittstelle die Übersetzung bereitstellt. Nicht verfügbare Übersetzungen werden unverändert aus der öffentlichen Antwort angezeigt.
 
 Der HTML-Bericht ist eine einzelne, eigenständig lesbare Datei. Er enthält öffentliche Profilwerte, Ausrüstung und gespeicherte Verlaufsdaten. Private Charakternotizen und eigene Ausrüstungsziele werden nicht exportiert.
 

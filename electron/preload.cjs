@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   loadSettings: function() { return ipcRenderer.invoke("settings:load"); },
+  saveLanguage: function(language) { return ipcRenderer.invoke("settings:save-language", language); },
+  refreshLocalizedProfiles: function() { return ipcRenderer.invoke("profiles:refresh-localized"); },
   completeTutorial: function() { return ipcRenderer.invoke("tutorial:complete"); },
   loadBrandLogo: function() { return ipcRenderer.invoke("brand:logo"); },
   exportHtmlReport: function(input) { return ipcRenderer.invoke("reports:export-html", input); },
@@ -34,6 +36,11 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
     const listener = function(_event, value) { callback(value); };
     ipcRenderer.on("profile:updated", listener);
     return function() { ipcRenderer.removeListener("profile:updated", listener); };
+  },
+  onLanguageChanged: function(callback) {
+    const listener = function(_event, value) { callback(value); };
+    ipcRenderer.on("language:changed", listener);
+    return function() { ipcRenderer.removeListener("language:changed", listener); };
   },
   onUpdateState: function(callback) {
     const listener = function(_event, value) { callback(value); };

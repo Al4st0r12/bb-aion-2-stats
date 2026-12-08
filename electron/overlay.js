@@ -1,12 +1,39 @@
+import { applyStaticTranslations, normalizeLanguage } from "./i18n.mjs";
+
 const api = window.bbAionStats;
 const profileId = new URLSearchParams(window.location.search).get("profileId") || "";
-const numberFormat = new Intl.NumberFormat("de-DE");
-const timeFormat = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" });
+let language = "de";
+let numberFormat = new Intl.NumberFormat("de-DE");
+let timeFormat = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" });
 let entry = null;
 let overlaySettings = null;
 let eventSchedule = null;
 let scheduleBusy = false;
 let toastTimer = null;
+
+function applyUiLanguage(value) {
+  language = normalizeLanguage(value);
+  const locale = language === "en" ? "en-US" : "de-DE";
+  numberFormat = new Intl.NumberFormat(locale);
+  timeFormat = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
+  applyStaticTranslations(document, language);
+}
+
+applyUiLanguage("de");
+
+function renderOverlayMeta(stats) {
+  const target = document.getElementById("overlay-meta");
+  const parts = [];
+  if (stats.className) parts.push({ value: stats.className });
+  if (stats.level > 0) parts.push({ value: "Level " + stats.level });
+  target.replaceChildren();
+  parts.forEach(function(part, index) {
+    if (index) target.append(document.createTextNode(" · "));
+    const span = document.createElement("span");
+    span.textContent = part.value;
+    target.append(span);
+  });
+}
 
 function renderProfile(value) {
   if (!value) return;
@@ -14,10 +41,13 @@ function renderProfile(value) {
   entry = value;
   const profile = entry.profile || {};
   const stats = entry.stats;
-  document.getElementById("overlay-name").textContent = stats?.name || profile.name || entry.label || "Neues Profil";
-  document.getElementById("overlay-meta").textContent = stats
-    ? [stats.className, stats.level > 0 ? "Level " + stats.level : ""].filter(Boolean).join(" · ") || "AION 2"
-    : "Charakterprofil noch nicht geladen";
+  const nameElement = document.getElementById("overlay-name");
+  const displayName = stats?.name || profile.name || entry.label || "Neues Profil";
+  if (stats?.name || profile.name || entry.label) nameElement.dataset.noTranslate = "true";
+  else delete nameElement.dataset.noTranslate;
+  nameElement.textContent = displayName;
+  if (stats) renderOverlayMeta(stats);
+  else document.getElementById("overlay-meta").textContent = "Charakterprofil noch nicht geladen";
   document.getElementById("overlay-combat").textContent = stats ? numberFormat.format(stats.combatPower) : "—";
   document.getElementById("overlay-gear").textContent = stats ? numberFormat.format(stats.gearScore) : "—";
   document.getElementById("overlay-server").textContent = "SERVER · " + (stats?.serverName || profile.server || "—").toLocaleUpperCase();
@@ -119,6 +149,11 @@ api.onProfileUpdated(function(update) {
   if (update?.profileId === profileId) renderProfile(update.entry);
 });
 api.onEventAlert(showToast);
+api.onLanguageChanged(function(value) {
+  applyUiLanguage(value);
+  if (entry) renderProfile(entry);
+  renderEventTimers();
+});
 
 async function initialize() {
   const result = await api.loadOverlay(profileId);
@@ -126,6 +161,7 @@ async function initialize() {
     document.getElementById("overlay-name").textContent = result.error || "Profil nicht verfügbar";
     return;
   }
+  applyUiLanguage(result.language);
   overlaySettings = result.overlay;
   document.getElementById("overlay-opacity").value = String(Math.round(overlaySettings.opacity * 100));
   document.getElementById("overlay-width").value = String(overlaySettings.width);

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { lookupCharacter, lookupEquipmentDetails } from "../build/aion2-api.js";
 import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
+import { normalizeLanguage, t } from "./i18n.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { autoUpdater } = electronUpdater;
@@ -16,6 +17,7 @@ const soundExtensions = new Set([".wav", ".mp3", ".ogg"]);
 const maxSoundBytes = 10 * 1024 * 1024;
 const maxHistoryEntries = 365;
 const defaults = {
+  language: "de",
   profiles: [], activeProfileId: null,
   overlay: { opacity: 0.9, width: 400, height: 172, positions: {} },
   notifications: { enabled: true, shugo: true, invasion: true, abyss: true, sound: "bell", volume: 65, customSoundFile: "", customSoundName: "" },
@@ -152,16 +154,33 @@ function cleanNotifications(input) {
   };
 }
 
+async function persistSettingsToDisk(settings) {
+  const target = storagePath();
+  await mkdir(dirname(target), { recursive: true });
+  const temp = target + ".tmp";
+  await writeFile(temp, JSON.stringify(settings, null, 2), "utf8");
+  await rename(temp, target);
+}
+
 async function writeSettings(settings) {
   const task = settingsWriteQueue.then(async function() {
-    const target = storagePath();
-    await mkdir(dirname(target), { recursive: true });
-    const temp = target + ".tmp";
-    await writeFile(temp, JSON.stringify(settings, null, 2), "utf8");
-    await rename(temp, target);
+    const latest = await readSettings();
+    settings.language = latest.language;
+    await persistSettingsToDisk(settings);
   });
   settingsWriteQueue = task.catch(function() {});
   await task;
+}
+
+async function mutateSettings(mutator) {
+  const task = settingsWriteQueue.then(async function() {
+    const settings = await readSettings();
+    const result = await mutator(settings);
+    if (result !== null) await persistSettingsToDisk(settings);
+    return result;
+  });
+  settingsWriteQueue = task.catch(function() {});
+  return task;
 }
 
 async function readSettings() {
@@ -182,6 +201,7 @@ async function readSettings() {
   const activeProfileId = profiles.some(function(entry) { return entry.id === saved.activeProfileId; })
     ? saved.activeProfileId : profiles[0].id;
   return {
+    language: normalizeLanguage(saved.language),
     profiles: profiles,
     activeProfileId: activeProfileId,
     overlay: cleanOverlay({ ...defaults.overlay, ...(saved.overlay || {}) }),
@@ -311,13 +331,18 @@ function showMainWindow() {
 
 function createTray() {
   tray = new Tray(iconPath);
-  tray.setToolTip("BB-AION 2 Stats läuft weiter");
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: "BB-AION 2 Stats öffnen", click: showMainWindow },
-    { type: "separator" },
-    { label: "Programm beenden", click: function() { app.quit(); } }
-  ]));
+  void readSettings().then(function(settings) { updateTrayLanguage(settings.language); });
   tray.on("double-click", showMainWindow);
+}
+
+function updateTrayLanguage(language) {
+  if (!tray) return;
+  tray.setToolTip(t(language, "BB-AION 2 Stats läuft weiter"));
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: t(language, "BB-AION 2 Stats öffnen"), click: showMainWindow },
+    { type: "separator" },
+    { label: t(language, "Programm beenden"), click: function() { app.quit(); } }
+  ]));
 }
 
 function createMainWindow() {
@@ -504,10 +529,11 @@ async function saveOverlaySettings(input) {
 }
 
 async function importNotificationSound() {
+  const settings = await readSettings();
   const result = await dialog.showOpenDialog({
-    title: "Benachrichtigungston auswählen",
+    title: t(settings.language, "Benachrichtigungston auswählen"),
     properties: ["openFile"],
-    filters: [{ name: "Audiodateien", extensions: ["wav", "mp3", "ogg"] }]
+    filters: [{ name: t(settings.language, "Audiodateien"), extensions: ["wav", "mp3", "ogg"] }]
   });
   if (result.canceled || !result.filePaths[0]) return { ok: false, canceled: true };
   const source = result.filePaths[0];
@@ -519,7 +545,6 @@ async function importNotificationSound() {
   const fileName = "custom-alert" + extension;
   await mkdir(folder, { recursive: true });
   await copyFile(source, join(folder, fileName));
-  const settings = await readSettings();
   settings.notifications.sound = "custom";
   settings.notifications.customSoundFile = fileName;
   settings.notifications.customSoundName = basename(source).slice(0, 120);
@@ -545,12 +570,16 @@ async function loadNotificationSound() {
 function dispatchEventAlert(settings, id, startsAtMs) {
   const prefs = settings.notifications;
   if (!prefs.enabled || !prefs[id]) return;
-  const details = {
+  const germanDetails = {
     shugo: { title: "Shugo-Festival", body: "Das Shugo-Festival beginnt jetzt." },
     invasion: { title: "Dimensionsüberfall", body: "Der Dimensionsüberfall beginnt jetzt." },
     abyss: { title: "Abyss-Korridor", body: "Der Abyss-Korridor beginnt jetzt." }
   }[id];
-  if (!details) return;
+  if (!germanDetails) return;
+  const details = {
+    title: t(settings.language, germanDetails.title),
+    body: t(settings.language, germanDetails.body)
+  };
   const payload = { id: id, title: details.title, body: details.body, startsAtMs: startsAtMs, sound: prefs.sound, volume: prefs.volume };
   if (Notification.isSupported()) {
     const notification = new Notification({ title: details.title, body: details.body, icon: iconPath, silent: true });
@@ -601,6 +630,17 @@ async function checkEventAlerts() {
 }
 
 ipcMain.handle("settings:load", async function() { return readSettings(); });
+ipcMain.handle("settings:save-language", async function(event, value) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, error: "Einstellungen konnten nicht gespeichert werden." };
+  const settings = await mutateSettings(function(current) {
+    current.language = normalizeLanguage(value);
+    return current;
+  });
+  updateTrayLanguage(settings.language);
+  safeSend(mainWindow, "language:changed", settings.language);
+  for (const window of overlayWindows.values()) safeSend(window, "language:changed", settings.language);
+  return { ok: true, settings: settings };
+});
 ipcMain.handle("tutorial:complete", async function(event) {
   if (event.sender !== mainWindow?.webContents) return false;
   const settings = await readSettings();
@@ -615,6 +655,7 @@ ipcMain.handle("brand:logo", async function(event) {
 });
 ipcMain.handle("reports:export-html", async function(event, input) {
   if (event.sender !== mainWindow?.webContents) return { ok: false, error: "HTML-Export nicht verfügbar." };
+  const settings = await readSettings();
   const html = typeof input?.html === "string" ? input.html : "";
   if (!html.startsWith("<!doctype html>") || html.length > 10 * 1024 * 1024) {
     return { ok: false, error: "Der HTML-Bericht ist ungültig oder zu groß." };
@@ -623,10 +664,10 @@ ipcMain.handle("reports:export-html", async function(event, input) {
     .replace(/[<>:\"/\\|?*\x00-\x1f]/g, "-").trim().slice(0, 70) || "Charakter";
   const defaultPath = join(app.getPath("documents"), "BB-AION-2-Stats-" + safeName + "-" + new Date().toISOString().slice(0, 10) + ".html");
   const result = await dialog.showSaveDialog(mainWindow, {
-    title: "Charakterverlauf als HTML speichern",
+    title: t(settings.language, "Charakterverlauf als HTML speichern"),
     defaultPath: defaultPath,
-    buttonLabel: "HTML-Bericht speichern",
-    filters: [{ name: "HTML-Bericht", extensions: ["html"] }]
+    buttonLabel: t(settings.language, "HTML-Bericht speichern"),
+    filters: [{ name: t(settings.language, "HTML-Bericht"), extensions: ["html"] }]
   });
   if (result.canceled || !result.filePath) return { ok: false, canceled: true };
   try {
@@ -721,18 +762,29 @@ ipcMain.handle("profile:lookup", async function(_event, input) {
   const profile = cleanProfile(input?.profile || entry.profile);
   if (!profile.name) return { ok: false, error: "Bitte zuerst einen Charakternamen eintragen.", lastStats: entry.stats, lastFetchedAt: entry.fetchedAt };
   try {
-    const result = await lookupCharacter(profile.name, profile.server, profile.region);
-    const latestSettings = await readSettings();
-    const latestEntry = getEntry(latestSettings, profileId);
-    if (!latestEntry || profileIdentity(latestEntry.profile) !== profileIdentity(profile)) {
-      return { ok: false, error: "Das Profil wurde während des Abrufs geändert. Bitte erneut laden." };
-    }
-    const historyChange = recordHistorySnapshot(latestEntry, result.stats, result.fetchedAt);
-    latestEntry.profile = profile;
-    latestEntry.label = profile.name || latestEntry.label;
-    latestEntry.stats = result.stats;
-    latestEntry.fetchedAt = result.fetchedAt;
-    await writeSettings(latestSettings);
+    const result = await lookupCharacter(profile.name, profile.server, profile.region, settings.language);
+    let commitError = "";
+    const committed = await mutateSettings(function(latestSettings) {
+      const latestEntry = getEntry(latestSettings, profileId);
+      if (latestSettings.language !== result.stats.language) {
+        commitError = "Die Programmsprache wurde geändert. Bitte den Profilabruf erneut starten.";
+        return null;
+      }
+      if (!latestEntry || profileIdentity(latestEntry.profile) !== profileIdentity(profile)) {
+        commitError = "Das Profil wurde während des Abrufs geändert. Bitte erneut laden.";
+        return null;
+      }
+      const historyChange = recordHistorySnapshot(latestEntry, result.stats, result.fetchedAt);
+      latestEntry.profile = profile;
+      latestEntry.label = profile.name || latestEntry.label;
+      latestEntry.stats = result.stats;
+      latestEntry.fetchedAt = result.fetchedAt;
+      return { settings: latestSettings, entry: latestEntry, historyChange: historyChange };
+    });
+    if (!committed) return { ok: false, error: commitError || "Das Profil konnte nicht gespeichert werden." };
+    const latestEntry = committed.entry;
+    const latestSettings = committed.settings;
+    const historyChange = committed.historyChange;
     const update = { profileId: latestEntry.id, entry: latestEntry, historyChange: historyChange };
     safeSend(mainWindow, "profile:updated", update);
     safeSend(overlayWindows.get(latestEntry.id), "profile:updated", update);
@@ -745,6 +797,37 @@ ipcMain.handle("profile:lookup", async function(_event, input) {
       lastStats: entry.stats, lastFetchedAt: entry.fetchedAt
     };
   }
+});
+
+ipcMain.handle("profiles:refresh-localized", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, updated: 0 };
+  const initialSettings = await readSettings();
+  const language = initialSettings.language;
+  let updated = 0;
+  for (let index = 0; index < initialSettings.profiles.length; index += 1) {
+    const candidate = initialSettings.profiles[index];
+    if (!candidate.profile.name) continue;
+    try {
+      const result = await lookupCharacter(candidate.profile.name, candidate.profile.server, candidate.profile.region, language);
+      let languageWasChanged = false;
+      const latestEntry = await mutateSettings(function(latestSettings) {
+        if (latestSettings.language !== language) { languageWasChanged = true; return null; }
+        const currentEntry = getEntry(latestSettings, candidate.id);
+        if (!currentEntry || profileIdentity(currentEntry.profile) !== profileIdentity(candidate.profile)) return null;
+        currentEntry.stats = result.stats;
+        currentEntry.fetchedAt = result.fetchedAt;
+        return currentEntry;
+      });
+      if (languageWasChanged) break;
+      if (!latestEntry) continue;
+      const update = { profileId: latestEntry.id, entry: latestEntry, historyChange: null, localeRefresh: true };
+      safeSend(mainWindow, "profile:updated", update);
+      safeSend(overlayWindows.get(latestEntry.id), "profile:updated", update);
+      updated += 1;
+    } catch {}
+    if (index < initialSettings.profiles.length - 1) await new Promise(function(resolve) { setTimeout(resolve, 800); });
+  }
+  return { ok: true, updated: updated };
 });
 
 ipcMain.handle("profile:image", async function(_event, url) {
@@ -777,7 +860,7 @@ ipcMain.handle("overlay:close", async function(_event, profileId) {
 ipcMain.handle("overlay:load", async function(_event, profileId) {
   const settings = await readSettings();
   const entry = getEntry(settings, String(profileId || ""));
-  return entry ? { ok: true, entry: entry, overlay: settings.overlay } : { ok: false, error: "Profil nicht gefunden." };
+  return entry ? { ok: true, entry: entry, overlay: settings.overlay, language: settings.language } : { ok: false, error: "Profil nicht gefunden." };
 });
 ipcMain.handle("overlay:save-settings", async function(_event, input) { return saveOverlaySettings(input); });
 ipcMain.handle("overlay:save-bounds", async function(_event, profileId) {

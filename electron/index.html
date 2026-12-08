@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BB-AION 2 Stats</title>
   <link rel="stylesheet" href="styles.css">
-  <script defer src="renderer.js"></script>
+  <script type="module" src="renderer.js"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -208,6 +208,15 @@
   <dialog id="settings-dialog" class="settings-dialog">
     <div class="dialog-header"><div><p class="section-label">BB-AION 2 STATS</p><h2>Einstellungen</h2></div><button id="settings-close-button" class="dialog-close" type="button" aria-label="Schließen">×</button></div>
     <div class="settings-content">
+      <section class="settings-group language-settings-group">
+        <h3>Sprache</h3>
+        <label for="app-language">Programmsprache</label>
+        <select id="app-language">
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+        </select>
+        <p class="settings-hint">Alle Texte und – sofern vom Profildienst geliefert – Itemnamen werden in der gewählten Sprache angezeigt.</p>
+      </section>
       <section class="settings-group">
         <h3>Event-Benachrichtigungen</h3>
         <label class="toggle-row"><span>Benachrichtigungen aktiv</span><input id="notify-enabled" type="checkbox"></label>

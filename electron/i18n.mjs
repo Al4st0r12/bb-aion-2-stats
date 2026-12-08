@@ -1,0 +1,681 @@
+const english = {
+  "DASHBOARD · DESKTOP": "DASHBOARD · DESKTOP",
+  "Noch nicht geprüft": "Not checked yet",
+  "Programmversion und Updates": "App version and updates",
+  "Version wird geprüft": "Checking version",
+  "Einstellungen öffnen": "Open settings",
+  "Einstellungen": "Settings",
+  "Charakter aktualisieren": "Refresh character",
+  "Aktualisieren": "Refresh",
+  "DEIN AION-ÜBERBLICK": "YOUR AION OVERVIEW",
+  "Alles Wichtige.": "Everything that matters.",
+  "Ein eigenes Fenster.": "In its own window.",
+  "Charakterwerte, Profilbild und Event-Countdowns direkt auf dem Desktop – unabhängig vom Stream Deck.": "Character stats, profile picture, and event countdowns on your desktop — independent of Stream Deck.",
+  "PROFIL VERBINDEN": "CONNECT PROFILE",
+  "Dein Charakter": "Your character",
+  "GESPEICHERTE PROFILE": "SAVED PROFILES",
+  "Profil hinzufügen": "Add profile",
+  "Gespeicherte Profile": "Saved profiles",
+  "Charaktername": "Character name",
+  "Server": "Server",
+  "Region": "Region",
+  "Europa": "Europe",
+  "Nordamerika Ost": "North America East",
+  "Nordamerika West": "North America West",
+  "Südamerika": "South America",
+  "Asien": "Asia",
+  "Aktualisierung": "Refresh interval",
+  "Jede Minute": "Every minute",
+  "Alle 5 Minuten": "Every 5 minutes",
+  "Alle 10 Minuten": "Every 10 minutes",
+  "Alle 15 Minuten": "Every 15 minutes",
+  "PROFIL LADEN": "LOAD PROFILE",
+  "Die Auswahl wird nur auf diesem PC gespeichert.": "Your selection is stored on this PC only.",
+  "Charakterbereiche": "Character sections",
+  "Übersicht": "Overview",
+  "Charakterverlauf": "Character history",
+  "Vergleich": "Compare",
+  "Ziele & Notizen": "Goals & Notes",
+  "Kein Profil ausgewählt": "No profile selected",
+  "AION 2 · CHARAKTER": "AION 2 · CHARACTER",
+  "Noch kein Profil": "No profile yet",
+  "Name und Region auswählen": "Choose a name and region",
+  "Charakterdaten eintragen": "Enter character details",
+  "BEREIT": "READY",
+  "KAMPFKRAFT": "COMBAT POWER",
+  "Öffentlicher Profilwert": "Public profile value",
+  "ITEM-LEVEL": "ITEM LEVEL",
+  "Offizieller Gearscore-Wert": "Official gear score value",
+  "DEINE AUSRÜSTUNG": "YOUR EQUIPMENT",
+  "Aktuell ausgerüstet": "Currently equipped",
+  "PROFIL AUSWÄHLEN": "SELECT A PROFILE",
+  "Ausrüstung wird nach dem Laden eines öffentlichen Profils angezeigt.": "Equipment appears after loading a public profile.",
+  "Aktuell ausgerüstete Items": "Currently equipped items",
+  "Noch kein erfolgreicher Abruf": "No successful fetch yet",
+  "Datenstand · noch kein Abruf": "DATA · NO FETCH YET",
+  "SERVER · —": "SERVER · —",
+  "FORTSCHRITT DEINES CHARAKTERS": "YOUR CHARACTER PROGRESS",
+  "Wähle ein geladenes Profil aus.": "Select a loaded profile.",
+  "HTML-Bericht exportieren": "Export HTML report",
+  "↻ Jetzt aktualisieren": "↻ Refresh now",
+  "KAMPFKRAFT SEIT ERSTEM STAND": "COMBAT POWER SINCE FIRST SNAPSHOT",
+  "ITEM-LEVEL SEIT ERSTEM STAND": "ITEM LEVEL SINCE FIRST SNAPSHOT",
+  "Noch keine Verlaufsdaten": "No history yet",
+  "GESPEICHERTE STÄNDE": "SAVED SNAPSHOTS",
+  "Neue Stände werden bei Änderungen gespeichert": "New snapshots are saved when values change",
+  "Kampfkraft": "Combat Power",
+  "Werteverlauf": "Stat history",
+  "Verlaufswert auswählen": "Choose a history metric",
+  "Item-Level": "Item Level",
+  "Zeitraum": "Period",
+  "7 Tage": "7 days",
+  "30 Tage": "30 days",
+  "Gesamter Verlauf": "All history",
+  "Nach erfolgreichen Profilabrufen erscheinen hier die Veränderungen.": "Changes appear here after successful profile fetches.",
+  "Ausrüstungsveränderungen": "Equipment changes",
+  "Neue, entfernte oder verbesserte Teile zwischen zwei gespeicherten Ständen": "Items added, removed, or improved between two saved snapshots",
+  "Vergleichsstand": "Compare with snapshot",
+  "Früheren Stand auswählen": "Select an earlier snapshot",
+  "Gespeicherte Stände": "Saved snapshots",
+  "Nur bestätigte öffentliche Profilwerte": "Confirmed public profile values only",
+  "Der Verlauf beginnt nach dem nächsten erfolgreichen Profilabruf.": "History starts after the next successful profile fetch.",
+  "Die Verlaufsdaten werden lokal auf diesem PC gespeichert. Itemdetails erscheinen nur, wenn der öffentliche Profildienst sie liefert.": "History is stored locally on this PC. Item details appear only when provided by the public profile service.",
+  "PROFILE IM DIREKTVERGLEICH": "SIDE-BY-SIDE PROFILE COMPARISON",
+  "Charaktere vergleichen": "Compare characters",
+  "Vergleiche gespeicherte Werte und die öffentlich gelieferte Ausrüstung.": "Compare saved stats and publicly available equipment.",
+  "Charakter A": "Character A",
+  "Charakter B": "Character B",
+  "Wähle zwei gespeicherte Profile aus.": "Choose two saved profiles.",
+  "Ausrüstung nach Platz": "Equipment by slot",
+  "Nur Unterschiede aus den gelieferten Profildaten werden gezeigt.": "Only differences present in the profile data are shown.",
+  "PERSÖNLICHER CHARAKTERPLANER": "PERSONAL CHARACTER PLANNER",
+  "Ausrüstungsziele": "Equipment goals",
+  "Eigene Wunsch-Items und Fortschritt pro Charakter festhalten.": "Track desired items and progress for each character.",
+  "Ausrüstungsziel": "Equipment goal",
+  "z. B. bessere Hauptwaffe": "e.g. a better main-hand weapon",
+  "Ziel hinzufügen": "Add goal",
+  "Noch keine Ausrüstungsziele für dieses Profil eingetragen.": "No equipment goals for this profile yet.",
+  "Charakternotizen": "Character notes",
+  "Nur lokal auf diesem PC gespeichert.": "Stored locally on this PC only.",
+  "Notizen zum Charakter": "Character notes",
+  "Halte hier eigene Hinweise, Pläne oder Ziele fest …": "Keep your own notes, plans, or goals here …",
+  "Notiz speichern": "Save note",
+  "Ausrüstungsziele und Notizen sind persönliche Einträge. Sie werden nicht automatisch aus dem Spiel abgeleitet oder mit AION 2 synchronisiert.": "Equipment goals and notes are personal entries. They are not read from the game or synced with AION 2.",
+  "AION 2 · ITEMDETAILS": "AION 2 · ITEM DETAILS",
+  "Ausrüstung": "Equipment",
+  "Schließen": "Close",
+  "Die Itemwerte werden geladen.": "Loading item stats.",
+  "Grundwerte": "Main stats",
+  "Zusatzeffekte": "Additional effects",
+  "Steine": "Stones",
+  "Fähigkeiten": "Skills",
+  "ZEITPLAN IM BLICK": "EVENT SCHEDULE",
+  "Die nächsten Events": "Upcoming events",
+  "EUROPA": "EUROPE",
+  "GEPLANTE ZEITEN": "SCHEDULED TIMES",
+  "REGISTRIERUNG · 3 MIN.": "REGISTRATION · 3 MIN.",
+  "Shugo-Festival": "Shugo Festival",
+  "Zeitplan wird geladen": "Loading schedule",
+  "BEITRITTSFENSTER · 3 MIN.": "ENTRY WINDOW · 3 MIN.",
+  "Dimensionsüberfall": "Dimensional Invasion",
+  "ARTEFAKTKAMPF": "ARTIFACT BATTLE",
+  "Abyss-Korridor": "Abyss Corridor",
+  "EUROPA · ZEITPLAN": "EUROPE · SCHEDULE",
+  "Die Eventzeiten folgen dem hinterlegten Zeitplan. Spontane Änderungen und Live-Ergebnisse werden nicht abgerufen.": "Event times follow the configured schedule. Live changes and results are not fetched.",
+  "ÖFFENTLICHE PROFILDATEN · NUR LESEND": "PUBLIC PROFILE DATA · READ ONLY",
+  "BBAION WEBSITES ↗": "BBAION WEBSITE ↗",
+  "Event-Benachrichtigungen": "Event notifications",
+  "Benachrichtigungen aktiv": "Notifications enabled",
+  "Der Hinweis erscheint zum geplanten Start. Die Zeiten beruhen auf dem hinterlegten Event-Zeitplan.": "A notification appears at the scheduled start. Times follow the configured event schedule.",
+  "Ton": "Sound",
+  "Benachrichtigungston": "Notification sound",
+  "AION-Glocke": "AION bell",
+  "Kristall": "Crystal",
+  "Tiefer Signalton": "Low alert tone",
+  "Eigene Audiodatei": "Custom audio file",
+  "Ohne Ton": "No sound",
+  "Ton auswählen …": "Choose sound …",
+  "Test abspielen": "Play test",
+  "Lautstärke": "Volume",
+  "Die installierte Version wird über GitHub geprüft. Du kannst die Prüfung jederzeit manuell starten.": "The installed version is checked through GitHub. You can also check manually at any time.",
+  "Auf GitHub nach Updates prüfen": "Check GitHub for updates",
+  "Update herunterladen": "Download update",
+  "Neu starten und aktualisieren": "Restart and update",
+  "Deine Profileinstellungen bleiben beim Aktualisieren erhalten. Das Programm wird zum Installieren geschlossen und danach neu gestartet.": "Your profile settings are kept during the update. The app closes to install the update and then restarts.",
+  "BB-Aion 2 Stats im Web": "BB-Aion 2 Stats online",
+  "Öffne die Projektseite oder die Website direkt in deinem Browser.": "Open the project page or website in your browser.",
+  "GitHub-Projekt öffnen ↗": "Open GitHub project ↗",
+  "Website öffnen ↗": "Open website ↗",
+  "Programmhilfe": "Help",
+  "Die kurze Einführung erklärt Profile, Verlauf, Vergleich, Notizen und Updates.": "The introduction explains profiles, history, comparison, notes, and updates.",
+  "Einführung erneut ansehen": "View introduction again",
+  "EINSTELLUNGEN SPEICHERN": "SAVE SETTINGS",
+  "START-HILFE · {step}": "QUICK START · {step}",
+  "BB-AION 2 STATS · ERSTE SCHRITTE": "BB-AION 2 STATS · GETTING STARTED",
+  "Willkommen": "Welcome",
+  "Einführung überspringen": "Skip introduction",
+  "Zurück": "Back",
+  "Weiter": "Next",
+  "Fertig": "Done",
+  "Sprache": "Language",
+  "Programmsprache": "App language",
+  "Deutsch": "Deutsch",
+  "English": "English",
+  "Die Sprache wird sofort für Oberfläche, Items und Kompaktfenster übernommen.": "The language applies immediately to the interface, items, and compact window.",
+  "Sprache der App": "App language",
+  "Alle Texte und – sofern vom Profildienst geliefert – Itemnamen werden in der gewählten Sprache angezeigt.": "The interface and, when provided by the profile service, item names are shown in the selected language.",
+  "Profil wird geladen": "Loading profile",
+  "Profil nicht verfügbar": "Profile unavailable",
+  "Profil noch nicht geladen": "Profile not loaded yet",
+  "Charakterprofil noch nicht geladen": "Character profile not loaded yet",
+  "Kompaktfenster": "Compact window",
+  "BB-AION 2 Stats · Kompaktansicht": "BB-AION 2 Stats · Compact view",
+  "Deckkraft und Größe": "Opacity and size",
+  "Deckkraft und Größe einstellen": "Adjust opacity and size",
+  "Fenster ausblenden": "Hide window",
+  "Event-Countdowns": "Event countdowns",
+  "START IN": "STARTS IN",
+  "ABRUF · —": "FETCH · —",
+  "Deckkraft": "Opacity",
+  "Breite": "Width",
+  "Höhe": "Height",
+  "Fenster am oberen Rand ziehen. Größe auch direkt an der Ecke ändern.": "Drag the window by its top edge. Resize it from a corner.",
+  "Speichern": "Save",
+  "AUFRUF": "FETCH",
+  "CHARAKTERBERICHT · AION 2": "CHARACTER REPORT · AION 2",
+  "Letzter Abruf": "Last fetch",
+  "Kein Abruf": "No fetch",
+  "Werteverlauf · {metric}": "Stat history · {metric}",
+  "Veränderungen im Verlauf": "History changes",
+  "Ausrüstungsvergleich · {date}": "Equipment comparison · {date}",
+  "Vergleichsstand": "Comparison snapshot",
+  "Platz / Änderung": "Slot / change",
+  "Vorher": "Before",
+  "Aktuell": "Current",
+  "Aktuell ausgerüstete Items": "Currently equipped items",
+  "Verstärkung / Seltenheit": "Enhancement / rarity",
+  "Erstellt mit BB-AION 2 Stats": "Created with BB-AION 2 Stats",
+  "Bericht erstellt": "Report created",
+  "Kein Vergleichsstand ausgewählt.": "No comparison snapshot selected.",
+  "Die Ausrüstung wurde für einen der Stände nicht geliefert.": "Equipment data was not provided for one of the snapshots.",
+  "Keine Ausrüstungsänderung zwischen den ausgewählten Ständen.": "No equipment changes between the selected snapshots.",
+  "Der öffentliche Profildienst hat aktuell keine Ausrüstung geliefert.": "The public profile service did not provide equipment.",
+  "Charakter verbinden": "Connect a character",
+  "Mehrere Profile verwalten": "Manage multiple profiles",
+  "Verlauf und Vergleich nutzen": "Use history and comparison",
+  "Ziele und HTML-Bericht": "Goals and HTML report",
+  "Events, Einstellungen und Updates": "Events, settings, and updates",
+  "Trage links den Charakternamen ein. Server und Region helfen, das richtige öffentliche Profil zu finden. Mit „Profil laden“ werden Kampfkraft, Item-Level, Profilbild und – sofern verfügbar – die aktuelle Ausrüstung abgerufen.": "Enter the character name on the left. The server and region help find the correct public profile. Choose “Load profile” to fetch Combat Power, Item Level, the profile picture, and available equipment.",
+  "Die Profilabfrage ist schreibgeschützt. Zugangsdaten oder Spieldateien werden nicht benötigt.": "Profile lookup is read-only. No account credentials or game files are needed.",
+  "Über „＋ Profil“ kannst du weitere Charaktere speichern. Wähle ein Profil in der Liste, um dessen Werte anzusehen. Das kleine Fenstersymbol öffnet das verschiebbare Kompaktfenster für den jeweiligen Charakter.": "Use “＋ Profile” to save more characters. Select a profile in the list to view its stats. The small window button opens a movable compact window for that character.",
+  "Profile und ihre letzten erfolgreichen Abrufe werden lokal auf diesem PC gespeichert.": "Profiles and their last successful fetches are stored locally on this PC.",
+  "Im Bereich „Charakterverlauf“ siehst du gespeicherte Änderungen, kannst den Diagrammzeitraum einstellen und Ausrüstungsstände vergleichen. Der Bereich „Vergleich“ stellt zwei Profile nebeneinander.": "In “Character history” you can view saved changes, set the chart period, and compare equipment snapshots. “Compare” shows two profiles side by side.",
+  "Ein Verlauf entsteht ab dem ersten erfolgreichen Abruf. Identische Abrufe werden nicht erneut als Änderung gespeichert.": "History starts with the first successful fetch. Identical fetches are not saved as new changes.",
+  "Unter „Ziele & Notizen“ kannst du persönliche Ausrüstungsziele und Notizen pro Charakter festhalten. Der Verlauf lässt sich als gestalteter HTML-Bericht speichern, den du im Browser öffnen oder weitergeben kannst.": "Use “Goals & Notes” to keep personal equipment goals and notes for each character. Save the history as a styled HTML report to open or share in a browser.",
+  "Der Bericht enthält ein BB-AION-2-Stats-Logo und einen Link zur Website. Private Notizen werden nicht in den Bericht übernommen.": "The report includes the BB-AION 2 Stats logo and a website link. Private notes are not included.",
+  "Shugo-Festival, Dimensionsüberfall und Abyss-Korridor erscheinen mit ihren geplanten Countdowns. In den Einstellungen verwaltest du Meldungen, Ton, Links zu GitHub und Website sowie die manuelle Updateprüfung über GitHub.": "Shugo Festival, Dimensional Invasion, and Abyss Corridor show their scheduled countdowns. Settings include alerts, sound, GitHub and website links, and a manual GitHub update check.",
+  "Das Programm bleibt ein eigenständiges Windows-Programm und ist unabhängig vom Elgato Stream Deck Plugin.": "This is a standalone Windows app, separate from the Elgato Stream Deck plugin.",
+  "Der Profildienst hat die Ausrüstung gerade nicht geliefert.": "The profile service did not provide equipment.",
+  "Der öffentliche Profildienst hat die Ausrüstung gerade nicht geliefert.": "The public profile service did not provide equipment.",
+  "Im öffentlichen Charakterprofil ist aktuell keine Ausrüstung gelistet.": "No equipment is currently listed in the public character profile.",
+  "Item auswählen, um Verstärkung, Werte und eingesetzte Steine anzusehen.": "Select an item to view enhancement, stats, and equipped stones.",
+  "Keine öffentlichen Angaben": "No public details",
+  "Wert": "Value",
+  "Itemdetails": "Item details",
+  "Ausrüstung auswählen": "Select equipment",
+  "Arkane Karte": "Arcana",
+  "Datenstand · noch kein Abruf": "DATA · NO FETCH YET",
+  "DATENSTAND · NOCH KEIN ABRUF": "DATA · NO FETCH YET",
+  "Für dieses Profil liegt noch kein erfolgreicher Abruf vor.": "No successful fetch is available for this profile.",
+  "LETZTER ABRUF · {age}": "LAST FETCH · {age}",
+  "DATENSTAND VERALTET · {age}": "DATA IS STALE · {age}",
+  "LETZTER STAND · {age}": "LAST SAVED DATA · {age}",
+  "Der letzte Abruf ist fehlgeschlagen. ": "The latest fetch failed. ",
+  "Der erfolgreiche Abruf liegt länger als zwei Aktualisierungsintervalle zurück. ": "The last successful fetch is more than two refresh intervals old. ",
+  "Letzter erfolgreicher Abruf: {date}. Automatische Aktualisierung: alle {minutes} Min.": "Last successful fetch: {date}. Automatic refresh: every {minutes} min.",
+  "SERVER · {server} · {region}": "SERVER · {server} · {region}",
+  "Profil geladen": "PROFILE LOADED",
+  "LETZTER STAND": "LAST SAVED DATA",
+  "PROFIL GELADEN": "PROFILE LOADED",
+  "WIRD GELADEN": "LOADING",
+  "NICHT GELADEN": "NOT LOADED",
+  "ABRUF FEHLGESCHLAGEN": "FETCH FAILED",
+  "Ausrüstung wird geladen …": "Loading equipment …",
+  "DERZEIT NICHT VERFÜGBAR": "CURRENTLY UNAVAILABLE",
+  "0 ITEMS": "0 ITEMS",
+  "ITEM": "ITEM",
+  "ITEMS": "ITEMS",
+  "Item auswählen": "Select item",
+  "Itemwerte werden geladen …": "Loading item stats …",
+  "Die Itemwerte sind derzeit nicht verfügbar.": "Item stats are currently unavailable.",
+  "Vom Profildienst nicht geliefert": "Not provided by the profile service",
+  "Werte werden geladen …": "Loading values …",
+  "Keine Grundwerte geliefert": "No main stats provided",
+  "Keine Zusatzeffekte geliefert": "No additional effects provided",
+  "Keine Steine eingesetzt": "No stones equipped",
+  "Keine Fähigkeiten eingetragen": "No skills listed",
+  "Seelenbindung": "Soul binding",
+  "Angezeigte Werte stammen aus dem öffentlichen Charakterprofil.": "Displayed stats come from the public character profile.",
+  "Die Itemwerte konnten nicht geladen werden. Bitte später erneut versuchen.": "Item stats could not be loaded. Please try again later.",
+  "Zeit unbekannt": "Time unknown",
+  "Ausgangsstand": "Baseline snapshot",
+  "Keine Werteänderung": "No stat changes",
+  "Noch keine Verlaufsdaten": "No history yet",
+  "Ausgangsstand gespeichert": "Baseline saved",
+  "Weitere Werte erscheinen, sobald sich etwas ändert": "More stats appear when something changes",
+  "Neue Stände werden bei Änderungen gespeichert": "New snapshots are saved when values change",
+  "Werteverlauf": "Stat history",
+  "Stand": "snapshot",
+  "Stände": "snapshots",
+  "letzte {days} Tage": "last {days} days",
+  "gesamter Verlauf": "all history",
+  "Für {range} liegen noch keine gespeicherten Werte vor. Wähle einen längeren Zeitraum.": "No saved stats are available for the {range}. Choose a longer period.",
+  "Mindestens zwei Stände nötig": "At least two snapshots are required",
+  "Der Ausrüstungsvergleich erscheint nach einem weiteren erfolgreichen Abruf.": "Equipment comparison appears after another successful fetch.",
+  " · CP ": " · CP ",
+  "Kampfkraft —": "Combat Power —",
+  "Item-Level —": "Item Level —",
+  "{combat} Kampfkraft · {gear} Item-Level seit {date}": "{combat} Combat Power · {gear} Item Level since {date}",
+  "Der Profildienst hat die Ausrüstung nicht bei beiden Ständen geliefert. Werte werden deshalb nicht geschätzt.": "The profile service did not provide equipment for both snapshots. No values are estimated.",
+  "Zwischen diesen Ständen wurde keine Ausrüstungsänderung gemeldet.": "No equipment changes were reported between these snapshots.",
+  "Ausrüstungsteil geändert": "equipment item changed",
+  "Ausrüstungsteile geändert": "equipment items changed",
+  " Ausrüstungsänderung": " equipment change",
+  " Ausrüstungsänderungen": " equipment changes",
+  "Nicht ausgerüstet": "Not equipped",
+  "Entfernt": "Removed",
+  "Neu": "NEW",
+  "WERTE GEÄNDERT": "STATS CHANGED",
+  "AUSGETAUSCHT": "REPLACED",
+  "ENTFERNT": "REMOVED",
+  "NEU": "NEW",
+  "Unbekanntes Item": "Unknown item",
+  "Verglichen werden zuletzt erfolgreich gespeicherte öffentliche Profilstände. Aktualisiert: {dates}": "Comparing the last successfully saved public profiles. Updated: {dates}",
+  "Lege über „＋ Profil“ ein zweites Charakterprofil an, um Werte und Ausrüstung zu vergleichen.": "Add a second character profile with “＋ Profile” to compare stats and equipment.",
+  "Wähle zwei gespeicherte Charakterprofile aus.": "Choose two saved character profiles.",
+  "Für {missing} liegt noch kein erfolgreicher Profilabruf vor. Lade diese Profile zuerst in der Übersicht.": "There is no successful fetch for {missing}. Load those profiles from Overview first.",
+  "CHARAKTER A": "CHARACTER A",
+  "CHARAKTER B": "CHARACTER B",
+  "KAMPFKRAFT": "COMBAT POWER",
+  "UNTERSCHIED A − B": "DIFFERENCE A − B",
+  "Der Profildienst hat die Ausrüstung nicht für beide Charaktere geliefert. Die Werte oben bleiben vergleichbar.": "The profile service did not provide equipment for both characters. The stats above can still be compared.",
+  "Die aktuell gelieferten Ausrüstungsteile sind gleich.": "The currently provided equipment is the same.",
+  "Ziel erledigt: {text}": "Goal completed: {text}",
+  "Ziel entfernen": "Remove goal",
+  "Ziel entfernen: {text}": "Remove goal: {text}",
+  "Lege ein Profil an und lade den Charakter, um Ziele und Notizen zuzuordnen.": "Add a profile and load its character to keep goals and notes for it.",
+  "Ziele und Notizen konnten nicht gespeichert werden.": "Goals and notes could not be saved.",
+  "Für dieses Profil sind bereits 60 Ziele gespeichert.": "This profile already has 60 saved goals.",
+  "Ziele und Notizen wurden lokal gespeichert.": "Goals and notes were saved locally.",
+  "Bitte einen Charakternamen eintragen.": "Enter a character name.",
+  "Öffentliches Profil wird gesucht …": "Searching public profile …",
+  "AION-2-Profildienst wird abgefragt": "Contacting AION 2 profile service",
+  "AION-2-Profildienst erreichbar": "AION 2 profile service reachable",
+  "AION-2-Profildienst nicht erreichbar": "AION 2 profile service unreachable",
+  "Gespeicherter letzter Stand": "Last saved snapshot",
+  "Profil noch nicht geladen": "Profile not loaded yet",
+  "Profil konnte nicht geladen werden": "Could not load profile",
+  "Profil erfolgreich aktualisiert.": "Profile updated successfully.",
+  "Das Profil konnte nicht geladen werden.": "Could not load profile.",
+  "Das Profil konnte nicht geladen werden. Bitte prüfe Name, Region, Server und ob das Profil öffentlich ist.": "Could not load profile. Check the name, region, server, and whether the profile is public.",
+  "Prüfe deine Internetverbindung. Der letzte erfolgreiche Stand bleibt gespeichert.": "Check your internet connection. The last successful snapshot is kept.",
+  "Der Profildienst antwortet langsam. Der letzte erfolgreiche Stand bleibt gespeichert; versuche es später erneut.": "The profile service is responding slowly. The last successful snapshot is kept; try again later.",
+  "Warte kurz oder stelle im Profil ein längeres Aktualisierungsintervall ein.": "Wait a moment or choose a longer refresh interval in the profile.",
+  "Der öffentliche Profildienst liefert gerade keine verwendbaren Daten. Behalte den letzten Stand und versuche es später erneut.": "The public profile service is not returning usable data. The last saved snapshot is kept; try again later.",
+  "Prüfe, ob das Profil öffentlich ist. Fehlende Werte werden nicht geschätzt; lade später erneut.": "Check whether the profile is public. Missing values are not estimated; try again later.",
+  "Prüfe Region und Server und versuche es erneut.": "Check the region and server, then try again.",
+  "Trage zuerst den Charakternamen ein.": "Enter the character name first.",
+  "Trage den passenden Server im Serverfeld ein.": "Enter the correct server in the server field.",
+  "Prüfe Name, Server und Region; das AION-2-Profil muss öffentlich sein.": "Check the name, server, and region; the AION 2 profile must be public.",
+  "Nächster Schritt: ": "Next step: ",
+  "Gespeichertes Profil ausgewählt.": "Saved profile selected.",
+  "Name und Server dieses Charakters eintragen.": "Enter this character's name and server.",
+  "Profil erfolgreich aktualisiert.": "Profile updated successfully.",
+  "Charakter geändert · {name}": "Character updated · {name}",
+  "Profil auswählen": "Select profile",
+  "Neues Profil": "New profile",
+  "Charakter noch nicht eingerichtet": "Character not configured yet",
+  "Kompaktfenster für {name}": "Compact window for {name}",
+  "Kompaktfenster für „{name}“ geöffnet.": "Compact window for “{name}” opened.",
+  "Kompaktfenster konnte nicht geöffnet werden.": "Could not open compact window.",
+  "Profil löschen": "Delete profile",
+  "Profil „{name}“ wirklich löschen?": "Delete profile “{name}”?",
+  "Profil konnte nicht ausgewählt werden.": "Could not select profile.",
+  "Profil konnte nicht gelöscht werden.": "Could not delete profile.",
+  "Noch ein Profil": "Another profile",
+  "Profil erfolgreich aktualisiert.": "Profile updated successfully.",
+  "Profilname · {name}": "Profile · {name}",
+  "START IN": "STARTS IN",
+  "OFFEN": "OPEN",
+  "REGISTRIERUNG OFFEN": "REGISTRATION OPEN",
+  "ZEITPLAN": "SCHEDULE",
+  "REGION · {region}": "REGION · {region}",
+  "SÜDAMERIKA": "SOUTH AMERICA",
+  "NA OST": "NA EAST",
+  "NA WEST": "NA WEST",
+  "ASIEN": "ASIA",
+  "Einstellungen konnten nicht gespeichert werden.": "Could not save settings.",
+  "Benachrichtigungseinstellungen gespeichert.": "Notification settings saved.",
+  "Bitte zuerst eine Audiodatei auswählen.": "Choose an audio file first.",
+  "Kein eigener Ton ausgewählt": "No custom sound selected",
+  "HTML-Bericht wird vorbereitet …": "Preparing HTML report …",
+  "HTML-Bericht exportieren": "Export HTML report",
+  "HTML-Bericht wurde gespeichert.": "HTML report saved.",
+  "HTML-Bericht konnte nicht gespeichert werden.": "Could not save HTML report.",
+  "Lade zuerst ein öffentliches Charakterprofil, damit der HTML-Bericht Werte enthält.": "Load a public character profile first so the HTML report has data.",
+  "HTML-Bericht konnte nicht erstellt werden.": "Could not create HTML report.",
+  "Bericht wird vorbereitet …": "Preparing report …",
+  "HTML-Bericht als HTML speichern": "Save history as HTML",
+  "Nächster Start · {time}": "Next start · {time}",
+  "PROFIL GELADEN": "PROFILE LOADED",
+  "Version wird geprüft": "Checking version",
+  "Version {version} · aktuell": "Version {version} · up to date",
+  "Update v{version} verfügbar": "Update v{version} available",
+  "Update · {percent}%": "Update · {percent}%",
+  "Update ist bereit": "Update ready",
+  "Versionsprüfung fehlgeschlagen": "Version check failed",
+  "Download fehlgeschlagen": "Download failed",
+  "Versionscheck in installierter Version": "Version check requires the installed app",
+  "Du verwendest bereits die aktuelle Version {version}.": "You already have the latest version {version}.",
+  "Version {version} ist verfügbar. Du kannst den Download jetzt starten.": "Version {version} is available. You can start the download now.",
+  "Suche nach der neuesten Version …": "Checking for the latest version …",
+  "Update wird heruntergeladen · {percent}%": "Downloading update · {percent}%",
+  "Version {version} ist bereit zur Installation.": "Version {version} is ready to install.",
+  "GitHub ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.": "GitHub is unavailable. Check your internet connection and try again.",
+  "Das Update konnte nicht abgeschlossen werden. Bitte versuche es später erneut.": "The update could not be completed. Please try again later.",
+  "Updates innerhalb des Programms sind für die portable Version nicht verfügbar.": "In-app updates are not available in the portable version.",
+  "Die Versionsprüfung ist in der installierten Programmversion verfügbar.": "Version checks are available in the installed app.",
+  "Die installierte Version wird über GitHub geprüft. Du kannst die Prüfung jederzeit manuell starten.": "The installed version is checked through GitHub. You can check manually at any time.",
+  "Das Update konnte nicht abgeschlossen werden. Bitte versuche es später erneut.": "The update could not be completed. Please try again later.",
+  "CHARAKTERBERICHT · AION 2": "CHARACTER REPORT · AION 2",
+  "Werteverlauf ·": "Stat history ·",
+  "Kampfkraft seit": "Combat Power since",
+  "Item-Level seit": "Item Level since",
+  "Letzte {days} Tage": "Last {days} days",
+  "ALLE": "ALL",
+  "ERLEDIGT": "DONE",
+  "NUR LESEND": "READ ONLY",
+  "AION 2": "AION 2",
+  "Level {level}": "Level {level}",
+  "Klassenicon: {className}": "Class icon: {className}",
+  "Öffentliches Profilbild von {name}": "Public profile picture of {name}",
+  "Profilbild von {name}": "Profile picture of {name}",
+  "Ausrüstungsteil geändert": "equipment item changed",
+  "Ausrüstungsteile geändert": "equipment items changed",
+  "Kampfkraft {delta}": "Combat Power {delta}",
+  "Item-Level {delta}": "Item Level {delta}",
+  "{count} Ausrüstungsteil geändert": "{count} equipment item changed",
+  "{count} Ausrüstungsteile geändert": "{count} equipment items changed",
+  "Keine Werteänderung": "No stat changes",
+  "Profil erfolgreich aktualisiert.": "Profile updated successfully.",
+  "Letzter Abruf fehlgeschlagen": "Last fetch failed",
+  "Profil konnte nicht geladen werden": "Could not load profile",
+  "Einstellungen konnten nicht gespeichert werden.": "Could not save settings.",
+  "Name und Server dieses Charakters eintragen.": "Enter this character's name and server.",
+  "Profil konnte nicht gespeichert werden.": "Could not save profile.",
+  "Profil wurde während des Abrufs geändert. Bitte erneut laden.": "The profile changed during lookup. Please load it again.",
+  "Der HTML-Bericht ist ungültig oder zu groß.": "The HTML report is invalid or too large.",
+  "Der Bericht konnte nicht gespeichert werden. Prüfe den gewählten Ordner und versuche es erneut.": "Could not save the report. Check the selected folder and try again.",
+  "Charakterverlauf als HTML speichern": "Save character history as HTML",
+  "HTML-Bericht": "HTML report",
+  "HTML-Bericht speichern": "Save HTML report",
+  "Benachrichtigungston auswählen": "Choose notification sound",
+  "Audiodateien": "Audio files",
+  "Shugo-Festival": "Shugo Festival",
+  "Das Shugo-Festival beginnt jetzt.": "The Shugo Festival is starting now.",
+  "Der Dimensionsüberfall beginnt jetzt.": "The Dimensional Invasion is starting now.",
+  "Der Abyss-Korridor beginnt jetzt.": "The Abyss Corridor is starting now.",
+  "BB-AION 2 Stats läuft weiter": "BB-AION 2 Stats is still running",
+  "BB-AION 2 Stats öffnen": "Open BB-AION 2 Stats",
+  "Programm beenden": "Quit",
+  "Profil " : "Profile ",
+  " Profil " : " Profile ",
+  " · EUROPA": " · EUROPE",
+  " · ZEITPLAN": " · SCHEDULE",
+  "Profil wird geladen …": "Loading profile …",
+  "Profil nicht gefunden.": "Profile not found.",
+  "Das letzte Profil kann nicht gelöscht werden.": "The last profile cannot be deleted.",
+  "Der Charakter wurde während des Abrufs geändert. Bitte erneut laden.": "The character changed during lookup. Please load it again.",
+  "Ein Profil wird bereits abgefragt.": "A profile is already being fetched.",
+  "Die Ausrüstung ist nicht verfügbar.": "Equipment is unavailable.",
+  "Der Zeitplan folgt dem Spielplan.": "The schedule follows the configured event times."
+  ,"Anmeldung ist geöffnet": "Registration is open"
+  ,"Beitrittsfenster ist geöffnet": "Entry window is open"
+  ,"Startet gleich": "Starting soon"
+  ,"Ausrüstung": "Equipment"
+  ,"Amulett": "Amulet"
+  ,"Gürtel": "Belt"
+  ,"Stiefel": "Boots"
+  ,"Armband 1": "Bracelet 1"
+  ,"Armband 2": "Bracelet 2"
+  ,"Umhang": "Cloak"
+  ,"Ohrring 1": "Earring 1"
+  ,"Ohrring 2": "Earring 2"
+  ,"Handschuhe": "Gloves"
+  ,"Helm": "Helmet"
+  ,"Hauptwaffe": "Main-hand weapon"
+  ,"Halskette": "Necklace"
+  ,"Beine": "Legs"
+  ,"Ring 1": "Ring 1"
+  ,"Ring 2": "Ring 2"
+  ,"Rune 1": "Rune 1"
+  ,"Rune 2": "Rune 2"
+  ,"Schulter": "Shoulders"
+  ,"Nebenhand": "Off-hand"
+  ,"Brust": "Chest"
+  ,"Kantor": "Chanter"
+  ,"Assassine": "Assassin"
+  ,"Kleriker": "Cleric"
+  ,"Elementarmagier": "Elementalist"
+  ,"Gladiator": "Gladiator"
+  ,"Jäger": "Ranger"
+  ,"Zauberer": "Sorcerer"
+  ,"Templer": "Templar"
+  ,"{count} ITEMS": "{count} ITEMS"
+  ,"{count} ITEM": "{count} ITEM"
+  ,"{count} STÄNDE": "{count} SNAPSHOTS"
+  ,"{count} STAND": "{count} SNAPSHOT"
+  ,"Nächster Start · {time}": "Next start · {time}"
+  ,"{days}T {time}": "{days}d {time}"
+  ,"vor {count} Min.": "{count} min ago"
+  ,"vor {count} Std.": "{count} hr ago"
+  ,"vor {count} Tagen": "{count} days ago"
+  ,"Letzter erfolgreicher Abruf: {date}. Automatische Aktualisierung: alle {minutes} Min.": "Last successful fetch: {date}. Automatic refresh: every {minutes} min."
+  ,"Charakter „{name}“ wurde auf {server} ({region}) nicht gefunden. Prüfe Schreibweise und Server; das Profil muss öffentlich sein.": "Character \"{name}\" was not found on {server} ({region}). Check the spelling and server; the profile must be public."
+  ,"Charakter „{name}“ wurde in {region} nicht gefunden. Prüfe Schreibweise und ob das Profil öffentlich ist.": "Character \"{name}\" was not found in {region}. Check the spelling and whether the profile is public."
+  ,"„{name}“ wurde gefunden, aber nicht auf Server „{server}“. Verfügbare Server: {servers}.": "\"{name}\" was found, but not on server \"{server}\". Available servers: {servers}."
+  ,"Der Name „{name}“ ist mehrfach vorhanden. Trage den Server ein: {servers}.": "The name \"{name}\" appears more than once. Enter the server: {servers}."
+  ,"AION 2 · PROFIL": "AION 2 · PROFILE"
+  ,"Deckkraft und Fenstergröße": "Opacity and window size"
+  ,"＋ Profil": "＋ Profile"
+  ,"Die Werte werden aus dem öffentlichen AION-2-Profil geladen.": "Stats are loaded from the public AION 2 profile."
+  ,"Sprache gespeichert. Öffentliche Profildaten werden in der gewählten Sprache aktualisiert …": "Language saved. Public profile data is being refreshed in the selected language …"
+  ,"Profildaten in der gewählten Sprache aktualisiert: {count} Profile.": "Profile data refreshed in the selected language: {count} profiles."
+  ,"Die Sprache ist gespeichert. Einige Itemnamen werden vom Profildienst möglicherweise nur auf Englisch geliefert.": "The language is saved. The profile service may provide some item names only in English."
+  ,"Die Sprache ist gespeichert. Profildaten konnten gerade nicht neu abgerufen werden.": "The language is saved. Profile data could not be refreshed right now."
+  ,"Die Programmsprache wurde geändert. Bitte den Profilabruf erneut starten.": "The app language changed. Please run the profile lookup again."
+  ,"SERVER · {server}": "SERVER · {server}"
+  ,"{className} · Level {level}": "{className} · Level {level}"
+  ,"{className} · Level {level} · {server}": "{className} · Level {level} · {server}"
+  ,"Einstellungen · Deckkraft und Fenstergröße gespeichert.": "Settings · opacity and window size saved."
+  ,"Verlauf der Kampfkraft": "Combat Power history"
+  ,"Zeitpunkt": "Date"
+  ,"Änderung": "Change"
+  ,"Ausrüstungsplatz": "Equipment slot"
+  ,"Item": "Item"
+  ,"Charakterprofil": "Character profile"
+  ,"Noch keine Verlaufsstände gespeichert.": "No history snapshots saved yet."
+  ,"Für den ausgewählten Zeitraum liegen noch keine Verlaufswerte vor.": "No history is available for the selected period."
+  ,"Der öffentliche Profildienst liefert gerade keine verwendbaren Daten.": "The public profile service is not returning usable data right now."
+  ,"Die Charaktersuche von AION 2 hat eine ungültige Antwort gesendet. Versuche es später erneut.": "The AION 2 character search returned an invalid response. Please try again later."
+  ,"Im öffentlichen Profil fehlt die Kampfkraft. Versuche es später erneut.": "Combat Power is missing from the public profile. Please try again later."
+  ,"Im öffentlichen Profil fehlt das Item-Level. Versuche es später erneut.": "Item Level is missing from the public profile. Please try again later."
+  ,"Der Profildienst von AION 2 hat eine ungültige Antwort gesendet. Versuche es später erneut.": "The AION 2 profile service returned an invalid response. Please try again later."
+  ,"Der Profildienst von AION 2 antwortet mit HTTP {status}. Versuche es später erneut.": "The AION 2 profile service returned HTTP {status}. Please try again later."
+  ,"AION 2 hat die Anfrage abgelehnt (HTTP {status}). Prüfe Region und Server.": "AION 2 rejected the request (HTTP {status}). Check the region and server."
+  ,"AION 2 hat zu lange nicht geantwortet. Versuche es in Kürze erneut.": "AION 2 took too long to respond. Please try again shortly."
+  ,"Die Verbindung zu AION 2 konnte nicht hergestellt werden. Prüfe deine Internetverbindung und drücke die Taste erneut.": "Could not connect to AION 2. Check your internet connection and try again."
+  ,"AION 2 erhält gerade zu viele Anfragen. Warte etwas oder stelle ein längeres Abfrageintervall ein.": "AION 2 is receiving too many requests. Wait a little or choose a longer refresh interval."
+  ,"Das gewählte Profil ist nicht mehr abrufbar. Prüfe Name, Region, Server und ob das Profil öffentlich ist.": "The selected profile is no longer available. Check the name, region, server, and whether the profile is public."
+  ,"Der Profildienst von AION 2 antwortet mit HTTP {status}. Versuche es später erneut.": "The AION 2 profile service returned HTTP {status}. Please try again later."
+  ,"AION 2 hat die Anfrage abgelehnt (HTTP {status}). Prüfe Region und Server.": "AION 2 rejected the request (HTTP {status}). Check the region and server."
+  ,"Die Antwort von AION 2 konnte nicht rechtzeitig geladen werden. Versuche es in Kürze erneut.": "The AION 2 response could not be loaded in time. Please try again shortly."
+  ,"Der Profildienst von AION 2 hat eine ungültige Antwort gesendet. Versuche es später erneut.": "The AION 2 profile service returned an invalid response. Please try again later."
+  ,"Der Profildienst von AION 2 antwortet mit HTTP {status}. Versuche es später erneut.": "The AION 2 profile service returned HTTP {status}. Please try again later."
+  ,"Die Charaktersuche lieferte eine ungültige Profilkennung. Versuche es später erneut.": "Character search returned an invalid profile ID. Please try again later."
+  ,"Die Detaildaten für dieses Ausrüstungsteil sind nicht verfügbar.": "Details for this equipment item are unavailable."
+  ,"Dieses Ausrüstungsteil ist nicht verfügbar.": "This equipment item is unavailable."
+  ,"Die Itemwerte konnten nicht geladen werden.": "Item stats could not be loaded."
+  ,"Bitte eine WAV-, MP3- oder OGG-Datei wählen.": "Choose a WAV, MP3, or OGG file."
+  ,"Der Ton darf höchstens 10 MB groß sein.": "The audio file must be 10 MB or smaller."
+  ,"Versionsprüfung wird vorbereitet.": "Preparing version check."
+  ,"Updateprüfung nicht verfügbar.": "Update check is unavailable."
+  ,"Updateprüfung in der Vorschau nicht verfügbar.": "Update check is unavailable in preview mode."
+  ,"Versionsprüfung ist in der installierten Programmversion verfügbar.": "Version checks are available in the installed app."
+  ,"Update-Download ist nicht verfügbar.": "Update download is unavailable."
+  ,"Das heruntergeladene Update konnte nicht gestartet werden.": "The downloaded update could not be started."
+  ,"Profildienst nicht verfügbar.": "Profile service unavailable."
+  ,"Profilbild nicht verfügbar.": "Profile picture unavailable."
+  ,"Bitte zuerst eine Audiodatei auswählen.": "Choose an audio file first."
+  ,"Die Sprache wird sofort für Oberfläche, Items und Kompaktfenster übernommen.": "The language applies immediately to the interface, items, and compact window."
+  ,"DATENSTAND · —": "DATA · —"
+  ,"SERVER · —": "SERVER · —"
+  ,"Wähle ein Profil aus.": "Select a profile."
+  ,"Programm-Update": "App update"
+  ,"START-HILFE ·": "QUICK START ·"
+  ,"Itemwerte werden aus dem öffentlichen AION-2-Profil geladen …": "Loading item stats from the public AION 2 profile …"
+  ,"{count} Stand · {range}": "{count} snapshot · {range}"
+  ,"{count} Stände · {range}": "{count} snapshots · {range}"
+  ,"{count} Ausrüstungsteil aktualisiert": "{count} equipment item updated"
+  ,"{count} Ausrüstungsteile aktualisiert": "{count} equipment items updated"
+  ,"Profil löschen: {name}": "Delete profile: {name}"
+  ,"HTML-Export nicht verfügbar.": "HTML export is unavailable."
+  ,"Die Itemwerte konnten nicht geladen werden. Bitte später erneut versuchen.": "Item stats could not be loaded. Please try again later."
+  ,"Die Sprache wurde gespeichert. Profildaten konnten gerade nicht neu abgerufen werden.": "The language is saved. Profile data could not be refreshed right now."
+  ,"Programm wird neu gestartet …": "Restarting the app …"
+};
+
+export function normalizeLanguage(value) {
+  return value === "en" ? "en" : "de";
+}
+
+export function apiLocale(language) {
+  return normalizeLanguage(language) === "en" ? "en-US" : "de-DE";
+}
+
+export function t(language, germanText, values = {}) {
+  const lang = normalizeLanguage(language);
+  let result = germanText;
+  if (lang === "en") {
+    result = english[germanText] || translateTemplate(germanText) || germanText;
+  }
+  return result.replace(/\{(\w+)\}/g, function(_match, key) {
+    return values[key] === undefined || values[key] === null ? "" : String(values[key]);
+  });
+}
+
+const templateEntries = Object.entries(english).filter(([source]) => source.includes("{"))
+  .sort(([left], [right]) => right.length - left.length);
+
+function translateTemplate(source) {
+  for (const [pattern, translation] of templateEntries) {
+    const names = [];
+    const expression = new RegExp("^" + pattern.split(/(\{\w+\})/g).map(function(part) {
+      const match = /^\{(\w+)\}$/.exec(part);
+      if (match) { names.push(match[1]); return "(.+?)"; }
+      return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("") + "$");
+    const match = expression.exec(source);
+    if (!match) continue;
+    let result = translation;
+    names.forEach(function(name, index) { result = result.replace("{" + name + "}", match[index + 1]); });
+    return result;
+  }
+  return null;
+}
+
+export function regionLabel(region, language) {
+  const values = {
+    eu: ["EUROPA", "EUROPE"], nae: ["NA OST", "NA EAST"], naw: ["NA WEST", "NA WEST"],
+    la: ["SÜDAMERIKA", "SOUTH AMERICA"], as: ["ASIEN", "ASIA"]
+  };
+  const pair = values[region] || values.eu;
+  return normalizeLanguage(language) === "en" ? pair[1] : pair[0];
+}
+
+const originalText = new WeakMap();
+const originalAttributes = new WeakMap();
+const observers = new WeakMap();
+const rootLanguages = new WeakMap();
+
+export function applyStaticTranslations(root, language) {
+  const lang = normalizeLanguage(language);
+  if (!root) return;
+  const documentRoot = root.nodeType === 9 ? root : root.ownerDocument;
+  rootLanguages.set(root, lang);
+  if (documentRoot?.documentElement) documentRoot.documentElement.lang = lang;
+  const translateNode = function(node) {
+    if (node.parentElement?.closest("[data-no-translate]")) return;
+    const current = node.nodeValue || "";
+    let state = originalText.get(node);
+    if (!state || current !== state.output) state = { source: current, output: current };
+    const source = state.source;
+    const trimmed = source.trim();
+    if (!trimmed) return;
+    const leading = source.slice(0, source.length - source.trimStart().length);
+    const trailing = source.slice(source.trimEnd().length);
+    const translated = leading + t(rootLanguages.get(root) || lang, trimmed) + trailing;
+    if (node.nodeValue !== translated) node.nodeValue = translated;
+    state.output = translated;
+    originalText.set(node, state);
+  };
+  const translateTree = function(parent) {
+    if (parent.nodeType === 3) { translateNode(parent); return; }
+    const walker = documentRoot.createTreeWalker(parent, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node) {
+        return node.parentElement?.closest("[data-no-translate], script, style, textarea, input")
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let node;
+    while ((node = walker.nextNode())) translateNode(node);
+  };
+  translateTree(root);
+  const elements = root.querySelectorAll ? Array.from(root.querySelectorAll("*")) : [];
+  if (root.nodeType === 1) elements.unshift(root);
+  const translateAttribute = function(element, name) {
+    if (!element.hasAttribute(name)) return;
+    if (element.closest?.("[data-no-translate]")) return;
+    const attrs = originalAttributes.get(element) || {};
+    const current = element.getAttribute(name) || "";
+    let state = attrs[name];
+    if (!state || current !== state.output) state = { source: current, output: current };
+    const value = t(rootLanguages.get(root) || lang, state.source);
+    if (current !== value) element.setAttribute(name, value);
+    state.output = value;
+    attrs[name] = state;
+    originalAttributes.set(element, attrs);
+  };
+  for (const element of elements) {
+    for (const name of ["placeholder", "title", "aria-label"]) {
+      translateAttribute(element, name);
+    }
+  }
+  if (!observers.has(root) && typeof MutationObserver !== "undefined") {
+    const observer = new MutationObserver(function(records) {
+      for (const record of records) {
+        if (record.type === "attributes") translateAttribute(record.target, record.attributeName);
+        else if (record.type === "characterData") translateNode(record.target);
+        else for (const node of record.addedNodes) {
+          translateTree(node);
+          const addedElements = node.nodeType === 1 ? [node, ...node.querySelectorAll("*")] : [];
+          for (const element of addedElements) {
+            for (const name of ["placeholder", "title", "aria-label"]) translateAttribute(element, name);
+          }
+        }
+      }
+    });
+    observer.observe(root, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ["placeholder", "title", "aria-label"] });
+    observers.set(root, observer);
+  }
+}

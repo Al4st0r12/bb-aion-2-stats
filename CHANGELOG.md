@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 1.4.0 – Deutsch und Englisch
+
+- Programmsprache in den Einstellungen zwischen Deutsch und Englisch umschalten; die Auswahl wird auf diesem PC gespeichert.
+- Hauptfenster, Kompaktfenster, Hinweise, Dialoge, Ereignistexte und HTML-Berichte an die ausgewählte Sprache anpassen.
+- Öffentliche AION-2-Profil- und Ausrüstungsabfragen mit deutscher oder englischer API-Sprache ausführen, sofern der Profildienst die Übersetzung liefert.
+- Gespeicherte Profile nach einem Sprachwechsel erneut abrufen, ohne dabei künstliche Verlaufseinträge für geänderte Itemnamen zu erzeugen.
+- Bestehende Profileinstellungen und Verläufe aus Version 1.3.0 bleiben erhalten; die Standardsprache bleibt Deutsch.
+
 ## 1.3.0 – Charaktervergleich, Ziele und HTML-Berichte
 
 - Gespeicherte Charakterprofile direkt vergleichen: Kampfkraft, Item-Level und gelieferte Ausrüstung werden nebeneinander dargestellt.

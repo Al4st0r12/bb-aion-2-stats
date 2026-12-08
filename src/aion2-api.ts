@@ -1,8 +1,18 @@
 export type AionRegion = "eu" | "nae" | "naw" | "la" | "as";
+export type AionLanguage = "de" | "en";
+
+function normalizeLanguage(value: string | undefined): AionLanguage {
+	return value === "en" ? "en" : "de";
+}
+
+function localeTag(language: AionLanguage): string {
+	return language === "en" ? "en-US" : "de-DE";
+}
 
 export type CharacterStats = {
 	name: string;
 	region: AionRegion;
+	language: AionLanguage;
 	serverName: string;
 	className: string;
 	level: number;
@@ -230,9 +240,9 @@ function parseEquipmentDetails(payload: unknown): EquipmentItemDetails {
 	};
 }
 
-async function lookupUncached(characterName: string, server: string, region: AionRegion): Promise<CharacterStats> {
+async function lookupUncached(characterName: string, server: string, region: AionRegion, language: AionLanguage): Promise<CharacterStats> {
 	const searchUrl = new URL("https://api-search.plaync.com/aion2global/search/v2/character");
-	searchUrl.search = new URLSearchParams({ keyword: characterName, region, localeInfo: "en-US" }).toString();
+	searchUrl.search = new URLSearchParams({ keyword: characterName, region, localeInfo: localeTag(language) }).toString();
 	const search = await getJson<SearchResponse>(searchUrl);
 	if (search.list != null && !Array.isArray(search.list)) {
 		throw new ProfileLookupError("unavailable", "Die Charaktersuche von AION 2 hat eine ungültige Antwort gesendet. Versuche es später erneut.");
@@ -268,7 +278,7 @@ async function lookupUncached(characterName: string, server: string, region: Aio
 	const infoUrl = new URL("https://aion2.plaync.com/api/character/info");
 	infoUrl.search = new URLSearchParams({
 		region,
-		lang: "en-US",
+		lang: localeTag(language),
 		characterId,
 		serverId: String(match.serverId),
 	}).toString();
@@ -290,7 +300,7 @@ async function lookupUncached(characterName: string, server: string, region: Aio
 	const equipmentUrl = new URL("https://aion2.plaync.com/api/character/equipment");
 	equipmentUrl.search = new URLSearchParams({
 		region,
-		lang: "en-US",
+		lang: localeTag(language),
 		characterId,
 		serverId: String(match.serverId),
 	}).toString();
@@ -316,6 +326,7 @@ async function lookupUncached(characterName: string, server: string, region: Aio
 	return {
 		name: typeof profile.characterName === "string" && profile.characterName.trim() ? profile.characterName : stripMarkup(match.name!),
 		region,
+		language,
 		serverName: typeof profile.serverName === "string" && profile.serverName.trim() ? profile.serverName : match.serverName!,
 		className: typeof profile.className === "string" && profile.className.trim() ? profile.className : "AION 2",
 		level: Number(profile.characterLevel) || 0,
@@ -334,7 +345,8 @@ export async function lookupEquipmentDetails(stats: CharacterStats, slotPos: num
 	if (!item || !item.id || !stats.characterId || !stats.serverId) {
 		throw new ProfileLookupError("unavailable", "Die Detaildaten für dieses Ausrüstungsteil sind nicht verfügbar.");
 	}
-	const key = [stats.region, stats.characterId, stats.serverId, item.id, slotPos, item.enchantLevel, item.exceedLevel].join(":");
+	const language = normalizeLanguage(stats.language);
+	const key = [language, stats.region, stats.characterId, stats.serverId, item.id, slotPos, item.enchantLevel, item.exceedLevel].join(":");
 	const cached = equipmentDetailCache.get(key);
 	if (cached && cached.expiresAt > Date.now()) return cached.value;
 	const existing = equipmentDetailInFlight.get(key);
@@ -343,7 +355,7 @@ export async function lookupEquipmentDetails(stats: CharacterStats, slotPos: num
 	const url = new URL("https://aion2.plaync.com/api/character/equipment/item");
 	url.search = new URLSearchParams({
 		region: stats.region,
-		lang: "en-US",
+		lang: localeTag(language),
 		characterId: stats.characterId,
 		serverId: stats.serverId,
 		id: item.id,
@@ -362,20 +374,21 @@ export async function lookupEquipmentDetails(stats: CharacterStats, slotPos: num
 	return pending;
 }
 
-export async function lookupCharacter(characterName: string, server: string, rawRegion: string): Promise<FetchedProfile> {
+export async function lookupCharacter(characterName: string, server: string, rawRegion: string, rawLanguage = "de"): Promise<FetchedProfile> {
 	const cleanName = characterName.trim();
 	const cleanServer = server.trim();
 	const region = normalizeRegion(rawRegion);
+	const language = normalizeLanguage(rawLanguage);
 	if (!cleanName) throw new ProfileLookupError("missing-name", "Trage in den Einstellungen einen Charakternamen ein.");
 
-	const key = `${region}:${cleanServer.toLocaleLowerCase()}:${cleanName.toLocaleLowerCase()}`;
+	const key = `${language}:${region}:${cleanServer.toLocaleLowerCase()}:${cleanName.toLocaleLowerCase()}`;
 	const cached = responseCache.get(key);
 	if (cached && cached.expiresAt > Date.now()) return cached.value;
 
 	const existing = inFlight.get(key);
 	if (existing) return existing;
 
-	const pending = lookupUncached(cleanName, cleanServer, region)
+	const pending = lookupUncached(cleanName, cleanServer, region, language)
 		.then((stats) => {
 			const value = { stats, fetchedAt: Date.now() };
 			responseCache.set(key, { expiresAt: value.fetchedAt + CACHE_TTL_MS, value });

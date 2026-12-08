@@ -1,3 +1,5 @@
+import { applyStaticTranslations, normalizeLanguage, t } from "./i18n.mjs";
+
 const api = window.bbAionStats;
 const form = document.getElementById("profile-form");
 const nameField = document.getElementById("profile-name");
@@ -8,9 +10,9 @@ const submitButton = form.querySelector("button[type=submit]");
 const message = document.getElementById("profile-message");
 const connection = document.getElementById("connection-status");
 const profileState = document.getElementById("character-state");
-const numberFormat = new Intl.NumberFormat("de-DE");
-const timeFormat = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" });
-const historyDateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
+let language = "de";
+let numberFormat = new Intl.NumberFormat("de-DE");
+let historyDateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
 const classIcons = {
   assassin: "class_icon_assassin.png", assassine: "class_icon_assassin.png",
   chanter: "class_icon_chanter.png", kantor: "class_icon_chanter.png",
@@ -37,10 +39,24 @@ let historyMetric = "combatPower";
 let historyRange = "30";
 let tutorialStep = 0;
 let activeLookupError = "";
+let lastLookupResult = null;
 let compareProfileA = "";
 let compareProfileB = "";
 const profileRefreshTimers = new Map();
 const backgroundRefreshIds = new Set();
+
+function applyUiLanguage(value) {
+  language = normalizeLanguage(value);
+  const locale = language === "en" ? "en-US" : "de-DE";
+  numberFormat = new Intl.NumberFormat(locale);
+  historyDateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  applyStaticTranslations(document, language);
+  const selector = document.getElementById("app-language");
+  if (selector) selector.value = language;
+}
+
+applyUiLanguage("de");
+document.getElementById("app-language").disabled = true;
 
 function selectedProfile() {
   return {
@@ -96,7 +112,9 @@ function clearStats() {
   equipmentDetailRequestToken += 1;
   const equipmentDialog = document.getElementById("equipment-dialog");
   if (equipmentDialog.open) equipmentDialog.close();
-  document.getElementById("character-name").textContent = "Noch kein Profil";
+  const characterName = document.getElementById("character-name");
+  delete characterName.dataset.noTranslate;
+  characterName.textContent = "Noch kein Profil";
   document.getElementById("character-meta").textContent = "Charakterdaten eintragen";
   document.getElementById("combat-power").textContent = "—";
   document.getElementById("gear-score").textContent = "—";
@@ -109,6 +127,22 @@ function clearStats() {
   setProfileState("BEREIT", "idle");
 }
 
+function renderCharacterMeta(stats) {
+  const target = document.getElementById("character-meta");
+  const parts = [];
+  if (stats.className) parts.push({ value: stats.className });
+  if (stats.level > 0) parts.push({ value: "Level " + stats.level });
+  if (stats.serverName) parts.push({ value: stats.serverName, noTranslate: true });
+  target.replaceChildren();
+  parts.forEach(function(part, index) {
+    if (index) target.append(document.createTextNode(" · "));
+    const span = document.createElement("span");
+    if (part.noTranslate) span.dataset.noTranslate = "true";
+    span.textContent = part.value;
+    target.append(span);
+  });
+}
+
 function renderStats(stats, fetchedAt, cached) {
   if (!stats) return;
   const identity = [stats.region, stats.serverName, stats.name].join(":").toLocaleLowerCase();
@@ -118,12 +152,16 @@ function renderStats(stats, fetchedAt, cached) {
     if (equipmentDialog.open) equipmentDialog.close();
   }
   visibleProfileKey = identity;
-  document.getElementById("character-name").textContent = stats.name;
-  document.getElementById("character-meta").textContent = [stats.className, stats.level > 0 ? "Level " + stats.level : "", stats.serverName].filter(Boolean).join(" · ");
+  const characterName = document.getElementById("character-name");
+  characterName.dataset.noTranslate = "true";
+  characterName.textContent = stats.name;
+  renderCharacterMeta(stats);
   document.getElementById("combat-power").textContent = numberFormat.format(stats.combatPower);
   document.getElementById("gear-score").textContent = numberFormat.format(stats.gearScore);
   document.getElementById("server-region").textContent = "SERVER · " + stats.serverName.toLocaleUpperCase() + " · " + String(stats.region).toLocaleUpperCase();
-  document.getElementById("active-profile-label").textContent = [stats.name, stats.serverName, String(stats.region).toUpperCase()].filter(Boolean).join(" · ");
+  const activeProfileLabel = document.getElementById("active-profile-label");
+  activeProfileLabel.dataset.noTranslate = "true";
+  activeProfileLabel.textContent = [stats.name, stats.serverName, String(stats.region).toUpperCase()].filter(Boolean).join(" · ");
   renderFreshness();
   const classKey = String(stats.className).toLocaleLowerCase().replace(/[\s_-]/g, "");
   const icon = classIcons[classKey];
@@ -214,6 +252,7 @@ function renderEquipment(stats) {
     slot.textContent = slotLabel;
     const name = document.createElement("strong");
     name.className = "equipment-item-name";
+    name.dataset.noTranslate = "true";
     name.textContent = item.name;
     const meta = document.createElement("span");
     meta.className = "equipment-item-meta";
@@ -268,6 +307,7 @@ async function showEquipmentDetails(item) {
   const slot = document.getElementById("equipment-detail-slot");
   const grade = document.getElementById("equipment-detail-grade");
   const state = document.getElementById("equipment-detail-state");
+  title.dataset.noTranslate = "true";
   title.textContent = item.name;
   slot.textContent = [localizedEquipmentSlot(item.slotPosName), item.enchantLevel > 0 ? "+" + item.enchantLevel : ""].filter(Boolean).join(" · ");
   grade.textContent = item.grade || "Ausrüstung";
@@ -576,6 +616,7 @@ function appendHistoryItem(parent, item) {
     wrapper.append(image);
   }
   const name = document.createElement("span");
+  name.dataset.noTranslate = "true";
   name.textContent = item.name || "Unbekanntes Item";
   wrapper.append(name);
   const meta = document.createElement("small");
@@ -668,6 +709,7 @@ function renderProfileComparison() {
     eyebrow.className = "section-label";
     eyebrow.textContent = label;
     const name = document.createElement("h4");
+    name.dataset.noTranslate = "true";
     name.textContent = entry.profile.name || entry.label;
     const server = document.createElement("small");
     server.textContent = [entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ");
@@ -764,6 +806,7 @@ function renderProfileWorkspace(forceLoad) {
     check.setAttribute("aria-label", "Ziel erledigt: " + goal.text);
     check.addEventListener("change", function() { void updateEquipmentGoal(goal.id, { done: check.checked }); });
     const text = document.createElement("span");
+    text.dataset.noTranslate = "true";
     text.textContent = goal.text;
     label.append(check, text);
     const remove = document.createElement("button");
@@ -835,6 +878,7 @@ function renderProfiles() {
     choose.title = "Profil auswählen";
     const title = document.createElement("strong");
     title.textContent = entry.profile.name || entry.label || "Neues Profil";
+    title.dataset.noTranslate = "true";
     const subtitle = document.createElement("span");
     subtitle.textContent = entry.profile.name
       ? [entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ")
@@ -874,12 +918,16 @@ function renderProfiles() {
 
 function loadProfileForm(entry) {
   activeLookupError = "";
+  lastLookupResult = null;
   const profile = entry?.profile || {};
   nameField.value = profile.name || "";
   serverField.value = profile.server || "";
   regionField.value = profile.region || "eu";
   refreshField.value = String(profile.refreshMinutes || 5);
-  document.getElementById("active-profile-label").textContent = profile.name
+  const activeProfileLabel = document.getElementById("active-profile-label");
+  if (profile.name) activeProfileLabel.dataset.noTranslate = "true";
+  else delete activeProfileLabel.dataset.noTranslate;
+  activeProfileLabel.textContent = profile.name
     ? [profile.name, profile.server, String(profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ")
     : "Kein Profil ausgewählt";
   renderHistory(entry);
@@ -937,7 +985,7 @@ async function saveCurrentProfile() {
 }
 
 function actionableLookupMessage(result) {
-  const details = result?.error || "Das Profil konnte nicht geladen werden.";
+  const germanDetails = result?.error || "Das Profil konnte nicht geladen werden.";
   const nextSteps = {
     "missing-name": "Trage zuerst den Charakternamen ein.",
     ambiguous: "Trage den passenden Server im Serverfeld ein.",
@@ -950,7 +998,9 @@ function actionableLookupMessage(result) {
     rejected: "Prüfe Region und Server und versuche es erneut."
   };
   const hint = nextSteps[result?.issue];
-  return hint && !details.toLocaleLowerCase().includes(hint.toLocaleLowerCase()) ? details + " Nächster Schritt: " + hint : details;
+  const includeHint = hint && !germanDetails.toLocaleLowerCase().includes(hint.toLocaleLowerCase());
+  const details = t(language, germanDetails);
+  return includeHint ? details + (language === "en" ? " Next step: " : " Nächster Schritt: ") + t(language, hint) : details;
 }
 
 async function refreshProfile(showValidation) {
@@ -977,12 +1027,14 @@ async function refreshProfile(showValidation) {
     if (result.ok) {
       settings = result.settings;
       activeLookupError = "";
+      lastLookupResult = null;
       renderProfiles();
       renderStats(result.stats, result.fetchedAt, false);
       setConnection("AION-2-Profildienst erreichbar", "online");
       setNotice("Profil erfolgreich aktualisiert.", "success");
     } else {
       activeLookupError = result.issue || "unknown";
+      lastLookupResult = result;
       if (result.lastStats) {
         renderStats(result.lastStats, result.lastFetchedAt, true);
         setConnection("Letzter Abruf fehlgeschlagen", "error");
@@ -995,6 +1047,7 @@ async function refreshProfile(showValidation) {
     }
   } catch (error) {
     activeLookupError = "unknown";
+    lastLookupResult = null;
     setConnection("AION-2-Profildienst nicht erreichbar", "error");
     setProfileState("ABRUF FEHLGESCHLAGEN", "error");
     renderFreshness();
@@ -1052,7 +1105,7 @@ function countdown(seconds) {
 }
 
 function timeInRegion(milliseconds) {
-  return new Intl.DateTimeFormat("de-DE", {
+  return new Intl.DateTimeFormat(language === "en" ? "en-US" : "de-DE", {
     timeZone: eventSchedule.timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
   }).format(new Date(milliseconds)).replace(".", "");
 }
@@ -1205,6 +1258,56 @@ document.getElementById("settings-save-button").addEventListener("click", async 
   settings.notifications = await api.saveNotifications(prefs);
   document.getElementById("settings-dialog").close();
   setNotice("Benachrichtigungseinstellungen gespeichert.", "success");
+});
+
+function refreshLocaleViews() {
+  renderProfiles();
+  const entry = activeEntry();
+  if (entry?.stats) renderStats(entry.stats, entry.fetchedAt, true);
+  else renderHistory(entry);
+  renderProfileComparison();
+  renderProfileWorkspace(false);
+  renderFreshness();
+  if (eventSchedule) updateEventClocks();
+  fillNotificationSettings(settings.notifications);
+  if (lastLookupResult) setNotice(actionableLookupMessage(lastLookupResult), "error");
+}
+
+document.getElementById("app-language").addEventListener("change", async function(event) {
+  const selector = event.currentTarget;
+  selector.disabled = true;
+  try {
+    const result = await api.saveLanguage(selector.value);
+    if (!result.ok) {
+      selector.value = language;
+      setNotice(result.error || "Einstellungen konnten nicht gespeichert werden.", "error");
+      return;
+    }
+    settings = result.settings;
+    applyUiLanguage(settings.language);
+    refreshLocaleViews();
+    renderUpdateState(await api.loadUpdateState());
+    setNotice("Sprache gespeichert. Öffentliche Profildaten werden in der gewählten Sprache aktualisiert …", "success");
+  } catch {
+    selector.value = language;
+    setNotice("Einstellungen konnten nicht gespeichert werden.", "error");
+    return;
+  } finally {
+    selector.disabled = false;
+  }
+
+  try {
+    const refresh = await api.refreshLocalizedProfiles();
+    if (refresh?.ok && refresh.updated > 0) {
+      settings = await api.loadSettings();
+      refreshLocaleViews();
+      setNotice("Profildaten in der gewählten Sprache aktualisiert: " + refresh.updated + " Profile.", "success");
+    } else {
+      setNotice("Die Sprache ist gespeichert. Einige Itemnamen werden vom Profildienst möglicherweise nur auf Englisch geliefert.", "success");
+    }
+  } catch {
+    setNotice("Die Sprache ist gespeichert. Profildaten konnten gerade nicht neu abgerufen werden.", "neutral");
+  }
 });
 
 form.addEventListener("submit", function(event) {
@@ -1398,8 +1501,11 @@ async function exportHistoryReport(button) {
 <section class="section"><h3>Veränderungen im Verlauf</h3>${historyRows ? `<table><thead><tr><th>Zeitpunkt</th><th>Kampfkraft</th><th>Item-Level</th><th>Änderung</th></tr></thead><tbody>${historyRows}</tbody></table>` : `<p class="empty">Noch keine Verlaufsstände gespeichert.</p>`}</section>
 <section class="section"><h3>Ausrüstungsvergleich · <span>${htmlEscape(baseline ? formatHistoryTime(baseline.at) : "Vergleichsstand")}</span></h3><table><thead><tr><th>Platz / Änderung</th><th>Vorher</th><th>Aktuell</th></tr></thead><tbody>${changeRows}</tbody></table></section>
 <section class="section"><h3>Aktuell ausgerüstete Items</h3>${equipmentRows ? `<table><thead><tr><th>Ausrüstungsplatz</th><th>Item</th><th>Verstärkung / Seltenheit</th></tr></thead><tbody>${equipmentRows}</tbody></table>` : `<p class="empty">Der öffentliche Profildienst hat aktuell keine Ausrüstung geliefert.</p>`}</section>
-<footer class="footer">${logo ? `<img src="${logo}" alt="BB-Aion 2 Stats">` : ""}<div><div class="footer-brand">Erstellt mit BB-AION 2 Stats</div><a href="https://bbaion.nightclubcity.de/">bbaion.nightclubcity.de ↗</a></div><div class="footer-time">Bericht erstellt<br>${htmlEscape(new Date().toLocaleString("de-DE"))}</div></footer></main></body></html>`;
-    const result = await api.exportHtmlReport({ html: html, name: stats.name || entry.profile.name || entry.label });
+<footer class="footer">${logo ? `<img src="${logo}" alt="BB-Aion 2 Stats">` : ""}<div><div class="footer-brand">Erstellt mit BB-AION 2 Stats</div><a href="https://bbaion.nightclubcity.de/">bbaion.nightclubcity.de ↗</a></div><div class="footer-time">Bericht erstellt<br>${htmlEscape(new Date().toLocaleString(language === "en" ? "en-US" : "de-DE"))}</div></footer></main></body></html>`;
+    const reportDocument = new DOMParser().parseFromString(html, "text/html");
+    applyStaticTranslations(reportDocument, language);
+    const localizedHtml = "<!doctype html>\n" + reportDocument.documentElement.outerHTML;
+    const result = await api.exportHtmlReport({ html: localizedHtml, name: stats.name || entry.profile.name || entry.label });
     if (result.ok) setNotice("HTML-Bericht wurde gespeichert.", "success");
     else if (!result.canceled) setNotice(result.error || "HTML-Bericht konnte nicht gespeichert werden.", "error");
   } catch (error) {
@@ -1459,6 +1565,14 @@ document.getElementById("tutorial-dialog").addEventListener("cancel", function(e
   void finishTutorial();
 });
 api.onUpdateState(renderUpdateState);
+api.onLanguageChanged(function(value) {
+  const nextLanguage = normalizeLanguage(value);
+  if (nextLanguage === language) return;
+  applyUiLanguage(nextLanguage);
+  if (!settings) return;
+  refreshLocaleViews();
+  void api.loadUpdateState().then(renderUpdateState);
+});
 document.getElementById("update-check-button").addEventListener("click", function() {
   void api.checkForUpdates().then(renderUpdateState);
 });
@@ -1494,14 +1608,33 @@ window.addEventListener("keydown", unlockNotificationAudio, { once: true });
 
 async function initialize() {
   settings = await api.loadSettings();
+  applyUiLanguage(settings.language);
+  document.getElementById("app-language").disabled = false;
   activeProfileId = settings.activeProfileId;
   renderProfiles();
   loadProfileForm(activeEntry());
   renderUpdateState(await api.loadUpdateState());
   await loadEventSchedule();
+  const needsLocaleRefresh = settings.profiles.some(function(entry) {
+    return entry.profile?.name && entry.stats && entry.stats.language !== language;
+  });
+  let localizedRefresh = null;
+  if (needsLocaleRefresh) {
+    localizedRefresh = api.refreshLocalizedProfiles().then(async function(result) {
+      if (!result?.ok || result.updated < 1) return;
+      settings = await api.loadSettings();
+      renderProfiles();
+      const current = activeEntry();
+      if (current?.stats) renderStats(current.stats, current.fetchedAt, true);
+      else renderHistory(current);
+    }).catch(function() {});
+  }
   setInterval(updateEventClocks, 1000);
   setInterval(renderFreshness, 30_000);
-  if (nameField.value.trim()) void refreshProfile(false);
+  if (nameField.value.trim()) {
+    if (localizedRefresh) void localizedRefresh.finally(function() { if (nameField.value.trim()) void refreshProfile(false); });
+    else void refreshProfile(false);
+  }
   if (!settings.tutorialCompleted) showTutorial();
 }
 void initialize();
