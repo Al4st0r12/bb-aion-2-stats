@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 1.6.0 – Arkana-Seltenheit
+
+- Ausgerüstete Arkana erhalten einen eigenen, nach Kartenplatz sortierten Bereich im Ausrüstungsabschnitt.
+- Jede Karte zeigt die vom öffentlichen AION-2-Profil gelieferten Seltenheitsdaten mit passendem Farbrand und Farbanzeige: Rare grün, Epic/Legend blau, Unique gold und Common grau.
+- Die Karten bleiben anklickbar, damit die verfügbaren Itemdetails weiterhin geöffnet werden können.
+- Fehlt ein Seltenheitsgrad oder ist er nicht zugeordnet, kennzeichnet die App ihn als unbekannt, statt eine Farbe zu erraten.
+
 ## 1.5.2 – Eventtimer-Hotfix
 
 - Event-Countdowns im Hauptfenster laden den Zeitplan neu, sobald der angezeigte Start- oder Endzeitpunkt erreicht ist.

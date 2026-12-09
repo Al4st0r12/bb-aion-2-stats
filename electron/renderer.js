@@ -195,24 +195,61 @@ function renderStats(stats, fetchedAt, cached) {
 }
 
 function gradeKey(value) {
-  return String(value || "").toLocaleLowerCase().replace(/[^a-z]/g, "");
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/[^a-z]/g, "");
+}
+
+function equipmentRarityColor(value) {
+  const grade = gradeKey(value);
+  if (["common", "normal", "ordinary", "gewohnlich"].includes(grade)) return "common";
+  if (["rare", "uncommon", "selten"].includes(grade)) return "green";
+  if (["epic", "legend", "episch"].includes(grade)) return "blue";
+  if (["unique", "legendary", "einzigartig"].includes(grade)) return "gold";
+  return "";
+}
+
+function equipmentRarityColorName(color) {
+  const names = {
+    common: language === "en" ? "GRAY" : "GRAU",
+    green: language === "en" ? "GREEN" : "GRÜN",
+    blue: language === "en" ? "BLUE" : "BLAU",
+    gold: language === "en" ? "GOLD" : "GOLD"
+  };
+  return names[color] || "";
+}
+
+function arcanaSlotNumber(item) {
+  const slot = String(item?.slotPosName || "").toLocaleLowerCase().replace(/[\s_-]/g, "");
+  const match = slot.match(/^arcana(\d*)$/);
+  if (match?.[1]) return Number(match[1]);
+  if (match && Number.isSafeInteger(item.slotPos) && item.slotPos >= 41 && item.slotPos <= 45) return item.slotPos - 40;
+  return Number.isSafeInteger(item?.slotPos) && item.slotPos >= 41 && item.slotPos <= 45 ? item.slotPos - 40 : null;
+}
+
+function isArcanaItem(item) {
+  return arcanaSlotNumber(item) !== null;
 }
 
 function localizedEquipmentSlot(value) {
   const raw = String(value || "").trim();
   const key = raw.toLocaleLowerCase().replace(/[\s_-]/g, "");
   const arcana = key.match(/^arcana(\d*)$/);
-  if (arcana) return "Arkane Karte" + (arcana[1] ? " " + arcana[1] : "");
+  if (arcana) return (language === "en" ? "Arcana" : "Arkana") + (arcana[1] ? " " + arcana[1] : "");
   return equipmentSlotNames[key] || raw || "Ausrüstung";
 }
 
 function renderEquipment(stats) {
   const grid = document.getElementById("equipment-grid");
+  const arcanaPanel = document.getElementById("arcana-panel");
+  const arcanaGrid = document.getElementById("arcana-grid");
+  const arcanaCount = document.getElementById("arcana-count");
+  const arcanaEmpty = document.getElementById("arcana-empty");
   const count = document.getElementById("equipment-count");
   const status = document.getElementById("equipment-status");
   const controls = document.getElementById("equipment-controls");
   const gradeFilter = document.getElementById("equipment-grade-filter");
   grid.replaceChildren();
+  arcanaGrid.replaceChildren();
+  arcanaPanel.hidden = true;
   if (!stats) {
     controls.hidden = true;
     count.textContent = "PROFIL AUSWÄHLEN";
@@ -248,7 +285,7 @@ function renderEquipment(stats) {
 
   const search = document.getElementById("equipment-search").value.trim().toLocaleLowerCase(language === "en" ? "en-US" : "de-DE");
   const selectedGrade = gradeFilter.value;
-  const rank = { common: 1, normal: 1, uncommon: 2, rare: 3, heroic: 4, epic: 5, legendary: 6, unique: 7, mythic: 8 };
+  const rank = { common: 1, normal: 1, uncommon: 2, rare: 3, heroic: 4, epic: 5, legend: 5, legendary: 6, unique: 7, mythic: 8 };
   const collator = new Intl.Collator(language === "en" ? "en-US" : "de-DE", { numeric: true, sensitivity: "base" });
   const filtered = items.filter(function(item) {
     const searchable = [item.name, localizedEquipmentSlot(item.slotPosName), item.grade].filter(Boolean).join(" ").toLocaleLowerCase(language === "en" ? "en-US" : "de-DE");
@@ -270,13 +307,44 @@ function renderEquipment(stats) {
   status.textContent = filtered.length
     ? "Item auswählen, um Verstärkung, Werte und eingesetzte Steine anzusehen."
     : "Keine Items passen zu Suche oder Filtern.";
-  for (const item of filtered) {
+  const arcanaItems = items.filter(isArcanaItem).sort(function(left, right) {
+    return arcanaSlotNumber(left) - arcanaSlotNumber(right);
+  });
+  const filteredArcana = filtered.filter(isArcanaItem).sort(function(left, right) {
+    return arcanaSlotNumber(left) - arcanaSlotNumber(right);
+  });
+  arcanaPanel.hidden = false;
+  arcanaCount.textContent = language === "en"
+    ? arcanaItems.length + (arcanaItems.length === 1 ? " CARD" : " CARDS")
+    : arcanaItems.length + (arcanaItems.length === 1 ? " KARTE" : " KARTEN");
+  arcanaEmpty.hidden = filteredArcana.length > 0;
+  if (!arcanaItems.length) {
+    arcanaEmpty.textContent = t(language, "Keine Arkana in den Profildaten gefunden.");
+  } else if (!filteredArcana.length) {
+    arcanaEmpty.textContent = t(language, "Keine Arkana passen zu Suche oder Filtern.");
+  }
+  for (const item of filteredArcana) {
+    const tile = createEquipmentTile(item, true);
+    arcanaGrid.append(tile);
+  }
+  for (const item of filtered.filter(function(candidate) { return !isArcanaItem(candidate); })) {
+    const tile = createEquipmentTile(item, false);
+    grid.append(tile);
+  }
+}
+
+function createEquipmentTile(item, arcana) {
     const tile = document.createElement("button");
     tile.type = "button";
-    tile.className = "equipment-item grade-" + gradeKey(item.grade);
+    const color = equipmentRarityColor(item.grade);
+    tile.className = "equipment-item grade-" + gradeKey(item.grade) + (color ? " rarity-" + color : "") + (arcana ? " arcana-item" : "");
     tile.disabled = !Number.isSafeInteger(item.slotPos) || !item.id;
-    const slotLabel = localizedEquipmentSlot(item.slotPosName);
-    tile.title = [slotLabel, item.name, item.enchantLevel > 0 ? "+" + item.enchantLevel : "", item.grade].filter(Boolean).join(" · ");
+    const slotLabel = arcana
+      ? (language === "en" ? "Arcana " : "Arkana ") + arcanaSlotNumber(item)
+      : localizedEquipmentSlot(item.slotPosName);
+    const colorLabel = equipmentRarityColorName(color);
+    const gradeLabel = String(item.grade || "").trim();
+    tile.title = [slotLabel, item.name, item.enchantLevel > 0 ? "+" + item.enchantLevel : "", colorLabel, gradeLabel].filter(Boolean).join(" · ");
 
     const iconFrame = document.createElement("span");
     iconFrame.className = "equipment-item-icon";
@@ -306,14 +374,31 @@ function renderEquipment(stats) {
     name.className = "equipment-item-name";
     name.dataset.noTranslate = "true";
     name.textContent = item.name;
-    const meta = document.createElement("span");
-    meta.className = "equipment-item-meta";
-    meta.textContent = [item.enchantLevel > 0 ? "+" + item.enchantLevel : "", item.grade].filter(Boolean).join(" · ") || "Itemdetails";
-    copy.append(slot, name, meta);
+    if (arcana) {
+      const badge = document.createElement("span");
+      badge.className = "arcana-rarity-badge" + (color ? " rarity-" + color : " rarity-unknown");
+      const dot = document.createElement("i");
+      const rarityText = document.createElement("span");
+      rarityText.textContent = color ? colorLabel : t(language, "Rarität unbekannt");
+      badge.append(dot, rarityText);
+      if (gradeLabel) {
+        const grade = document.createElement("small");
+        grade.textContent = gradeLabel;
+        badge.append(grade);
+      }
+      const meta = document.createElement("span");
+      meta.className = "equipment-item-meta";
+      meta.textContent = item.enchantLevel > 0 ? "+" + item.enchantLevel : (language === "en" ? "No enhancement" : "Ohne Verstärkung");
+      copy.append(slot, name, badge, meta);
+    } else {
+      const meta = document.createElement("span");
+      meta.className = "equipment-item-meta";
+      meta.textContent = [item.enchantLevel > 0 ? "+" + item.enchantLevel : "", item.grade].filter(Boolean).join(" · ") || "Itemdetails";
+      copy.append(slot, name, meta);
+    }
     tile.append(iconFrame, copy);
     tile.addEventListener("click", function() { void showEquipmentDetails(item); });
-    grid.append(tile);
-  }
+    return tile;
 }
 
 function applyDashboardPreferences(prefs) {

@@ -81,7 +81,21 @@
                 <label for="equipment-sort">Sortieren<select id="equipment-sort"><option value="slot">Ausrüstungsplatz</option><option value="item-level">Item-Level</option><option value="rarity">Seltenheit</option><option value="name">Name</option></select></label>
                 <button id="equipment-filter-reset" class="secondary-button" type="button">Filter zurücksetzen</button>
               </div>
-              <div id="equipment-grid" class="equipment-grid" aria-label="Aktuell ausgerüstete Items"></div>
+              <section id="arcana-panel" class="arcana-panel" aria-labelledby="arcana-title" hidden>
+                <div class="arcana-panel-heading">
+                  <div><p class="section-label">ARKANA · AKTUELL AUSGERÜSTET</p><h5 id="arcana-title">Ausgerüstete Arkana</h5></div>
+                  <span id="arcana-count" class="equipment-count">—</span>
+                </div>
+                <div class="arcana-legend" aria-label="Farben der Seltenheit">
+                  <span class="arcana-legend-item rarity-green"><i></i>Grün · Selten</span>
+                  <span class="arcana-legend-item rarity-blue"><i></i>Blau · Episch</span>
+                  <span class="arcana-legend-item rarity-gold"><i></i>Gold · Einzigartig</span>
+                  <span class="arcana-legend-item rarity-common"><i></i>Grau · Gewöhnlich</span>
+                </div>
+                <div id="arcana-grid" class="arcana-grid" aria-label="Ausgerüstete Arkana"></div>
+                <p id="arcana-empty" class="arcana-empty" hidden></p>
+              </section>
+              <div id="equipment-grid" class="equipment-grid" aria-label="Weitere aktuell ausgerüstete Items"></div>
             </section>
             <div class="character-footer"><span id="last-updated" data-freshness="unknown" title="Noch kein erfolgreicher Abruf">DATENSTAND · —</span><span id="server-region">SERVER · —</span></div>
           </section>
