@@ -148,7 +148,6 @@ window.addEventListener("resize", function() {
 api.onProfileUpdated(function(update) {
   if (update?.profileId === profileId) renderProfile(update.entry);
 });
-api.onEventAlert(showToast);
 api.onLanguageChanged(function(value) {
   applyUiLanguage(value);
   if (entry) renderProfile(entry);

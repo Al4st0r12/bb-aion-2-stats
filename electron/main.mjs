@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, Notification, screen, shell, Tray } from "electron";
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, screen, shell, Tray } from "electron";
 import electronUpdater from "electron-updater";
 import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
@@ -30,6 +30,8 @@ const defaults = {
 let mainWindow = null;
 let tray = null;
 let appIsQuitting = false;
+let eventPopup = null;
+const eventPopupQueue = [];
 let eventPollTimer = null;
 let eventPollBusy = false;
 let previousEventSchedule = null;
@@ -680,6 +682,45 @@ async function loadNotificationSound() {
   } catch { return { ok: false }; }
 }
 
+function showNextEventPopup() {
+  if (appIsQuitting || eventPopup || eventPopupQueue.length === 0) return;
+  const alert = eventPopupQueue.shift();
+  const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+  const width = 352;
+  const height = 108;
+  const popup = new BrowserWindow({
+    width, height,
+    x: workArea.x + workArea.width - width - 18,
+    y: workArea.y + 18,
+    show: false, frame: false, transparent: true, skipTaskbar: true,
+    resizable: false, focusable: false, alwaysOnTop: true,
+    webPreferences: {
+      preload: join(here, "preload.cjs"), contextIsolation: true,
+      nodeIntegration: false, sandbox: true, backgroundThrottling: false,
+      autoplayPolicy: "no-user-gesture-required"
+    }
+  });
+  eventPopup = popup;
+  popup.setAlwaysOnTop(true, "screen-saver");
+  popup.setIgnoreMouseEvents(true);
+  let dismissTimer;
+  popup.once("closed", function() {
+    clearTimeout(dismissTimer);
+    eventPopup = null;
+    showNextEventPopup();
+  });
+  void popup.loadFile(join(here, "event-popup.html")).then(function() {
+    if (popup.isDestroyed() || appIsQuitting) return;
+    safeSend(popup, "events:alert", alert);
+    popup.showInactive();
+    dismissTimer = setTimeout(function() {
+      if (!popup.isDestroyed()) popup.close();
+    }, 6500);
+  }).catch(function() {
+    if (!popup.isDestroyed()) popup.destroy();
+  });
+}
+
 function dispatchEventAlert(settings, id, startsAtMs) {
   const prefs = settings.notifications;
   if (!prefs.enabled || !prefs[id] || isInQuietHours(prefs, new Date())) return;
@@ -693,14 +734,11 @@ function dispatchEventAlert(settings, id, startsAtMs) {
     title: t(settings.language, germanDetails.title),
     body: t(settings.language, germanDetails.body)
   };
-  const payload = { id: id, title: details.title, body: details.body, startsAtMs: startsAtMs, sound: prefs.sound, volume: prefs.volume };
-  if (Notification.isSupported()) {
-    const notification = new Notification({ title: details.title, body: details.body, icon: iconPath, silent: true });
-    notification.on("click", showMainWindow);
-    notification.show();
-  }
-  safeSend(mainWindow, "events:alert", payload);
-  for (const window of overlayWindows.values()) safeSend(window, "events:alert", payload);
+  eventPopupQueue.push({
+    id, ...details, startsAtMs, language: settings.language,
+    kicker: t(settings.language, "Event beginnt"), sound: prefs.sound, volume: prefs.volume
+  });
+  showNextEventPopup();
 }
 
 function isInQuietHours(prefs, date) {
@@ -1030,6 +1068,20 @@ ipcMain.handle("notifications:save", async function(_event, input) {
 });
 ipcMain.handle("notifications:choose-sound", async function() { return importNotificationSound(); });
 ipcMain.handle("notifications:load-sound", async function() { return loadNotificationSound(); });
+ipcMain.handle("notifications:preview", async function(event, input) {
+  if (event.sender !== mainWindow?.webContents) return false;
+  const { language } = await readSettings();
+  const { sound, volume } = cleanNotifications(input);
+  if (eventPopup || eventPopupQueue.length) return false;
+  eventPopupQueue.push({
+    id: "shugo", language, sound, volume,
+    kicker: t(language, "Vorschau der Eventmeldung"),
+    title: t(language, "Shugo-Festival"),
+    body: t(language, "Diese Vorschau zeigt, wie ein Eventstart eingeblendet wird.")
+  });
+  showNextEventPopup();
+  return true;
+});
 
 ipcMain.handle("website:open", async function(event) {
   if (event.sender !== mainWindow?.webContents) return false;

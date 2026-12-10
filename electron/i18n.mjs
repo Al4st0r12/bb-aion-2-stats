@@ -1,4 +1,11 @@
 const english = {
+  "Dein AION-Überblick": "Your AION overview",
+  "AION 2 · Profil": "AION 2 · Profile",
+  "Popup testen": "Test popup",
+  "Das Popup erscheint oben rechts. Für die Anzeige über dem Spiel verwende randlosen Fenstermodus.": "The popup appears in the upper right. Use borderless windowed mode to see it over the game.",
+  "Event beginnt": "Event starting",
+  "Vorschau der Eventmeldung": "Event alert preview",
+  "Diese Vorschau zeigt, wie ein Eventstart eingeblendet wird.": "This preview shows how an event alert will appear.",
   "Items suchen": "Search items",
   "Name oder Ausrüstungsplatz": "Name or equipment slot",
   "Seltenheit": "Rarity",

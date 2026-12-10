@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v1.7.1**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.7.1.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v1.7.3**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.3/BB-AION-2-Stats-Setup-1.7.3.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -36,7 +36,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Das Charakterfenster als transparente OBS-Browser-Quelle mit Profilwerten und Eventtimern verwenden
 - Deckkraft und Größe einstellen; Positionen werden gespeichert
 - Shugo-Festival, Dimensionsüberfall und Abyss-Korridor mit eigenen Icons und sichtbaren Countdowns im Kompaktfenster anzeigen
-- Desktopmeldungen pro Event steuern; Ruhezeiten festlegen, in denen Timer sichtbar bleiben, aber Meldungen und Ton pausieren
+- Eventmeldungen pro Event steuern und Ruhezeiten festlegen. Ab 1.7.3 erscheinen Meldungen als eigenes Popup oben rechts, das sich über **Einstellungen → Ton → Popup testen** als Vorschau öffnen lässt. Für die Anzeige über AION 2 den randlosen Fenstermodus verwenden.
 - Beim Start automatisch nach einer neueren Programmversion suchen; ein Vordergrunddialog bietet **Jetzt aktualisieren** oder **Später** und zeigt den Downloadfortschritt
 - Desktopmeldungen mit einstellbarem Ton, Lautstärke oder eigener WAV-, MP3- oder OGG-Datei
 - Beim ersten Programmstart eine kurze Einführung zu Profilen, Verlauf, Vergleich, Notizen und Updates erhalten
@@ -48,7 +48,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 1.7.1](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.7.1.exe) herunterladen.
+1. Den [Installer der Version 1.7.3](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.3/BB-AION-2-Stats-Setup-1.7.3.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.

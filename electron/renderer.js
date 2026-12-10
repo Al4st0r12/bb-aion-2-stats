@@ -38,7 +38,6 @@ let eventScheduleLoadRegion = "";
 let nextEventScheduleRetryAt = 0;
 let lookupBusy = false;
 let visibleProfileKey = "";
-let audioContext = null;
 let equipmentDetailRequestToken = 0;
 let historyMetric = "combatPower";
 let historyRange = "30";
@@ -1453,55 +1452,6 @@ function fillNotificationSettings(prefs) {
   document.getElementById("custom-sound-name").textContent = prefs.customSoundName || "Kein eigener Ton ausgewählt";
 }
 
-async function playEventSound(sound, volume) {
-  if (sound === "off" || volume <= 0) return;
-  if (sound === "custom") {
-    const result = await api.loadNotificationSound();
-    if (!result.ok) return;
-    const player = new Audio(result.dataUri);
-    player.volume = Math.min(1, Math.max(0, volume / 100));
-    try { await player.play(); } catch {}
-    return;
-  }
-  const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextType) return;
-  if (!audioContext) audioContext = new AudioContextType();
-  if (audioContext.state === "suspended") { try { await audioContext.resume(); } catch {} }
-  const patterns = {
-    bell: [{ frequency: 880, delay: 0, duration: 0.42 }, { frequency: 1320, delay: 0.12, duration: 0.6 }],
-    crystal: [{ frequency: 1046, delay: 0, duration: 0.28 }, { frequency: 1568, delay: 0.1, duration: 0.35 }, { frequency: 2093, delay: 0.2, duration: 0.5 }],
-    deep: [{ frequency: 523, delay: 0, duration: 0.5 }, { frequency: 392, delay: 0.2, duration: 0.65 }]
-  };
-  const now = audioContext.currentTime;
-  for (const note of patterns[sound] || patterns.bell) {
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    oscillator.type = sound === "deep" ? "triangle" : "sine";
-    oscillator.frequency.value = note.frequency;
-    const start = now + note.delay;
-    const peak = Math.max(0.015, volume / 100 * 0.38);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(peak, start + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + note.duration);
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-    oscillator.start(start);
-    oscillator.stop(start + note.duration + 0.03);
-  }
-}
-
-function showEventToast(alert) {
-  const toast = document.createElement("div");
-  toast.className = "event-toast";
-  const title = document.createElement("strong");
-  title.textContent = alert.title;
-  const body = document.createElement("span");
-  body.textContent = alert.body;
-  toast.append(title, body);
-  document.getElementById("toast-region").append(toast);
-  setTimeout(function() { toast.classList.add("leaving"); setTimeout(function() { toast.remove(); }, 280); }, 6500);
-}
-
 document.getElementById("new-profile-button").addEventListener("click", function() { void createProfile(); });
 document.getElementById("settings-open-button").addEventListener("click", function() {
   fillNotificationSettings(settings.notifications);
@@ -1562,7 +1512,7 @@ async function chooseNotificationSound() {
 document.getElementById("choose-sound-button").addEventListener("click", function() { void chooseNotificationSound(); });
 document.getElementById("test-sound-button").addEventListener("click", function() {
   const prefs = currentNotificationPrefs();
-  void playEventSound(prefs.sound, prefs.volume);
+  void api.previewEventAlert(prefs);
 });
 document.getElementById("settings-save-button").addEventListener("click", async function() {
   const prefs = currentNotificationPrefs();
@@ -2037,21 +1987,6 @@ document.getElementById("update-install-button").addEventListener("click", async
     button.textContent = "Neu starten und aktualisieren";
   }
 });
-api.onEventAlert(function(alert) {
-  showEventToast(alert);
-  void playEventSound(alert.sound, alert.volume);
-});
-function unlockNotificationAudio() {
-  const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextType || audioContext) return;
-  try {
-    audioContext = new AudioContextType();
-    if (audioContext.state === "suspended") void audioContext.resume();
-  } catch {}
-}
-window.addEventListener("pointerdown", unlockNotificationAudio, { once: true });
-window.addEventListener("keydown", unlockNotificationAudio, { once: true });
-
 async function initialize() {
   settings = await api.loadSettings();
   applyUiLanguage(settings.language);

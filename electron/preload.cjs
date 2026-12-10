@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   saveNotifications: function(settings) { return ipcRenderer.invoke("notifications:save", settings); },
   chooseNotificationSound: function() { return ipcRenderer.invoke("notifications:choose-sound"); },
   loadNotificationSound: function() { return ipcRenderer.invoke("notifications:load-sound"); },
+  previewEventAlert: function(settings) { return ipcRenderer.invoke("notifications:preview", settings); },
   openWebsite: function() { return ipcRenderer.invoke("website:open"); },
   openGithub: function() { return ipcRenderer.invoke("github:open"); },
   onProfileUpdated: function(callback) {

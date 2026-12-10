@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 1.7.3 – Schrift, Kompaktansicht und Event-Popups
+
+- Inter als lokale Schrift für Dashboard, Kompaktfenster, OBS und Eventmeldungen eingebunden.
+- Dashboard mit kürzerer Kopfzeile, ruhigeren Beschriftungen und klarer hervorgehobenen Werten. Die Timer behalten beim Wechsel der Ziffern ihre Breite.
+- Eventmeldungen als eigenes Popup mit Event-Icon und ausgewähltem Ton. Es erscheint oben rechts, auch wenn die App im Infobereich läuft, und lässt die Spieleingabe beim Spiel.
+- Vorschau des Popups in den Einstellungen hinzugefügt. Eventauswahl und Ruhezeiten gelten weiterhin für automatische Meldungen.
+
 ## 1.7.1 – OBS-Overlay-Hotfix
 
 - OBS-Übersetzungsmodul über den lokalen Server ausliefern; dadurch startet das Overlay-Skript wieder und Profilwerte sowie Timer werden geladen.

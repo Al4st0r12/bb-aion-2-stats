@@ -5,33 +5,35 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://profileimg.plaync.com https://*.playnccdn.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BB-AION 2 Stats · OBS</title>
+  <link rel="stylesheet" href="/typography.css">
   <link rel="stylesheet" href="/obs.css">
+  <link rel="stylesheet" href="/compact-typography.css">
   <script type="module" src="/obs.js"></script>
 </head>
 <body>
   <main class="obs-card">
     <header class="profile-heading">
       <div class="avatar"><img id="obs-avatar" src="/assets/brand/logo.png" alt=""></div>
-      <div class="identity"><span class="eyebrow">AION 2 · PROFIL</span><strong id="obs-name">Verbindung wird hergestellt</strong><small id="obs-meta">—</small></div>
+      <div class="identity"><span class="eyebrow">AION 2 · Profil</span><strong id="obs-name">Verbindung wird hergestellt</strong><small id="obs-meta">—</small></div>
       <button id="obs-settings-button" class="window-button" type="button" title="OBS-Hinweis" aria-label="OBS-Hinweis anzeigen">⚙</button>
       <button id="obs-hide-button" class="window-button close" type="button" title="OBS-Overlay ausblenden" aria-label="OBS-Overlay ausblenden">×</button>
     </header>
     <section class="stats" aria-label="Charakterwerte">
-      <div class="stat combat"><span>KAMPFKRAFT</span><strong id="obs-combat">—</strong></div>
+      <div class="stat combat"><span>Kampfkraft</span><strong id="obs-combat">—</strong></div>
       <div class="divider"></div>
-      <div class="stat gear"><span>ITEM-LEVEL</span><strong id="obs-gear">—</strong></div>
+      <div class="stat gear"><span>Item-Level</span><strong id="obs-gear">—</strong></div>
     </section>
     <section id="obs-event-strip" class="event-strip" aria-label="Event-Countdowns">
       <div class="mini-event shugo" data-event="shugo">
-        <div class="mini-event-heading"><img src="/assets/aion2/shugo_festa_icon.png" alt=""><span>SHUGO</span></div>
+        <div class="mini-event-heading"><img src="/assets/aion2/shugo_festa_icon.png" alt=""><span>Shugo</span></div>
         <div class="mini-event-timing"><strong id="obs-timer-shugo">--:--</strong><small id="obs-state-shugo">START IN</small></div>
       </div>
       <div class="mini-event invasion" data-event="invasion">
-        <div class="mini-event-heading"><img src="/assets/aion2/dimensional-invasion.png" alt=""><span>DIMENSION</span></div>
+        <div class="mini-event-heading"><img src="/assets/aion2/dimensional-invasion.png" alt=""><span>Dimension</span></div>
         <div class="mini-event-timing"><strong id="obs-timer-invasion">--:--</strong><small id="obs-state-invasion">START IN</small></div>
       </div>
       <div class="mini-event abyss" data-event="abyss">
-        <div class="mini-event-heading"><img src="/assets/aion2/abyss-corridor-icon.svg" alt=""><span>ABYSS</span></div>
+        <div class="mini-event-heading"><img src="/assets/aion2/abyss-corridor-icon.svg" alt=""><span>Abyss</span></div>
         <div class="mini-event-timing"><strong id="obs-timer-abyss">--:--</strong><small id="obs-state-abyss">START IN</small></div>
       </div>
     </section>

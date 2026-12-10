@@ -321,3 +321,24 @@ body.dashboard-events-first main footer{order:3}
 .update-prompt-actions .secondary-button{min-height:39px;padding:0 14px}
 @media(max-width:850px){.equipment-controls{grid-template-columns:1fr 1fr}.equipment-controls .secondary-button{min-height:33px}.equipment-controls label:first-child{grid-column:1/-1}}
 @media(max-width:560px){.update-prompt-content{padding:21px 18px}.update-prompt-actions{align-items:stretch;flex-direction:column}.update-prompt-actions .primary-button{width:100%;min-width:0}}
+
+/* Dashboard typography and spacing */
+html, body, .history-chart .chart-label { font-family: var(--app-font); }
+.brand h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: .025em; }
+main { padding-top: 21px; }
+.intro-row { margin: 0 0 16px; }
+.intro-row h2 { margin: 0; font-size: clamp(22px, 2.4vw, 29px); font-weight: 750; letter-spacing: -.025em; line-height: 1.2; }
+body.dashboard-compact .intro-row { margin-bottom: 12px; }
+.section-label, .profiles-heading, .profile-state, .schedule-label {
+  font-weight: 650;
+  letter-spacing: .045em;
+}
+.stat-label, .event-type, .character-footer, .event-footer {
+  color: #a8bdce;
+  font-weight: 650;
+  letter-spacing: .025em;
+}
+.stat-label { font-size: 11px; }
+.stat-value, .event-timer { font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat-caption, .event-disclaimer { color: #a2b7c9; }
+.event-card h4 { font-size: 13px; font-weight: 700; letter-spacing: 0; }

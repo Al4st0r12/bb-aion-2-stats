@@ -5,6 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BB-AION 2 Stats</title>
+  <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="renderer.js"></script>
 </head>
@@ -14,7 +15,7 @@
   <header class="topbar">
     <div class="brand">
       <img src="../assets/brand/logo.png" alt="">
-      <div><p class="brand-kicker">DASHBOARD · DESKTOP</p><h1>BB-AION <span>2</span> STATS</h1></div>
+      <h1>BB-AION <span>2</span> Stats</h1>
     </div>
     <div class="top-actions">
       <div id="connection-status" class="connection-badge" data-state="idle"><i></i><span>Noch nicht geprüft</span></div>
@@ -26,14 +27,13 @@
 
   <main>
     <section class="intro-row">
-      <div><div class="eyebrow"><span class="eyebrow-line"></span>DEIN AION-ÜBERBLICK</div><h2>Alles Wichtige.<br><em>Ein eigenes Fenster.</em></h2></div>
-      <p class="intro-copy">Charakterwerte, Profilbild und Event-Countdowns direkt auf dem Desktop – unabhängig vom Stream Deck.</p>
+      <h2>Dein AION-Überblick</h2>
     </section>
 
     <section class="dashboard-grid">
       <aside class="setup-panel panel">
-        <div class="panel-heading"><div><p class="section-label">PROFIL VERBINDEN</p><h3>Dein Charakter</h3></div><span class="step-number">01</span></div>
-        <div class="profiles-heading"><span>GESPEICHERTE PROFILE</span><button id="new-profile-button" class="small-add-button" type="button" title="Profil hinzufügen">＋ Profil</button></div>
+        <div class="panel-heading"><h3>Dein Charakter</h3></div>
+        <div class="profiles-heading"><span>Gespeicherte Profile</span><button id="new-profile-button" class="small-add-button" type="button" title="Profil hinzufügen">＋ Profil</button></div>
         <div id="profiles-list" class="profiles-list" aria-label="Gespeicherte Profile"></div>
         <form id="profile-form">
           <label for="profile-name">Charaktername</label>
@@ -66,8 +66,8 @@
               <div id="character-state" class="profile-state" data-state="idle"><i></i><span>BEREIT</span></div>
             </div>
             <div class="stats-grid">
-              <article class="stat-card combat"><div class="stat-label"><img src="../assets/aion2/profile_power_icon_pc.png" alt="">KAMPFKRAFT</div><div id="combat-power" class="stat-value">—</div><div class="stat-caption">Öffentlicher Profilwert</div></article>
-              <article class="stat-card gear"><div class="stat-label"><img src="../assets/aion2/profile_level_icon_pc.png" alt="">ITEM-LEVEL</div><div id="gear-score" class="stat-value">—</div><div class="stat-caption">Offizieller Gearscore-Wert</div></article>
+              <article class="stat-card combat"><div class="stat-label"><img src="../assets/aion2/profile_power_icon_pc.png" alt="">Kampfkraft</div><div id="combat-power" class="stat-value">—</div><div class="stat-caption">Öffentlicher Profilwert</div></article>
+              <article class="stat-card gear"><div class="stat-label"><img src="../assets/aion2/profile_level_icon_pc.png" alt="">Item-Level</div><div id="gear-score" class="stat-value">—</div><div class="stat-caption">Offizieller Gearscore-Wert</div></article>
             </div>
             <section class="equipment-section" aria-labelledby="equipment-title">
               <div class="equipment-section-head">
@@ -269,12 +269,13 @@
         </div>
         <p class="settings-hint">Während der Ruhezeit bleiben die Timer sichtbar, Meldungen und Ton werden unterdrückt.</p>
         <p class="settings-hint">Der Hinweis erscheint zum geplanten Start. Die Zeiten beruhen auf dem hinterlegten Event-Zeitplan.</p>
+        <p class="settings-hint">Das Popup erscheint oben rechts. Für die Anzeige über dem Spiel verwende randlosen Fenstermodus.</p>
       </section>
       <section class="settings-group">
         <h3>Ton</h3>
         <label for="notification-sound">Benachrichtigungston</label>
         <select id="notification-sound"><option value="bell">AION-Glocke</option><option value="crystal">Kristall</option><option value="deep">Tiefer Signalton</option><option value="custom">Eigene Audiodatei</option><option value="off">Ohne Ton</option></select>
-        <div class="sound-actions"><button id="choose-sound-button" class="secondary-button" type="button">Ton auswählen …</button><button id="test-sound-button" class="secondary-button" type="button">Test abspielen</button></div>
+        <div class="sound-actions"><button id="choose-sound-button" class="secondary-button" type="button">Ton auswählen …</button><button id="test-sound-button" class="secondary-button" type="button">Popup testen</button></div>
         <div id="custom-sound-name" class="settings-hint">Kein eigener Ton ausgewählt</div>
         <label for="notification-volume">Lautstärke <output id="volume-value">65 %</output></label>
         <input id="notification-volume" class="range-input" type="range" min="0" max="100" value="65">
