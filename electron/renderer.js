@@ -453,7 +453,7 @@ function renderObsSource(state) {
   document.getElementById("obs-source-url").value = url;
   const width = Number(obsSourceState?.width || settings?.overlay?.width || 400);
   const height = Number(obsSourceState?.height || settings?.overlay?.height || 172);
-  document.getElementById("obs-source-size").textContent = t(language, "Empfohlene Browser-Quelle: {width} × {height} px.", { width: width, height: height });
+  document.getElementById("obs-source-size").textContent = t(language, "OBS-Browser-Quelle auf {width} × {height} px einstellen.", { width: width, height: height });
 
   const status = document.getElementById("obs-source-status");
   const button = document.getElementById("obs-enable-button");

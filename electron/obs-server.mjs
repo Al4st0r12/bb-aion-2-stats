@@ -10,6 +10,7 @@ const staticFiles = new Map([
   ["/overlay", ["electron", "obs.html"]],
   ["/obs.css", ["electron", "obs.css"]],
   ["/obs.js", ["electron", "obs.js"]],
+  ["/i18n.mjs", ["electron", "i18n.mjs"]],
   ["/assets/brand/logo.png", ["assets", "brand", "logo.png"]],
   ["/assets/aion2/shugo_festa_icon.png", ["assets", "aion2", "shugo_festa_icon.png"]],
   ["/assets/aion2/dimensional-invasion.png", ["assets", "aion2", "dimensional-invasion.png"]],
@@ -20,6 +21,7 @@ const contentTypes = new Map([
   [".html", "text/html; charset=utf-8"],
   [".css", "text/css; charset=utf-8"],
   [".js", "text/javascript; charset=utf-8"],
+  [".mjs", "text/javascript; charset=utf-8"],
   [".png", "image/png"],
   [".svg", "image/svg+xml; charset=utf-8"]
 ]);

@@ -12,7 +12,9 @@
   <main class="obs-card">
     <header class="profile-heading">
       <div class="avatar"><img id="obs-avatar" src="/assets/brand/logo.png" alt=""></div>
-      <div class="identity"><span class="eyebrow">AION 2 · PROFIL</span><strong id="obs-name">Profil wird geladen</strong><small id="obs-meta">—</small></div>
+      <div class="identity"><span class="eyebrow">AION 2 · PROFIL</span><strong id="obs-name">Verbindung wird hergestellt</strong><small id="obs-meta">—</small></div>
+      <button id="obs-settings-button" class="window-button" type="button" title="OBS-Hinweis" aria-label="OBS-Hinweis anzeigen">⚙</button>
+      <button id="obs-hide-button" class="window-button close" type="button" title="OBS-Overlay ausblenden" aria-label="OBS-Overlay ausblenden">×</button>
     </header>
     <section class="stats" aria-label="Charakterwerte">
       <div class="stat combat"><span>KAMPFKRAFT</span><strong id="obs-combat">—</strong></div>
@@ -34,7 +36,12 @@
       </div>
     </section>
     <footer><span id="obs-server">SERVER · —</span><span id="obs-updated">ABRUF · —</span></footer>
+    <aside id="obs-settings-panel" class="obs-settings-panel" hidden>
+      <button id="obs-settings-close" class="window-button close" type="button" aria-label="Schließen">×</button>
+      <span>Profil und Fenstergröße in BB-AION 2 Stats unter Einstellungen → OBS Browser-Quelle ändern.</span>
+    </aside>
     <div id="obs-message" class="obs-message" role="status" hidden></div>
   </main>
+  <button id="obs-restore-button" class="obs-restore-button" type="button" hidden>BB-AION 2 Stats · Einblenden</button>
 </body>
 </html>

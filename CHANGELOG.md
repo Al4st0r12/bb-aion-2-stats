@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 1.7.1 – OBS-Overlay-Hotfix
+
+- OBS-Übersetzungsmodul über den lokalen Server ausliefern; dadurch startet das Overlay-Skript wieder und Profilwerte sowie Timer werden geladen.
+- OBS-Karte auf die gespeicherte Größe des Kompaktfensters begrenzen, auch wenn die Browser-Quelle in OBS größer eingestellt ist.
+- Kopfzeile und Bedienelemente optisch an das Desktop-Kompaktfenster angeglichen; OBS-Größe in den Einstellungen ausdrücklich anzeigen.
+- Bei fehlender Verbindung einen verständlichen Status anstelle von „Verbindung wird hergestellt“ dauerhaft anzeigen.
+- OBS-Tests um Modulroute, Overlay-Größe und Kopfzeilen-Steuerelemente erweitern.
+
 ## 1.7.0 – OBS-Browser-Quelle
 
 - Das Charakterfenster lässt sich als transparente OBS-Browser-Quelle mit Profilbild, Kampfkraft, Item-Level und Event-Countdowns nutzen.

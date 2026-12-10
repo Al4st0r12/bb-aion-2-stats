@@ -17,6 +17,17 @@ function applyLanguage(value) {
 
 applyLanguage("de");
 
+function applyOverlaySize(overlay) {
+  const width = Number(overlay?.width);
+  const height = Number(overlay?.height);
+  if (Number.isFinite(width) && width >= 320 && width <= 800) {
+    document.documentElement.style.setProperty("--overlay-width", Math.round(width - 2) + "px");
+  }
+  if (Number.isFinite(height) && height >= 150 && height <= 500) {
+    document.documentElement.style.setProperty("--overlay-height", Math.round(height - 2) + "px");
+  }
+}
+
 function countdown(seconds) {
   const total = Math.max(0, Math.ceil(seconds));
   const days = Math.floor(total / 86_400);
@@ -39,9 +50,28 @@ function renderProfile(profile) {
   document.getElementById("obs-server").textContent = "SERVER · " + String(profile.serverName || "—").toLocaleUpperCase(language === "en" ? "en-US" : "de-DE");
   document.getElementById("obs-updated").textContent = "ABRUF · " + (Number.isFinite(profile.fetchedAt) ? timeFormat().format(new Date(profile.fetchedAt)) : "—");
   const avatar = document.getElementById("obs-avatar");
+  avatar.onerror = function() {
+    avatar.onerror = null;
+    avatar.src = "/assets/brand/logo.png";
+  };
   avatar.src = profile.profileImageUrl || "/assets/brand/logo.png";
   avatar.alt = profile.name ? "Profilbild von " + profile.name : "BB-AION 2 Stats";
   document.title = "BB-AION 2 Stats · " + (profile.name || "OBS");
+}
+
+function showConnectionProblem(messageText) {
+  if (!state) {
+    const name = document.getElementById("obs-name");
+    name.textContent = t(language, "Keine Verbindung");
+    name.dataset.noTranslate = "true";
+    document.getElementById("obs-meta").textContent = t(language, "Aktiviere die OBS-Quelle in den App-Einstellungen.");
+    document.getElementById("obs-server").textContent = t(language, "VERBINDUNG · OFFLINE");
+    document.getElementById("obs-updated").textContent = t(language, "ABRUF · —");
+    document.title = "BB-AION 2 Stats · OBS";
+  }
+  const message = document.getElementById("obs-message");
+  message.textContent = t(language, messageText || "BB-AION 2 Stats ist gerade nicht erreichbar.");
+  message.hidden = false;
 }
 
 function renderTimers() {
@@ -73,20 +103,22 @@ async function loadState() {
   try {
     const query = profileId ? "?profileId=" + encodeURIComponent(profileId) : "";
     const response = await fetch("/api/state" + query, { cache: "no-store" });
-    if (!response.ok) throw new Error(response.status === 404 ? "Profil nicht gefunden." : "Die App ist gerade nicht erreichbar.");
+    if (!response.ok) {
+      const message = response.status === 503
+        ? "Die OBS-Quelle ist in der Desktop-App ausgeschaltet."
+        : response.status === 404 ? "Das OBS-Profil wurde nicht gefunden." : "BB-AION 2 Stats ist gerade nicht erreichbar.";
+      throw new Error(message);
+    }
     const next = await response.json();
     if (next.language !== language) applyLanguage(next.language);
     state = next;
+    applyOverlaySize(next.overlay);
     if (next.events) eventSchedule = next.events;
     renderProfile(next.profile);
     renderTimers();
     document.getElementById("obs-message").hidden = true;
   } catch (error) {
-    if (!state) {
-      const message = document.getElementById("obs-message");
-      message.textContent = t(language, "Warte auf BB-AION 2 Stats …");
-      message.hidden = false;
-    }
+    showConnectionProblem(error instanceof Error ? error.message : "BB-AION 2 Stats ist gerade nicht erreichbar.");
   } finally {
     requestBusy = false;
   }
@@ -95,3 +127,18 @@ async function loadState() {
 void loadState();
 setInterval(function() { void loadState(); }, 5_000);
 setInterval(renderTimers, 1_000);
+
+document.getElementById("obs-settings-button").addEventListener("click", function() {
+  document.getElementById("obs-settings-panel").hidden = false;
+});
+document.getElementById("obs-settings-close").addEventListener("click", function() {
+  document.getElementById("obs-settings-panel").hidden = true;
+});
+document.getElementById("obs-hide-button").addEventListener("click", function() {
+  document.querySelector(".obs-card").hidden = true;
+  document.getElementById("obs-restore-button").hidden = false;
+});
+document.getElementById("obs-restore-button").addEventListener("click", function() {
+  document.querySelector(".obs-card").hidden = false;
+  document.getElementById("obs-restore-button").hidden = true;
+});

@@ -63,12 +63,20 @@ test("serves a transparent OBS page and only allowlisted files", async function(
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-security-policy"), /default-src 'self'/);
   assert.match(html, /id="obs-event-strip"/);
+  assert.match(html, /id="obs-settings-button"/);
+  const moduleResponse = await fetch(baseUrl + "/i18n.mjs");
+  assert.equal(moduleResponse.status, 200);
+  assert.match(moduleResponse.headers.get("content-type"), /^text\/javascript/);
+  assert.equal((await fetch(baseUrl + "/obs.js")).status, 200);
   assert.equal((await fetch(baseUrl + "/package.json")).status, 404);
   for (const asset of ["/assets/brand/logo.png", "/assets/aion2/shugo_festa_icon.png", "/assets/aion2/dimensional-invasion.png", "/assets/aion2/abyss-corridor-icon.svg"]) {
     assert.equal((await fetch(baseUrl + asset)).status, 200, asset);
   }
   const css = await fetch(baseUrl + "/obs.css");
-  assert.match(await css.text(), /background:transparent/);
+  const styles = await css.text();
+  assert.match(styles, /background:transparent/);
+  assert.match(styles, /width:min\(var\(--overlay-width\),100%\)/);
+  assert.match(styles, /height:min\(var\(--overlay-height\),100%\)/);
 });
 
 test("returns selected profile and event times without private workspace data", async function() {
