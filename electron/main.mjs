@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, Notification, screen, shell, Tray } from "electron";
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, Notification, screen, shell, Tray } from "electron";
 import electronUpdater from "electron-updater";
 import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
@@ -8,6 +8,7 @@ import { lookupCharacter, lookupEquipmentDetails } from "../build/aion2-api.js";
 import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
 import { normalizeLanguage, t } from "./i18n.mjs";
+import { createObsServer, OBS_HOST, OBS_PORT, obsBrowserUrl } from "./obs-server.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { autoUpdater } = electronUpdater;
@@ -21,6 +22,7 @@ const defaults = {
   profiles: [], activeProfileId: null,
   dashboard: { compact: false, showEquipment: true, showEvents: true, order: "profile-first" },
   overlay: { opacity: 0.9, width: 400, height: 172, positions: {} },
+  obs: { enabled: false, profileId: null },
   notifications: { enabled: true, shugo: true, invasion: true, abyss: true, quietHoursEnabled: false, quietHoursStart: "22:00", quietHoursEnd: "08:00", sound: "bell", volume: 65, customSoundFile: "", customSoundName: "" },
   lastNotified: {}, tutorialCompleted: false
 };
@@ -42,6 +44,8 @@ let updateState = {
 let updateCheckPromise = null;
 const overlayWindows = new Map();
 const overlayBoundsTimers = new Map();
+let obsServer = null;
+let obsServerError = "";
 let settingsWriteQueue = Promise.resolve();
 
 function storagePath() { return join(app.getPath("userData"), "settings.json"); }
@@ -140,6 +144,16 @@ function cleanOverlay(input) {
   };
 }
 
+function cleanObs(input, profiles, activeProfileId) {
+  const requestedId = String(input?.profileId || "");
+  const profileId = profiles.some(function(entry) { return entry.id === requestedId; })
+    ? requestedId : activeProfileId;
+  return {
+    enabled: input?.enabled === true,
+    profileId: profileId
+  };
+}
+
 function cleanDashboard(input) {
   return {
     compact: input?.compact === true,
@@ -223,6 +237,7 @@ async function readSettings() {
     activeProfileId: activeProfileId,
     dashboard: cleanDashboard({ ...defaults.dashboard, ...(saved.dashboard || {}) }),
     overlay: cleanOverlay({ ...defaults.overlay, ...(saved.overlay || {}) }),
+    obs: cleanObs(saved.obs || defaults.obs, profiles, activeProfileId),
     notifications: cleanNotifications({ ...defaults.notifications, ...(saved.notifications || {}) }),
     lastNotified: saved.lastNotified && typeof saved.lastNotified === "object" ? saved.lastNotified : {},
     tutorialCompleted: saved.tutorialCompleted === true
@@ -235,6 +250,86 @@ function getEntry(settings, id) {
 
 function getActiveEntry(settings) {
   return getEntry(settings, settings.activeProfileId) || settings.profiles[0] || null;
+}
+
+function currentObsState(settings) {
+  const profileId = settings.obs.profileId || settings.activeProfileId;
+  return {
+    enabled: settings.obs.enabled,
+    running: Boolean(obsServer?.listening),
+    error: obsServerError,
+    profileId: profileId,
+    url: obsBrowserUrl(),
+    port: OBS_PORT,
+    width: settings.overlay.width,
+    height: settings.overlay.height
+  };
+}
+
+async function startObsServer() {
+  if (obsServer?.listening) return;
+  const server = createObsServer({
+    root: join(here, ".."),
+    getSettings: readSettings,
+    getEventSchedule: getEventSchedule
+  });
+  await new Promise(function(resolve, reject) {
+    const onError = function(error) {
+      server.off("listening", onListening);
+      reject(error);
+    };
+    const onListening = function() {
+      server.off("error", onError);
+      resolve();
+    };
+    server.once("error", onError);
+    server.once("listening", onListening);
+    server.listen(OBS_PORT, OBS_HOST);
+  });
+  obsServer = server;
+  obsServerError = "";
+}
+
+async function stopObsServer() {
+  const server = obsServer;
+  obsServer = null;
+  if (!server?.listening) return;
+  await new Promise(function(resolve) { server.close(function() { resolve(); }); });
+}
+
+function describeObsServerError(error) {
+  if (error?.code === "EADDRINUSE") return "Der lokale OBS-Port " + OBS_PORT + " ist bereits belegt. Schließe das andere Programm und versuche es erneut.";
+  if (error?.code === "EACCES") return "Windows verweigert den lokalen OBS-Port " + OBS_PORT + ".";
+  return "Der lokale OBS-Webserver konnte nicht gestartet werden.";
+}
+
+async function configureObsSource(input) {
+  const updated = await mutateSettings(function(settings) {
+    const requestedId = String(input?.profileId || settings.obs.profileId || settings.activeProfileId || "");
+    if (!getEntry(settings, requestedId)) return null;
+    settings.obs = {
+      enabled: input?.enabled === true,
+      profileId: requestedId
+    };
+    return settings;
+  });
+  if (!updated) return { ok: false, error: "Bitte zuerst ein gültiges Profil auswählen." };
+  if (updated.obs.enabled) {
+    try {
+      await startObsServer();
+    } catch (error) {
+      obsServerError = describeObsServerError(error);
+      const saved = await mutateSettings(function(settings) {
+        settings.obs = { ...settings.obs, enabled: false };
+        return settings;
+      });
+      return { ok: false, error: obsServerError, state: currentObsState(saved) };
+    }
+  } else {
+    obsServerError = "";
+    await stopObsServer();
+  }
+  return { ok: true, state: currentObsState(updated) };
 }
 
 function safeSend(window, channel, value) {
@@ -688,6 +783,28 @@ ipcMain.handle("tutorial:complete", async function(event) {
   await writeSettings(settings);
   return true;
 });
+ipcMain.handle("obs:load", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false };
+  const settings = await readSettings();
+  if (settings.obs.enabled && !obsServer?.listening && !obsServerError) {
+    try { await startObsServer(); }
+    catch (error) { obsServerError = describeObsServerError(error); }
+  }
+  return { ok: true, state: currentObsState(settings) };
+});
+ipcMain.handle("obs:configure", async function(event, input) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, error: "OBS-Einstellungen konnten nicht gespeichert werden." };
+  return configureObsSource(input);
+});
+ipcMain.handle("obs:copy-url", async function(event, profileId) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, error: "OBS-URL kann nicht kopiert werden." };
+  const settings = await readSettings();
+  const entry = getEntry(settings, String(profileId || settings.obs.profileId || ""));
+  if (!entry) return { ok: false, error: "Bitte zuerst ein gültiges Profil auswählen." };
+  const url = obsBrowserUrl();
+  clipboard.writeText(url);
+  return { ok: true, url: url };
+});
 ipcMain.handle("brand:logo", async function(event) {
   if (event.sender !== mainWindow?.webContents) return "";
   try { return "data:image/png;base64," + (await readFile(join(here, "../assets/brand/logo.png"))).toString("base64"); }
@@ -930,6 +1047,11 @@ app.whenReady().then(function() {
   configureAutoUpdater();
   createMainWindow();
   createTray();
+  void readSettings().then(async function(settings) {
+    if (!settings.obs.enabled) return;
+    try { await startObsServer(); }
+    catch (error) { obsServerError = describeObsServerError(error); }
+  });
   if (app.isPackaged) setTimeout(function() { void checkForUpdates(); }, 5000);
   void checkEventAlerts();
   eventPollTimer = setInterval(function() { void checkEventAlerts(); }, 1000);
@@ -940,6 +1062,9 @@ app.whenReady().then(function() {
 });
 app.on("before-quit", function() {
   appIsQuitting = true;
+  const obs = obsServer;
+  obsServer = null;
+  if (obs?.listening) obs.close();
   if (eventPollTimer) clearInterval(eventPollTimer);
   for (const timer of overlayBoundsTimers.values()) clearTimeout(timer);
 });

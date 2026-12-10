@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 1.7.0 – OBS-Browser-Quelle
+
+- Das Charakterfenster lässt sich als transparente OBS-Browser-Quelle mit Profilbild, Kampfkraft, Item-Level und Event-Countdowns nutzen.
+- In den Einstellungen ein Profil auswählen, die Quelle aktivieren und die lokale URL direkt kopieren.
+- Den lokalen OBS-Webserver auf `127.0.0.1` beschränkt; er gibt nur öffentliche Profilwerte und Eventzeiten aus und filtert private Notizen, Ziele und Verlauf heraus.
+- README um Einrichtungsschritte für OBS ergänzt.
+- Automatisierte Schnittstellentests für Antwortdaten, Datenschutzfilter, lokale Dateien, deaktivierte Quelle und HTTP-Methoden ergänzt.
+
 ## 1.6.0 – Arkana-Seltenheit
 
 - Ausgerüstete Arkana erhalten einen eigenen, nach Kartenplatz sortierten Bereich im Ausrüstungsabschnitt.

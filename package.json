@@ -1,6 +1,6 @@
 {
   "name": "bb-aion-2-stats-desktop",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "Eigenständiges BB-AION-2-Stats-Programm für Windows",
   "type": "module",
@@ -8,6 +8,7 @@
   "scripts": {
     "build:api": "tsc --target ES2022 --module ES2022 --moduleResolution Bundler --lib ES2022,DOM --types node --strict --skipLibCheck --outDir build src/aion2-api.ts src/profile-image-api.ts",
     "start": "npm run build:api && electron .",
+    "test:obs": "node --test tests/obs-server.test.mjs",
     "dist:installer": "npm run build:api && electron-builder --win nsis --publish never",
     "dist:portable": "npm run build:api && electron-builder --win portable --publish never"
   },

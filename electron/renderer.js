@@ -30,6 +30,7 @@ const equipmentSlotNames = {
 };
 let settings = null;
 let activeProfileId = null;
+let obsSourceState = null;
 let eventSchedule = null;
 let eventScheduleLoading = false;
 let eventScheduleReloadPending = false;
@@ -424,6 +425,80 @@ function fillDashboardPreferences(prefs) {
   document.getElementById("dashboard-show-equipment").checked = dashboard.showEquipment !== false;
   document.getElementById("dashboard-show-events").checked = dashboard.showEvents !== false;
   document.getElementById("dashboard-order").value = dashboard.order === "events-first" ? "events-first" : "profile-first";
+}
+
+function renderObsSource(state) {
+  if (state) obsSourceState = state;
+  const select = document.getElementById("obs-profile-select");
+  const profiles = (settings?.profiles || []).filter(function(entry) {
+    return Boolean(String(entry.stats?.name || entry.profile?.name || "").trim());
+  });
+  const profileId = obsSourceState?.profileId || settings?.obs?.profileId || activeProfileId || "";
+  select.replaceChildren();
+  for (const entry of profiles) {
+    const option = document.createElement("option");
+    option.value = entry.id;
+    const name = entry.stats?.name || entry.profile?.name || entry.label || t(language, "Profil");
+    const server = entry.stats?.serverName || entry.profile?.server || "";
+    option.textContent = server ? name + " · " + server : name;
+    option.dataset.noTranslate = "true";
+    select.append(option);
+  }
+  select.disabled = profiles.length === 0;
+  document.getElementById("obs-copy-button").disabled = profiles.length === 0;
+  if (profiles.some(function(entry) { return entry.id === profileId; })) select.value = profileId;
+  else if (profiles[0]) select.value = profiles[0].id;
+
+  const url = obsSourceState?.url || "http://127.0.0.1:48921/overlay";
+  document.getElementById("obs-source-url").value = url;
+  const width = Number(obsSourceState?.width || settings?.overlay?.width || 400);
+  const height = Number(obsSourceState?.height || settings?.overlay?.height || 172);
+  document.getElementById("obs-source-size").textContent = t(language, "Empfohlene Browser-Quelle: {width} × {height} px.", { width: width, height: height });
+
+  const status = document.getElementById("obs-source-status");
+  const button = document.getElementById("obs-enable-button");
+  if (obsSourceState?.error) {
+    status.textContent = t(language, obsSourceState.error);
+    status.dataset.state = "error";
+  } else if (obsSourceState?.running) {
+    status.textContent = t(language, "OBS-Quelle aktiv · nur lokal verfügbar.");
+    status.dataset.state = "running";
+  } else if (obsSourceState?.enabled) {
+    status.textContent = t(language, "OBS-Quelle wartet auf den lokalen Server.");
+    status.dataset.state = "error";
+  } else {
+    status.textContent = t(language, "OBS-Quelle ist ausgeschaltet.");
+    status.dataset.state = "disabled";
+  }
+  button.textContent = t(language, obsSourceState?.running
+    ? "OBS-Quelle stoppen"
+    : obsSourceState?.enabled ? "OBS-Quelle erneut starten" : "OBS-Quelle aktivieren");
+  button.disabled = profiles.length === 0;
+}
+
+async function loadObsSourceSettings() {
+  renderObsSource(null);
+  try {
+    const result = await api.loadObsSource();
+    if (result?.ok) renderObsSource(result.state);
+  } catch {
+    renderObsSource({ enabled: false, running: false, error: "OBS-Status konnte nicht geladen werden." });
+  }
+}
+
+async function configureObsSource(enabled, profileId) {
+  const button = document.getElementById("obs-enable-button");
+  button.disabled = true;
+  try {
+    const result = await api.configureObsSource({ enabled: enabled, profileId: profileId || document.getElementById("obs-profile-select").value });
+    if (result?.state) renderObsSource(result.state);
+    if (!result?.ok) setNotice(t(language, result?.error || "OBS-Quelle konnte nicht aktualisiert werden."), "error");
+    else setNotice(t(language, enabled ? "OBS-Browser-Quelle wurde aktiviert." : "OBS-Browser-Quelle wurde gestoppt."), "success");
+  } catch {
+    setNotice(t(language, "OBS-Quelle konnte nicht aktualisiert werden."), "error");
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function fillEquipmentDetailList(id, values, emptyText) {
@@ -1431,12 +1506,29 @@ document.getElementById("new-profile-button").addEventListener("click", function
 document.getElementById("settings-open-button").addEventListener("click", function() {
   fillNotificationSettings(settings.notifications);
   fillDashboardPreferences(settings.dashboard);
+  void loadObsSourceSettings();
   document.getElementById("settings-dialog").showModal();
 });
 document.getElementById("update-status-button").addEventListener("click", function() {
   fillNotificationSettings(settings.notifications);
   fillDashboardPreferences(settings.dashboard);
+  void loadObsSourceSettings();
   document.getElementById("settings-dialog").showModal();
+});
+document.getElementById("obs-profile-select").addEventListener("change", function(event) {
+  void configureObsSource(obsSourceState?.enabled === true, event.currentTarget.value);
+});
+document.getElementById("obs-enable-button").addEventListener("click", function() {
+  void configureObsSource(obsSourceState?.running !== true, document.getElementById("obs-profile-select").value);
+});
+document.getElementById("obs-copy-button").addEventListener("click", async function() {
+  const result = await api.copyObsUrl(document.getElementById("obs-profile-select").value);
+  if (result?.ok) {
+    document.getElementById("obs-source-url").value = result.url;
+    setNotice(t(language, "OBS-URL kopiert."), "success");
+  } else {
+    setNotice(t(language, result?.error || "OBS-URL konnte nicht kopiert werden."), "error");
+  }
 });
 document.getElementById("settings-close-button").addEventListener("click", function() { document.getElementById("settings-dialog").close(); });
 document.getElementById("github-open-button").addEventListener("click", function() { void api.openGithub(); });
@@ -1513,6 +1605,7 @@ function refreshLocaleViews() {
   if (eventSchedule) updateEventClocks();
   fillNotificationSettings(settings.notifications);
   fillDashboardPreferences(settings.dashboard);
+  renderObsSource(obsSourceState);
   if (lastLookupResult) setNotice(actionableLookupMessage(lastLookupResult), "error");
 }
 

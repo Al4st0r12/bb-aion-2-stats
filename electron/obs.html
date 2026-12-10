@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://profileimg.plaync.com https://*.playnccdn.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BB-AION 2 Stats · OBS</title>
+  <link rel="stylesheet" href="/obs.css">
+  <script type="module" src="/obs.js"></script>
+</head>
+<body>
+  <main class="obs-card">
+    <header class="profile-heading">
+      <div class="avatar"><img id="obs-avatar" src="/assets/brand/logo.png" alt=""></div>
+      <div class="identity"><span class="eyebrow">AION 2 · PROFIL</span><strong id="obs-name">Profil wird geladen</strong><small id="obs-meta">—</small></div>
+    </header>
+    <section class="stats" aria-label="Charakterwerte">
+      <div class="stat combat"><span>KAMPFKRAFT</span><strong id="obs-combat">—</strong></div>
+      <div class="divider"></div>
+      <div class="stat gear"><span>ITEM-LEVEL</span><strong id="obs-gear">—</strong></div>
+    </section>
+    <section id="obs-event-strip" class="event-strip" aria-label="Event-Countdowns">
+      <div class="mini-event shugo" data-event="shugo">
+        <div class="mini-event-heading"><img src="/assets/aion2/shugo_festa_icon.png" alt=""><span>SHUGO</span></div>
+        <div class="mini-event-timing"><strong id="obs-timer-shugo">--:--</strong><small id="obs-state-shugo">START IN</small></div>
+      </div>
+      <div class="mini-event invasion" data-event="invasion">
+        <div class="mini-event-heading"><img src="/assets/aion2/dimensional-invasion.png" alt=""><span>DIMENSION</span></div>
+        <div class="mini-event-timing"><strong id="obs-timer-invasion">--:--</strong><small id="obs-state-invasion">START IN</small></div>
+      </div>
+      <div class="mini-event abyss" data-event="abyss">
+        <div class="mini-event-heading"><img src="/assets/aion2/abyss-corridor-icon.svg" alt=""><span>ABYSS</span></div>
+        <div class="mini-event-timing"><strong id="obs-timer-abyss">--:--</strong><small id="obs-state-abyss">START IN</small></div>
+      </div>
+    </section>
+    <footer><span id="obs-server">SERVER · —</span><span id="obs-updated">ABRUF · —</span></footer>
+    <div id="obs-message" class="obs-message" role="status" hidden></div>
+  </main>
+</body>
+</html>

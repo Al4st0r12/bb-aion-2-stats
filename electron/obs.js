@@ -1,0 +1,97 @@
+import { applyStaticTranslations, normalizeLanguage, t } from "./i18n.mjs";
+
+const profileId = new URLSearchParams(window.location.search).get("profileId") || "";
+let language = "de";
+let state = null;
+let eventSchedule = null;
+let requestBusy = false;
+let retryAt = 0;
+const numberFormat = () => new Intl.NumberFormat(language === "en" ? "en-US" : "de-DE");
+const timeFormat = () => new Intl.DateTimeFormat(language === "en" ? "en-US" : "de-DE", { hour: "2-digit", minute: "2-digit" });
+
+function applyLanguage(value) {
+  language = normalizeLanguage(value);
+  document.documentElement.lang = language;
+  applyStaticTranslations(document, language);
+}
+
+applyLanguage("de");
+
+function countdown(seconds) {
+  const total = Math.max(0, Math.ceil(seconds));
+  const days = Math.floor(total / 86_400);
+  const hours = Math.floor((total % 86_400) / 3_600);
+  const minutes = Math.floor((total % 3_600) / 60);
+  const rest = total % 60;
+  if (days) return days + "T " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+  if (hours) return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+  return String(minutes).padStart(2, "0") + ":" + String(rest).padStart(2, "0");
+}
+
+function renderProfile(profile) {
+  if (!profile) return;
+  const name = document.getElementById("obs-name");
+  name.textContent = profile.name || "AION 2";
+  name.dataset.noTranslate = "true";
+  document.getElementById("obs-meta").textContent = [profile.className, profile.level ? "Level " + profile.level : ""].filter(Boolean).join(" · ") || "AION 2";
+  document.getElementById("obs-combat").textContent = Number.isFinite(profile.combatPower) ? numberFormat().format(profile.combatPower) : "—";
+  document.getElementById("obs-gear").textContent = Number.isFinite(profile.gearScore) ? numberFormat().format(profile.gearScore) : "—";
+  document.getElementById("obs-server").textContent = "SERVER · " + String(profile.serverName || "—").toLocaleUpperCase(language === "en" ? "en-US" : "de-DE");
+  document.getElementById("obs-updated").textContent = "ABRUF · " + (Number.isFinite(profile.fetchedAt) ? timeFormat().format(new Date(profile.fetchedAt)) : "—");
+  const avatar = document.getElementById("obs-avatar");
+  avatar.src = profile.profileImageUrl || "/assets/brand/logo.png";
+  avatar.alt = profile.name ? "Profilbild von " + profile.name : "BB-AION 2 Stats";
+  document.title = "BB-AION 2 Stats · " + (profile.name || "OBS");
+}
+
+function renderTimers() {
+  if (!eventSchedule) return;
+  const now = Date.now();
+  for (const id of ["shugo", "invasion", "abyss"]) {
+    const event = eventSchedule[id];
+    if (!event) continue;
+    const active = event.phase === "active" && event.targetMs > now;
+    const target = active ? event.targetMs : event.startsAtMs;
+    const remaining = Math.max(0, Math.ceil((target - now) / 1000));
+    const card = document.querySelector('[data-event="' + id + '"]');
+    card.dataset.state = active ? "active" : "upcoming";
+    document.getElementById("obs-state-" + id).textContent = active
+      ? t(language, "OFFEN")
+      : remaining <= 30 ? t(language, "Startet gleich") : t(language, "START IN");
+    document.getElementById("obs-timer-" + id).textContent = countdown(remaining);
+    if (target <= now) retryAt = Math.min(retryAt || Number.POSITIVE_INFINITY, now + 5_000);
+  }
+  if (retryAt && now >= retryAt) {
+    retryAt = 0;
+    void loadState();
+  }
+}
+
+async function loadState() {
+  if (requestBusy) return;
+  requestBusy = true;
+  try {
+    const query = profileId ? "?profileId=" + encodeURIComponent(profileId) : "";
+    const response = await fetch("/api/state" + query, { cache: "no-store" });
+    if (!response.ok) throw new Error(response.status === 404 ? "Profil nicht gefunden." : "Die App ist gerade nicht erreichbar.");
+    const next = await response.json();
+    if (next.language !== language) applyLanguage(next.language);
+    state = next;
+    if (next.events) eventSchedule = next.events;
+    renderProfile(next.profile);
+    renderTimers();
+    document.getElementById("obs-message").hidden = true;
+  } catch (error) {
+    if (!state) {
+      const message = document.getElementById("obs-message");
+      message.textContent = t(language, "Warte auf BB-AION 2 Stats …");
+      message.hidden = false;
+    }
+  } finally {
+    requestBusy = false;
+  }
+}
+
+void loadState();
+setInterval(function() { void loadState(); }, 5_000);
+setInterval(renderTimers, 1_000);

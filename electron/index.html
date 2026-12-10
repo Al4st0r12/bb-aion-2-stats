@@ -245,6 +245,17 @@
         <label for="dashboard-order">Bereichsreihenfolge<select id="dashboard-order"><option value="profile-first">Profil zuerst</option><option value="events-first">Events zuerst</option></select></label>
         <p class="settings-hint">Ansicht und Reihenfolge werden nur auf diesem PC gespeichert.</p>
       </section>
+      <section class="settings-group obs-settings-group">
+        <h3>OBS Browser-Quelle</h3>
+        <p class="settings-hint">Das Kompaktfenster als transparente Browser-Quelle für OBS bereitstellen.</p>
+        <label for="obs-profile-select">Profil für OBS</label>
+        <select id="obs-profile-select"></select>
+        <label for="obs-source-url">Lokale Browser-URL</label>
+        <div class="obs-url-row"><input id="obs-source-url" type="text" readonly spellcheck="false"><button id="obs-copy-button" class="secondary-button" type="button">URL kopieren</button></div>
+        <div class="obs-source-actions"><button id="obs-enable-button" class="secondary-button" type="button">OBS-Quelle aktivieren</button><span id="obs-source-status" class="obs-source-status" data-state="disabled">OBS-Quelle ist ausgeschaltet.</span></div>
+        <p id="obs-source-size" class="settings-hint">Empfohlene Browser-Quelle: 400 × 172 px.</p>
+        <p class="settings-hint">In OBS unter „Quellen“ eine Browser-Quelle anlegen und die URL einfügen. Die Quelle läuft nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.</p>
+      </section>
       <section class="settings-group">
         <h3>Event-Benachrichtigungen</h3>
         <label class="toggle-row"><span>Benachrichtigungen aktiv</span><input id="notify-enabled" type="checkbox"></label>

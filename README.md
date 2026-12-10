@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v1.6.0**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.6.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v1.7.0**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.7.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -33,6 +33,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Vorübergehende Netzwerkfehler automatisch einmal erneut versuchen; den letzten erfolgreichen Abruf lokal behalten und bei Fehlern klar als gespeicherten Stand kennzeichnen
 - Dashboard in den Einstellungen kompakter darstellen, Ausrüstung oder Eventbereich ausblenden und die Reihenfolge von Profil und Events anpassen
 - Für jedes Profil ein kleines, verschiebbares und in der Größe anpassbares Kompaktfenster öffnen
+- Das Charakterfenster als transparente OBS-Browser-Quelle mit Profilwerten und Eventtimern verwenden
 - Deckkraft und Größe einstellen; Positionen werden gespeichert
 - Shugo-Festival, Dimensionsüberfall und Abyss-Korridor mit eigenen Icons und sichtbaren Countdowns im Kompaktfenster anzeigen
 - Desktopmeldungen pro Event steuern; Ruhezeiten festlegen, in denen Timer sichtbar bleiben, aber Meldungen und Ton pausieren
@@ -47,11 +48,20 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 1.6.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.6.0.exe) herunterladen.
+1. Den [Installer der Version 1.7.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/latest/download/BB-AION-2-Stats-Setup-1.7.0.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
 5. Über das Fenster-Symbol beim Profil das Kompaktfenster öffnen. Es lässt sich verschieben, in der Größe ändern und über das Zahnrad einstellen.
+
+## OBS-Browser-Quelle
+
+1. BB-AION 2 Stats geöffnet lassen oder im Infobereich weiterlaufen lassen.
+2. **Einstellungen → OBS Browser-Quelle** öffnen, das gewünschte Profil auswählen und **OBS-Quelle aktivieren** wählen.
+3. **URL kopieren** anklicken. In OBS unter **Quellen → + → Browser** eine Browser-Quelle erstellen und die URL einfügen.
+4. Die empfohlenen Breiten- und Höhenwerte aus den Einstellungen in den Browser-Quelleneigenschaften eintragen. Der Seitenhintergrund ist transparent.
+
+Die Quelle stellt Kampfkraft, Item-Level, Profilbild und Shugo-, Dimensionsüberfall- und Abyss-Countdowns dar. Sie läuft über einen lokalen Webserver auf `127.0.0.1` und ist nur auf demselben PC erreichbar. Sie wird nicht über das Internet oder Netzwerk freigegeben. Die URL bleibt gleich; wechselst du das ausgewählte OBS-Profil in den App-Einstellungen, aktualisiert sich dieselbe Browser-Quelle automatisch.
 
 Das Programm benötigt weder das Stream Deck noch das Elgato Plugin. Windows kann beim Installer auf einen nicht signierten Herausgeber hinweisen, da für dieses Open-Source-Projekt derzeit kein Code-Signing-Zertifikat verwendet wird.
 
@@ -86,6 +96,12 @@ Portable Version erstellen:
 
 ```powershell
 npm run dist:portable
+```
+
+OBS-Webserver-Schnittstelle prüfen:
+
+```powershell
+npm run test:obs
 ```
 
 Die Build-Dateien liegen im Ordner `release/`. Der Quellcode für Oberfläche, Datenabfrage und Event-Zeitplan liegt in `electron/` und `src/`.
