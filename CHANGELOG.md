@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.7.8 – Charakterverlauf, Eventmeldungen und OBS
+
+- Im Charakterverlauf springen „Gestern“ und „Vor 7 Tagen“ zum letzten gespeicherten Stand bis zum Ende des jeweiligen Tages. Ausrüstungsänderungen, Kampfkraft und Item-Level werden mit dem aktuellen gespeicherten Stand verglichen.
+- Beim geplanten Start von Shugo und Dimensionsüberfall zeigen die Popups die verbleibende Zeit für Anmeldung oder Beitritt.
+- Die aktive OBS-Quelle lässt sich in Originalgröße in den Einstellungen ansehen. Profilbild, Name und Server, Werte sowie die einzelnen Eventtimer lassen sich unabhängig schalten. Die URL bleibt gleich.
+
 ## 1.7.7 – Gezielte Profilaktualisierung und Darstellung
 
 - Mehrere gespeicherte Charaktere werden über eine gemeinsame Warteschlange nacheinander aktualisiert; gleichzeitige Abrufspitzen und doppelte Startabfragen werden vermieden.

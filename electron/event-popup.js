@@ -1,10 +1,28 @@
+import { t } from "./i18n.mjs";
+
 const api = window.bbAionStats;
 let audioContext = null;
+let countdownTimer = null;
 const icons = {
   shugo: "shugo_festa_icon.png",
   invasion: "dimensional-invasion.png",
   abyss: "abyss-corridor-icon.svg"
 };
+
+function updateJoinCountdown(alert) {
+  const body = document.getElementById("event-body");
+  const seconds = Math.max(0, Math.ceil((alert.closesAtMs - Date.now()) / 1000));
+  if (seconds === 0) {
+    body.textContent = t(alert.language, alert.id === "shugo" ? "Anmeldung laut Zeitplan beendet" : "Beitritt laut Zeitplan beendet");
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+    return;
+  }
+  const time = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  body.textContent = t(alert.language, alert.id === "shugo"
+    ? "Anmeldung · noch {time} laut Zeitplan"
+    : "Beitritt · noch {time} laut Zeitplan", { time });
+}
 
 async function playEventSound(sound, volume) {
   if (sound === "off" || volume <= 0) return;
@@ -49,6 +67,12 @@ api.onEventAlert(function(alert) {
   document.getElementById("event-icon").src = "../assets/aion2/" + (icons[alert.id] || icons.shugo);
   document.getElementById("event-kicker").textContent = alert.kicker;
   document.getElementById("event-title").textContent = alert.title;
-  document.getElementById("event-body").textContent = alert.body;
+  clearInterval(countdownTimer);
+  if (Number.isFinite(alert.closesAtMs) && (alert.id === "shugo" || alert.id === "invasion")) {
+    countdownTimer = setInterval(function() { updateJoinCountdown(alert); }, 250);
+    updateJoinCountdown(alert);
+  } else {
+    document.getElementById("event-body").textContent = alert.body;
+  }
   void playEventSound(alert.sound, alert.volume).catch(function() {});
 });

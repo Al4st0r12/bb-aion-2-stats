@@ -38,4 +38,4 @@ body {
 .event-kicker { color: var(--accent); font-weight: 650; }
 .event-popup h1 { margin: 2px 0; font-size: 17px; line-height: 1.2; font-weight: 700; }
 .event-popup p { margin: 0; }
-.event-body { color: #b7c9d9; }
+.event-body { color: #b7c9d9; font-variant-numeric: tabular-nums; }

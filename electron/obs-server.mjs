@@ -5,6 +5,11 @@ import { join } from "node:path";
 export const OBS_HOST = "127.0.0.1";
 export const OBS_PORT = 48921;
 
+export function cleanObsDisplay(input) {
+  const keys = ["avatar", "identity", "stats", "shugo", "invasion", "abyss"];
+  return Object.fromEntries(keys.map(function(key) { return [key, input?.[key] !== false]; }));
+}
+
 const staticFiles = new Map([
   ["/", ["electron", "obs.html"]],
   ["/overlay", ["electron", "obs.html"]],
@@ -157,6 +162,7 @@ export function createObsServer(options) {
           language: settings.language === "en" ? "en" : "de",
           profile: safeProfile(entry),
           events: schedule,
+          display: cleanObsDisplay(settings.obs.display),
           overlay: {
             width: settings.overlay.width,
             height: settings.overlay.height

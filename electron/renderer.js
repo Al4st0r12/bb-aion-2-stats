@@ -32,6 +32,7 @@ let settings = null;
 let activeProfileId = null;
 let activeView = "dashboard";
 let obsSourceState = null;
+let obsSettingsBusy = false;
 let eventSchedule = null;
 let eventScheduleLoading = false;
 let eventScheduleReloadPending = false;
@@ -42,6 +43,8 @@ let visibleProfileKey = "";
 let equipmentDetailRequestToken = 0;
 let historyMetric = "combatPower";
 let historyRange = "30";
+let historyComparisonProfileId = null;
+let historyQuickDays = null;
 let tutorialStep = 0;
 let activeLookupError = "";
 let lastLookupResult = null;
@@ -520,7 +523,7 @@ function renderObsSource(state) {
     option.dataset.noTranslate = "true";
     select.append(option);
   }
-  select.disabled = profiles.length === 0;
+  select.disabled = profiles.length === 0 || obsSettingsBusy;
   document.getElementById("obs-copy-button").disabled = profiles.length === 0;
   if (profiles.some(function(entry) { return entry.id === profileId; })) select.value = profileId;
   else if (profiles[0]) select.value = profiles[0].id;
@@ -549,7 +552,34 @@ function renderObsSource(state) {
   button.textContent = t(language, obsSourceState?.running
     ? "OBS-Quelle stoppen"
     : obsSourceState?.enabled ? "OBS-Quelle erneut starten" : "OBS-Quelle aktivieren");
-  button.disabled = profiles.length === 0;
+  button.disabled = profiles.length === 0 || obsSettingsBusy;
+  for (const checkbox of document.querySelectorAll("[data-obs-display]")) {
+    checkbox.checked = obsSourceState?.display?.[checkbox.dataset.obsDisplay] !== false;
+  }
+  document.getElementById("obs-visibility-options").disabled = profiles.length === 0 || !obsSourceState || obsSettingsBusy;
+  renderObsPreview();
+}
+
+function renderObsPreview(reload = false) {
+  const preview = document.getElementById("obs-preview");
+  const visible = Boolean(document.getElementById("settings-dialog").open && obsSourceState?.running);
+  preview.hidden = !visible;
+  document.getElementById("obs-preview-hint").hidden = visible;
+  if (!visible) {
+    preview.replaceChildren();
+    return;
+  }
+  let frame = preview.querySelector("iframe");
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+    frame.tabIndex = -1;
+    preview.append(frame);
+  }
+  frame.title = t(language, "Live-Vorschau in Originalgröße");
+  frame.width = obsSourceState.width;
+  frame.height = obsSourceState.height;
+  if (reload || frame.src !== obsSourceState.url) frame.src = obsSourceState.url;
 }
 
 async function loadObsSourceSettings() {
@@ -562,18 +592,26 @@ async function loadObsSourceSettings() {
   }
 }
 
-async function configureObsSource(enabled, profileId) {
+async function configureObsSource(enabled, profileId, display) {
+  if (obsSettingsBusy) return;
+  obsSettingsBusy = true;
   const button = document.getElementById("obs-enable-button");
+  const select = document.getElementById("obs-profile-select");
+  const options = document.getElementById("obs-visibility-options");
   button.disabled = true;
+  select.disabled = true;
+  options.disabled = true;
   try {
-    const result = await api.configureObsSource({ enabled: enabled, profileId: profileId || document.getElementById("obs-profile-select").value });
-    if (result?.state) renderObsSource(result.state);
+    const result = await api.configureObsSource({ enabled, profileId: profileId || select.value, display });
+    if (result?.state) obsSourceState = result.state;
     if (!result?.ok) setNotice(t(language, result?.error || "OBS-Quelle konnte nicht aktualisiert werden."), "error");
+    else if (display) renderObsPreview(true);
     else setNotice(t(language, enabled ? "OBS-Browser-Quelle wurde aktiviert." : "OBS-Browser-Quelle wurde gestoppt."), "success");
   } catch {
     setNotice(t(language, "OBS-Quelle konnte nicht aktualisiert werden."), "error");
   } finally {
-    button.disabled = false;
+    obsSettingsBusy = false;
+    renderObsSource(null);
   }
 }
 
@@ -736,7 +774,8 @@ function renderHistory(entry) {
   const baseline = document.getElementById("history-baseline").value;
   const signature = JSON.stringify([
     language, activeProfileId, identity, history.length, first?.at, latest?.at,
-    latest?.combatPower, latest?.gearScore, latest?.equipment, historyMetric, historyRange, baseline
+    latest?.combatPower, latest?.gearScore, latest?.equipment, historyMetric, historyRange, baseline,
+    new Date().toDateString()
   ]);
   if (signature === historyRenderSignature) return;
   historyRenderSignature = signature;
@@ -854,11 +893,33 @@ function renderHistoryChart(history) {
   document.getElementById("history-chart-newest").textContent = formatHistoryTime(values[values.length - 1].at);
 }
 
+function historyQuickIndex(history, days) {
+  const cutoff = new Date();
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - days + 1);
+  const cutoffMs = cutoff.getTime();
+  if (!history.length || history.at(-1).at < cutoffMs) return -1;
+  for (let index = history.length - 2; index >= 0; index -= 1) {
+    if (history[index].at < cutoffMs) return index;
+  }
+  return -1;
+}
+
 function renderHistoryComparison(history) {
   const select = document.getElementById("history-baseline");
   const metrics = document.getElementById("history-compare-metrics");
   const results = document.getElementById("history-equipment-diff");
-  const previousSelection = select.value;
+  const sameProfile = historyComparisonProfileId === activeProfileId;
+  const previousSnapshot = sameProfile ? select.selectedOptions[0]?.dataset.snapshotAt : undefined;
+  historyComparisonProfileId = activeProfileId;
+  if (!sameProfile) historyQuickDays = null;
+  const quickIndex = historyQuickDays === null ? -1 : historyQuickIndex(history, historyQuickDays);
+  if (quickIndex === -1) historyQuickDays = null;
+  for (const button of document.querySelectorAll("[data-history-days]")) {
+    const days = Number(button.dataset.historyDays);
+    button.disabled = historyQuickIndex(history, days) === -1;
+    button.setAttribute("aria-pressed", String(days === historyQuickDays));
+  }
   select.replaceChildren();
   results.replaceChildren();
   if (history.length < 2) {
@@ -876,18 +937,21 @@ function renderHistoryComparison(history) {
     const snapshot = history[index];
     const option = document.createElement("option");
     option.value = String(index);
+    option.dataset.snapshotAt = String(snapshot.at);
     option.textContent = formatHistoryTime(snapshot.at) + " · CP " + numberFormat.format(snapshot.combatPower || 0);
     select.append(option);
   }
-  const retainedSelection = Array.from(select.options).some(function(option) { return option.value === previousSelection; });
-  select.value = retainedSelection ? previousSelection : String(Math.max(0, latestIndex - 1));
+  const retainedSelection = Array.from(select.options).find(function(option) { return option.dataset.snapshotAt === previousSnapshot; });
+  select.value = quickIndex >= 0 ? String(quickIndex) : retainedSelection?.value ?? String(latestIndex - 1);
   const baseline = history[Number(select.value)];
   const latest = history[latestIndex];
   const combatDelta = Number.isFinite(baseline.combatPower) && Number.isFinite(latest.combatPower)
-    ? formatHistoryDelta(latest.combatPower - baseline.combatPower) : "Kampfkraft —";
+    ? formatHistoryDelta(latest.combatPower - baseline.combatPower) : "—";
   const gearDelta = Number.isFinite(baseline.gearScore) && Number.isFinite(latest.gearScore)
-    ? formatHistoryDelta(latest.gearScore - baseline.gearScore) : "Item-Level —";
-  metrics.textContent = combatDelta + " Kampfkraft · " + gearDelta + " Item-Level seit " + formatHistoryTime(baseline.at);
+    ? formatHistoryDelta(latest.gearScore - baseline.gearScore) : "—";
+  metrics.textContent = t(language, "{combat} Kampfkraft · {gear} Item-Level seit {date}", {
+    combat: combatDelta, gear: gearDelta, date: formatHistoryTime(baseline.at)
+  });
   const changes = historyEquipmentChanges(baseline, latest);
   if (changes === null) {
     const note = document.createElement("p");
@@ -1883,6 +1947,13 @@ document.getElementById("obs-profile-select").addEventListener("change", functio
 document.getElementById("obs-enable-button").addEventListener("click", function() {
   void configureObsSource(obsSourceState?.running !== true, document.getElementById("obs-profile-select").value);
 });
+document.getElementById("obs-visibility-options").addEventListener("change", function() {
+  const display = Object.fromEntries(Array.from(document.querySelectorAll("[data-obs-display]"), function(input) {
+    return [input.dataset.obsDisplay, input.checked];
+  }));
+  void configureObsSource(obsSourceState?.enabled === true, document.getElementById("obs-profile-select").value, display);
+});
+document.getElementById("settings-dialog").addEventListener("close", function() { renderObsPreview(); });
 document.getElementById("obs-copy-button").addEventListener("click", async function() {
   const result = await api.copyObsUrl(document.getElementById("obs-profile-select").value);
   if (result?.ok) {
@@ -2061,8 +2132,15 @@ for (const button of document.querySelectorAll("[data-history-metric]")) {
   });
 }
 document.getElementById("history-baseline").addEventListener("change", function() {
+  historyQuickDays = null;
   renderHistoryComparison(activeEntry()?.history || []);
 });
+for (const button of document.querySelectorAll("[data-history-days]")) {
+  button.addEventListener("click", function() {
+    historyQuickDays = Number(button.dataset.historyDays);
+    renderHistoryComparison(activeEntry()?.history || []);
+  });
+}
 document.getElementById("history-range").addEventListener("change", function(event) {
   historyRange = event.currentTarget.value === "all" ? "all" : String(["7", "30"].includes(event.currentTarget.value) ? event.currentTarget.value : "30");
   renderHistoryChart(activeEntry()?.history || []);

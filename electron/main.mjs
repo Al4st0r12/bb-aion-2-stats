@@ -8,7 +8,7 @@ import { lookupCharacter, lookupEquipmentDetails } from "../build/aion2-api.js";
 import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
 import { normalizeLanguage, t } from "./i18n.mjs";
-import { createObsServer, OBS_HOST, OBS_PORT, obsBrowserUrl } from "./obs-server.mjs";
+import { cleanObsDisplay, createObsServer, OBS_HOST, OBS_PORT, obsBrowserUrl } from "./obs-server.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { autoUpdater } = electronUpdater;
@@ -161,7 +161,8 @@ function cleanObs(input, profiles, activeProfileId) {
     ? requestedId : activeProfileId;
   return {
     enabled: input?.enabled === true,
-    profileId: profileId
+    profileId: profileId,
+    display: cleanObsDisplay(input?.display)
   };
 }
 
@@ -291,6 +292,7 @@ function currentObsState(settings) {
     running: Boolean(obsServer?.listening),
     error: obsServerError,
     profileId: profileId,
+    display: settings.obs.display,
     url: obsBrowserUrl(),
     port: OBS_PORT,
     width: settings.overlay.width,
@@ -341,7 +343,8 @@ async function configureObsSource(input) {
     if (!getEntry(settings, requestedId)) return null;
     settings.obs = {
       enabled: input?.enabled === true,
-      profileId: requestedId
+      profileId: requestedId,
+      display: cleanObsDisplay(input?.display ?? settings.obs.display)
     };
     return settings;
   });
@@ -767,7 +770,7 @@ function showNextEventPopup() {
   });
 }
 
-function dispatchEventAlert(settings, id, startsAtMs, reminderSeconds) {
+function dispatchEventAlert(settings, id, startsAtMs, reminderSeconds, closesAtMs) {
   const prefs = settings.notifications;
   if (!prefs.enabled || !prefs[id] || prefs.doNotDisturb || isInQuietHours(prefs, new Date())) return;
   const germanDetails = {
@@ -783,7 +786,7 @@ function dispatchEventAlert(settings, id, startsAtMs, reminderSeconds) {
   };
   const eventSound = prefs.eventSounds[id];
   eventPopupQueue.push({
-    id, ...details, startsAtMs, language: settings.language,
+    id, ...details, startsAtMs, closesAtMs, language: settings.language,
     kicker: reminderSeconds ? t(settings.language, "Erinnerung · {time}", { time: reminderLabel }) : t(settings.language, "Event beginnt"),
     sound: eventSound && eventSound !== "inherit" ? eventSound : prefs.sound,
     volume: prefs.volume,
@@ -826,7 +829,7 @@ async function checkEventAlerts() {
         if (settings.lastNotified[key] !== event.startsAtMs) {
           settings.lastNotified[key] = event.startsAtMs;
           changed = true;
-          dispatchEventAlert(settings, id, event.startsAtMs);
+          dispatchEventAlert(settings, id, event.startsAtMs, undefined, event.targetMs);
         }
       }
       const reminderChecks = [
@@ -1182,7 +1185,7 @@ ipcMain.handle("notifications:preview", async function(event, input) {
     id: "shugo", language, sound, volume,
     kicker: t(language, "Vorschau der Eventmeldung"),
     title: t(language, "Shugo-Festival"),
-    body: t(language, "Diese Vorschau zeigt, wie ein Eventstart eingeblendet wird."),
+    closesAtMs: Date.now() + 180_000,
     popup: prefs
   });
   showNextEventPopup();

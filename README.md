@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v1.7.7**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.7/BB-AION-2-Stats-Setup-1.7.7.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v1.7.8**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.8/BB-AION-2-Stats-Setup-1.7.8.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -29,6 +29,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Ausrüstung direkt durchsuchen, nach Seltenheit filtern und nach Platz, Item-Level, Seltenheit oder Name sortieren
 - Item anklicken, um die vom öffentlichen Profil gelieferten Werte, Zusatzeffekte und Steine aufzurufen
 - Separater Charakterverlauf mit Kampfkraft- und Item-Level-Diagramm, gespeicherten Änderungen und Ausrüstungsvergleich
+- Über „Gestern“ und „Vor 7 Tagen“ direkt zu einem passenden gespeicherten Vergleichsstand springen
 - Diagramm-Zeitraum auf 7 Tage, 30 Tage oder den gesamten gespeicherten Verlauf einstellen
 - Zwei gespeicherte Charakterprofile mit Kampfkraft, Item-Level und gelieferter Ausrüstung direkt vergleichen
 - Eigene Ausrüstungsziele und private Notizen pro Charakter speichern
@@ -39,10 +40,12 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Dashboard in den Einstellungen kompakter darstellen, Ausrüstung oder Eventbereich ausblenden und die Reihenfolge von Profil und Events anpassen
 - Für jedes Profil ein kleines, verschiebbares und in der Größe anpassbares Kompaktfenster öffnen
 - Das Charakterfenster als transparente OBS-Browser-Quelle mit Profilwerten und Eventtimern verwenden
+- In den OBS-Einstellungen die aktive Quelle in Originalgröße ansehen und Profilbild, Name und Server, Werte sowie Eventtimer unabhängig schalten
 - Deckkraft und Größe einstellen; Positionen werden gespeichert
 - Shugo-Festival, Dimensionsüberfall und Abyss-Korridor mit eigenen Icons und sichtbaren Countdowns im Kompaktfenster anzeigen
 - Eventmeldungen pro Event steuern und Ruhezeiten festlegen. Vorwarnungen für 5 Minuten, 1 Minute und 15 Sekunden vor dem geplanten Start konfigurieren und für jedes Event einen eigenen Ton wählen.
 - Event-Popups auf einem Bildschirm positionieren, in der Größe anpassen und ihre Anzeigedauer einstellen. „Nicht stören“ lässt sich direkt über die Kopfleiste einschalten. Eine Vorschau öffnet sich über **Einstellungen → Ton → Popup testen**. Für die Anzeige über AION 2 den randlosen Fenstermodus verwenden.
+- Beim geplanten Start von Shugo und Dimensionsüberfall die verbleibende Zeit für Anmeldung oder Beitritt direkt im Popup sehen
 - Beim Start automatisch nach einer neueren Programmversion suchen; ein Vordergrunddialog bietet **Jetzt aktualisieren** oder **Später** und zeigt den Downloadfortschritt
 - Desktopmeldungen mit einstellbarem Ton, Lautstärke oder eigener WAV-, MP3- oder OGG-Datei
 - Beim ersten Programmstart eine kurze Einführung zu Profilen, Verlauf, Vergleich, Notizen und Updates erhalten
@@ -54,7 +57,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 1.7.7](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.7/BB-AION-2-Stats-Setup-1.7.7.exe) herunterladen.
+1. Den [Installer der Version 1.7.8](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.8/BB-AION-2-Stats-Setup-1.7.8.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.

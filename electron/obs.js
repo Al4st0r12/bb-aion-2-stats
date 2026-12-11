@@ -59,6 +59,17 @@ function renderProfile(profile) {
   document.title = "BB-AION 2 Stats · " + (profile.name || "OBS");
 }
 
+function applyDisplayOptions(display) {
+  const options = display || {};
+  document.querySelectorAll("[data-obs-section]").forEach(function(element) {
+    element.hidden = options[element.dataset.obsSection] === false;
+  });
+  const events = document.getElementById("obs-event-strip");
+  const visibleCount = events.querySelectorAll("[data-obs-section]:not([hidden])").length;
+  events.hidden = visibleCount === 0;
+  events.style.gridTemplateColumns = visibleCount > 0 ? "repeat(" + visibleCount + ", minmax(0, 1fr))" : "";
+}
+
 function showConnectionProblem(messageText) {
   if (!state) {
     const name = document.getElementById("obs-name");
@@ -113,6 +124,7 @@ async function loadState() {
     if (next.language !== language) applyLanguage(next.language);
     state = next;
     applyOverlaySize(next.overlay);
+    applyDisplayOptions(next.display);
     if (next.events) eventSchedule = next.events;
     renderProfile(next.profile);
     renderTimers();

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; frame-src http://127.0.0.1:48921; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BB-AION 2 Stats</title>
   <link rel="stylesheet" href="typography.css">
@@ -141,6 +141,10 @@
             <div class="history-card-heading"><div><h4 id="history-compare-title">Ausrüstungsveränderungen</h4><span>Neue, entfernte oder verbesserte Teile zwischen zwei gespeicherten Ständen</span></div>
               <label class="history-baseline-label" for="history-baseline">Vergleichsstand<select id="history-baseline" aria-label="Früheren Stand auswählen"></select></label>
             </div>
+            <div class="history-quick-compare">
+              <button type="button" class="secondary-button" data-history-days="1" disabled>Gestern</button>
+              <button type="button" class="secondary-button" data-history-days="7" disabled>Vor 7 Tagen</button>
+            </div>
             <p id="history-compare-metrics" class="history-compare-metrics"></p>
             <div id="history-equipment-diff" class="history-equipment-diff"></div>
           </section>
@@ -264,6 +268,18 @@
         <div class="obs-url-row"><input id="obs-source-url" type="text" readonly spellcheck="false"><button id="obs-copy-button" class="secondary-button" type="button">URL kopieren</button></div>
         <div class="obs-source-actions"><button id="obs-enable-button" class="secondary-button" type="button">OBS-Quelle aktivieren</button><span id="obs-source-status" class="obs-source-status" data-state="disabled">OBS-Quelle ist ausgeschaltet.</span></div>
         <p id="obs-source-size" class="settings-hint">OBS-Browser-Quelle auf 400 × 172 px einstellen.</p>
+        <fieldset id="obs-visibility-options" class="obs-visibility-options" disabled>
+          <legend>In OBS anzeigen</legend>
+          <label><input type="checkbox" data-obs-display="avatar" checked>Profilbild</label>
+          <label><input type="checkbox" data-obs-display="identity" checked>Charaktername und Server</label>
+          <label><input type="checkbox" data-obs-display="stats" checked>Charakterwerte</label>
+          <label><input type="checkbox" data-obs-display="shugo" checked>Shugo</label>
+          <label><input type="checkbox" data-obs-display="invasion" checked>Dimensionsüberfall</label>
+          <label><input type="checkbox" data-obs-display="abyss" checked>Abyss-Korridor</label>
+        </fieldset>
+        <h4 class="obs-preview-title">Live-Vorschau in Originalgröße</h4>
+        <p id="obs-preview-hint" class="settings-hint">Aktiviere die OBS-Quelle, um die Live-Vorschau zu sehen.</p>
+        <div id="obs-preview" class="obs-preview" hidden></div>
         <p class="settings-hint">In OBS unter „Quellen“ eine Browser-Quelle anlegen und die URL einfügen. Die Quelle läuft nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.</p>
       </section>
       <section class="settings-group">

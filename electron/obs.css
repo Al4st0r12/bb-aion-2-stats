@@ -1,5 +1,7 @@
 :root{color-scheme:dark;--cyan:#83e3f2;--gold:#edca7d;--white:#f4f7fb;--muted:#a9bacb;--overlay-width:398px;--overlay-height:170px}
 *{box-sizing:border-box}
+[data-obs-section][hidden],#obs-event-strip[hidden]{display:none}
+.identity[hidden] + .window-button{margin-left:auto}
 html,body{width:100%;height:100%;min-width:0;min-height:0;margin:0;overflow:hidden;background:transparent!important;color:var(--white);font-family:"Segoe UI",Arial,sans-serif}
 body{padding:1px}
 .obs-card{position:relative;display:flex;width:min(var(--overlay-width),100%);height:min(var(--overlay-height),100%);flex:none;flex-direction:column;overflow:hidden;border:1px solid rgba(148,205,225,.38);border-radius:14px;background:rgba(6,16,28,.92);box-shadow:0 12px 38px rgba(0,0,0,.4),inset 0 0 20px rgba(80,161,190,.08);backdrop-filter:blur(12px);container-type:inline-size}
