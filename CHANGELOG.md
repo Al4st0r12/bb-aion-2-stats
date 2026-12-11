@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 1.7.7 – Gezielte Profilaktualisierung und Darstellung
+
+- Mehrere gespeicherte Charaktere werden über eine gemeinsame Warteschlange nacheinander aktualisiert; gleichzeitige Abrufspitzen und doppelte Startabfragen werden vermieden.
+- Charakterübersicht, Verlauf, Vergleich und Profil-Arbeitsbereich werden erst aufgebaut, wenn der jeweilige Bereich geöffnet ist.
+- Identische Profildaten lösen keine vollständige Neudarstellung der Werte und Ausrüstung aus.
+- Bei der Sprachaktualisierung wird der aktive Charakter nur dann als bereits aktualisiert behandelt, wenn dessen Daten tatsächlich neu geladen wurden.
+
 ## 1.7.6 – Speicherschonendes Hintergrundverhalten
 
 - Begrenzt den Cache für Charakter- und Itembilder auf geschätzt 24 MiB und höchstens 48 Bilder; abgelaufene Einträge werden entfernt.

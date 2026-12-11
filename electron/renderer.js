@@ -30,6 +30,7 @@ const equipmentSlotNames = {
 };
 let settings = null;
 let activeProfileId = null;
+let activeView = "dashboard";
 let obsSourceState = null;
 let eventSchedule = null;
 let eventScheduleLoading = false;
@@ -48,9 +49,18 @@ let compareProfileA = "";
 let compareProfileB = "";
 let latestUpdateState = null;
 let updatePromptDismissedVersion = "";
-const profileRefreshTimers = new Map();
+let visibleStatsSignature = "";
+let profileListRenderSignature = "";
+let charactersOverviewRenderSignature = "";
+let historyRenderSignature = "";
+let compareRenderSignature = "";
+let workspaceRenderSignature = "";
+const profileRefreshDeadlines = new Map();
+const profileRefreshConfigurations = new Map();
 const backgroundRefreshIds = new Set();
 const profileFetchStates = new Map();
+let profileRefreshTimeout = null;
+let profileRefreshCycleBusy = false;
 let eventClockTimer = null;
 let freshnessTimer = null;
 
@@ -128,7 +138,19 @@ function syncVisibleDashboardTimers() {
   }
 }
 
-document.addEventListener("visibilitychange", syncVisibleDashboardTimers);
+function renderActiveView() {
+  if (document.hidden) return;
+  if (activeView === "characters") renderCharactersOverview();
+  else if (activeView === "history") renderHistory(activeEntry());
+  else if (activeView === "compare") renderProfileComparison();
+  else if (activeView === "workspace") renderProfileWorkspace(false);
+  else if (activeEntry()?.stats) renderStats(activeEntry().stats, activeEntry().fetchedAt, true);
+}
+
+document.addEventListener("visibilitychange", function() {
+  syncVisibleDashboardTimers();
+  if (!document.hidden) renderActiveView();
+});
 window.addEventListener("pagehide", stopVisibleDashboardTimers);
 
 function setNotice(text, tone) {
@@ -148,6 +170,7 @@ function setProfileState(text, state) {
 
 function clearStats() {
   visibleProfileKey = "";
+  visibleStatsSignature = "";
   equipmentDetailRequestToken += 1;
   const equipmentDialog = document.getElementById("equipment-dialog");
   if (equipmentDialog.open) equipmentDialog.close();
@@ -160,6 +183,8 @@ function clearStats() {
   document.getElementById("server-region").textContent = "SERVER · —";
   renderFreshness();
   const avatar = document.getElementById("profile-avatar");
+  delete avatar.dataset.loadedProfileImage;
+  delete avatar.dataset.pendingProfileImage;
   avatar.src = "../assets/brand/logo.png";
   avatar.alt = "BB-AION 2 Stats";
   renderEquipment(null);
@@ -182,15 +207,41 @@ function renderCharacterMeta(stats) {
   });
 }
 
+function requestProfileImage(stats, identity, avatar) {
+  const imageUrl = String(stats.profileImageUrl || "");
+  if (!imageUrl || avatar.dataset.loadedProfileImage === imageUrl || avatar.dataset.pendingProfileImage === imageUrl) return;
+  avatar.dataset.pendingProfileImage = imageUrl;
+  void api.loadProfileImage(imageUrl).then(function(result) {
+    const requestIsCurrent = avatar.dataset.pendingProfileImage === imageUrl;
+    if (requestIsCurrent) delete avatar.dataset.pendingProfileImage;
+    if (result.ok && requestIsCurrent && visibleProfileKey === identity) {
+      avatar.src = result.dataUri;
+      avatar.alt = "Öffentliches Profilbild von " + stats.name;
+      avatar.dataset.loadedProfileImage = imageUrl;
+    }
+  }).catch(function() {
+    if (avatar.dataset.pendingProfileImage === imageUrl) delete avatar.dataset.pendingProfileImage;
+  });
+}
+
 function renderStats(stats, fetchedAt, cached) {
   if (!stats) return;
   const identity = [stats.region, stats.serverName, stats.name].join(":").toLocaleLowerCase();
+  const statsSignature = JSON.stringify([language, stats]);
+  const unchanged = visibleProfileKey === identity && visibleStatsSignature === statsSignature;
   if (visibleProfileKey && visibleProfileKey !== identity) {
     equipmentDetailRequestToken += 1;
     const equipmentDialog = document.getElementById("equipment-dialog");
     if (equipmentDialog.open) equipmentDialog.close();
   }
   visibleProfileKey = identity;
+  if (unchanged) {
+    renderFreshness();
+    requestProfileImage(stats, identity, document.getElementById("profile-avatar"));
+    setProfileState(cached ? "LETZTER STAND" : "PROFIL GELADEN", cached ? "error" : "online");
+    return;
+  }
+  visibleStatsSignature = statsSignature;
   const characterName = document.getElementById("character-name");
   characterName.dataset.noTranslate = "true";
   characterName.textContent = stats.name;
@@ -205,20 +256,18 @@ function renderStats(stats, fetchedAt, cached) {
   const classKey = String(stats.className).toLocaleLowerCase().replace(/[\s_-]/g, "");
   const icon = classIcons[classKey];
   const avatar = document.getElementById("profile-avatar");
-  avatar.src = icon ? "../assets/aion2/" + icon : "../assets/brand/logo.png";
-  avatar.alt = icon ? "Klassenicon: " + stats.className : "BB-AION 2 Stats";
+  if (!stats.profileImageUrl) {
+    delete avatar.dataset.loadedProfileImage;
+    delete avatar.dataset.pendingProfileImage;
+  }
+  if (!stats.profileImageUrl || avatar.dataset.loadedProfileImage !== stats.profileImageUrl) {
+    avatar.src = icon ? "../assets/aion2/" + icon : "../assets/brand/logo.png";
+    avatar.alt = icon ? "Klassenicon: " + stats.className : "BB-AION 2 Stats";
+  }
   renderEquipment(stats);
   renderHistory(activeEntry());
   renderProfileComparison();
-  if (stats.profileImageUrl) {
-    const expected = identity;
-    void api.loadProfileImage(stats.profileImageUrl).then(function(result) {
-      if (result.ok && visibleProfileKey === expected) {
-        avatar.src = result.dataUri;
-        avatar.alt = "Öffentliches Profilbild von " + stats.name;
-      }
-    });
-  }
+  requestProfileImage(stats, identity, avatar);
   setProfileState(cached ? "LETZTER STAND" : "PROFIL GELADEN", cached ? "error" : "online");
 }
 
@@ -677,10 +726,20 @@ function historyChangeSummary(snapshot, previous) {
 }
 
 function renderHistory(entry) {
+  if (activeView !== "history" || document.hidden) return;
   const history = Array.isArray(entry?.history) ? entry.history : [];
   const identity = entry?.profile?.name
     ? [entry.profile.name, entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ")
     : "Wähle ein geladenes Profil aus.";
+  const first = history[0] || null;
+  const latest = history.at(-1) || null;
+  const baseline = document.getElementById("history-baseline").value;
+  const signature = JSON.stringify([
+    language, activeProfileId, identity, history.length, first?.at, latest?.at,
+    latest?.combatPower, latest?.gearScore, latest?.equipment, historyMetric, historyRange, baseline
+  ]);
+  if (signature === historyRenderSignature) return;
+  historyRenderSignature = signature;
   document.getElementById("history-identity").textContent = identity;
   document.getElementById("history-snapshot-count").textContent = numberFormat.format(history.length);
   document.getElementById("history-timeline-count").textContent = history.length + (history.length === 1 ? " STAND" : " STÄNDE");
@@ -933,6 +992,7 @@ function renderHistoryTimeline(history) {
 }
 
 function renderProfileComparison() {
+  if (activeView !== "compare" || document.hidden) return;
   const leftSelect = document.getElementById("compare-profile-a");
   const rightSelect = document.getElementById("compare-profile-b");
   if (!leftSelect || !rightSelect) return;
@@ -942,6 +1002,14 @@ function renderProfileComparison() {
   if (!validIds.has(compareProfileB) || compareProfileB === compareProfileA) {
     compareProfileB = profiles.find(function(entry) { return entry.id !== compareProfileA; })?.id || "";
   }
+  const signature = JSON.stringify([
+    language, compareProfileA, compareProfileB,
+    profiles.map(function(entry) {
+      return [entry.id, entry.label, entry.profile, entry.fetchedAt, entry.stats];
+    })
+  ]);
+  if (signature === compareRenderSignature) return;
+  compareRenderSignature = signature;
   for (const select of [leftSelect, rightSelect]) {
     const previous = select === leftSelect ? compareProfileA : compareProfileB;
     select.replaceChildren();
@@ -1059,7 +1127,13 @@ function renderProfileComparison() {
 }
 
 function renderProfileWorkspace(forceLoad) {
+  if (activeView !== "workspace" || document.hidden) return;
   const entry = activeEntry();
+  const signature = JSON.stringify([
+    language, entry?.id, entry?.profile, entry?.notes, entry?.equipmentGoals
+  ]);
+  if (!forceLoad && signature === workspaceRenderSignature) return;
+  workspaceRenderSignature = signature;
   const identity = document.getElementById("workspace-identity");
   identity.textContent = entry?.profile?.name
     ? [entry.profile.name, entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ")
@@ -1162,60 +1236,82 @@ function showProfileChange(update) {
 
 function renderProfiles() {
   const list = document.getElementById("profiles-list");
-  list.replaceChildren();
-  for (const entry of settings?.profiles || []) {
-    const row = document.createElement("div");
-    row.className = "profile-row" + (entry.id === activeProfileId ? " active" : "") + (settings.profiles.length === 1 ? " single" : "");
-    const choose = document.createElement("button");
-    choose.type = "button";
-    choose.className = "profile-select-button";
-    choose.title = "Profil auswählen";
-    const title = document.createElement("strong");
-    title.textContent = entry.profile.name || entry.label || "Neues Profil";
-    title.dataset.noTranslate = "true";
-    const subtitle = document.createElement("span");
-    subtitle.textContent = entry.profile.name
-      ? [entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ")
-      : "Charakter noch nicht eingerichtet";
-    choose.append(title, subtitle);
-    choose.addEventListener("click", function() { void activateProfile(entry.id); });
-    const overlayButton = document.createElement("button");
-    overlayButton.type = "button";
-    overlayButton.className = "profile-overlay-button";
-    overlayButton.textContent = "▣";
-    overlayButton.title = "Kompaktfenster für " + (entry.profile.name || entry.label);
-    overlayButton.setAttribute("aria-label", overlayButton.title);
-    overlayButton.addEventListener("click", async function(event) {
-      event.stopPropagation();
-      const result = await api.openOverlay(entry.id);
-      if (result.ok) setNotice("Kompaktfenster für „" + (entry.profile.name || entry.label) + "“ geöffnet.", "success");
-      else setNotice(result.error || "Kompaktfenster konnte nicht geöffnet werden.", "error");
-    });
-    row.append(choose, overlayButton);
-    if (settings.profiles.length > 1) {
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.className = "profile-delete-button";
-      deleteButton.textContent = "×";
-      deleteButton.title = "Profil löschen";
-      deleteButton.setAttribute("aria-label", "Profil löschen: " + (entry.profile.name || entry.label));
-      deleteButton.addEventListener("click", function(event) {
+  const profiles = settings?.profiles || [];
+  const listSignature = JSON.stringify([
+    language, activeProfileId,
+    profiles.map(function(entry) {
+      return [entry.id, entry.label, entry.profile?.name, entry.profile?.server, entry.profile?.region];
+    })
+  ]);
+  if (listSignature !== profileListRenderSignature) {
+    profileListRenderSignature = listSignature;
+    list.replaceChildren();
+    for (const entry of profiles) {
+      const row = document.createElement("div");
+      row.className = "profile-row" + (entry.id === activeProfileId ? " active" : "") + (settings.profiles.length === 1 ? " single" : "");
+      const choose = document.createElement("button");
+      choose.type = "button";
+      choose.className = "profile-select-button";
+      choose.title = "Profil auswählen";
+      const title = document.createElement("strong");
+      title.textContent = entry.profile.name || entry.label || "Neues Profil";
+      title.dataset.noTranslate = "true";
+      const subtitle = document.createElement("span");
+      subtitle.textContent = entry.profile.name
+        ? [entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ")
+        : "Charakter noch nicht eingerichtet";
+      choose.append(title, subtitle);
+      choose.addEventListener("click", function() { void activateProfile(entry.id); });
+      const overlayButton = document.createElement("button");
+      overlayButton.type = "button";
+      overlayButton.className = "profile-overlay-button";
+      overlayButton.textContent = "▣";
+      overlayButton.title = "Kompaktfenster für " + (entry.profile.name || entry.label);
+      overlayButton.setAttribute("aria-label", overlayButton.title);
+      overlayButton.addEventListener("click", async function(event) {
         event.stopPropagation();
-        void deleteProfile(entry);
+        const result = await api.openOverlay(entry.id);
+        if (result.ok) setNotice("Kompaktfenster für „" + (entry.profile.name || entry.label) + "“ geöffnet.", "success");
+        else setNotice(result.error || "Kompaktfenster konnte nicht geöffnet werden.", "error");
       });
-      row.append(deleteButton);
+      row.append(choose, overlayButton);
+      if (settings.profiles.length > 1) {
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "profile-delete-button";
+        deleteButton.textContent = "×";
+        deleteButton.title = "Profil löschen";
+        deleteButton.setAttribute("aria-label", "Profil löschen: " + (entry.profile.name || entry.label));
+        deleteButton.addEventListener("click", function(event) {
+          event.stopPropagation();
+          void deleteProfile(entry);
+        });
+        row.append(deleteButton);
+      }
+      list.append(row);
     }
-    list.append(row);
   }
   renderCharactersOverview();
   renderProfileComparison();
 }
 
 function renderCharactersOverview() {
+  if (activeView !== "characters" || document.hidden) return;
   const grid = document.getElementById("characters-overview-grid");
   const empty = document.getElementById("characters-overview-empty");
   if (!grid || !empty) return;
   const profiles = settings?.profiles || [];
+  const signature = JSON.stringify([
+    language, activeProfileId,
+    profiles.map(function(entry) {
+      const stats = entry.stats;
+      return [entry.id, entry.label, entry.profile?.name, entry.profile?.server, entry.profile?.region,
+        entry.fetchedAt, profileFetchStates.get(entry.id), stats?.combatPower, stats?.gearScore,
+        stats?.className, stats?.level];
+    })
+  ]);
+  if (signature === charactersOverviewRenderSignature) return;
+  charactersOverviewRenderSignature = signature;
   grid.replaceChildren();
   empty.hidden = profiles.length > 0;
   for (const entry of profiles) {
@@ -1330,22 +1426,101 @@ function loadProfileForm(entry) {
   void loadEventSchedule();
 }
 
-function startAutoRefresh() {
-  for (const timer of profileRefreshTimers.values()) clearInterval(timer);
-  profileRefreshTimers.clear();
-  for (const entry of settings?.profiles || []) {
-    const profile = entry.id === activeProfileId ? selectedProfile() : entry.profile;
-    if (!profile.name) continue;
-    const minutes = [1, 5, 10, 15].includes(Number(profile.refreshMinutes)) ? Number(profile.refreshMinutes) : 5;
-    const timer = setInterval(function() {
-      if (entry.id === activeProfileId) {
-        if (!lookupBusy) void refreshProfile(false);
-      } else {
-        void refreshStoredProfile(entry.id);
-      }
-    }, minutes * 60_000);
-    profileRefreshTimers.set(entry.id, timer);
+function profileRefreshMinutes(profile) {
+  return [1, 5, 10, 15].includes(Number(profile?.refreshMinutes)) ? Number(profile.refreshMinutes) : 5;
+}
+
+function profileRefreshSignature(profile) {
+  return JSON.stringify([
+    String(profile?.name || "").trim().toLocaleLowerCase(),
+    String(profile?.server || "").trim().toLocaleLowerCase(),
+    String(profile?.region || "eu"),
+    profileRefreshMinutes(profile)
+  ]);
+}
+
+function scheduleAutoRefresh() {
+  if (profileRefreshTimeout) clearTimeout(profileRefreshTimeout);
+  profileRefreshTimeout = null;
+  if (profileRefreshCycleBusy) return;
+  const nextDeadline = Math.min(...profileRefreshDeadlines.values());
+  if (!Number.isFinite(nextDeadline)) return;
+  profileRefreshTimeout = setTimeout(function() {
+    profileRefreshTimeout = null;
+    void runAutoRefreshCycle();
+  }, Math.max(50, nextDeadline - Date.now()));
+}
+
+async function runAutoRefreshCycle() {
+  if (profileRefreshCycleBusy) return;
+  const now = Date.now();
+  const dueIds = Array.from(profileRefreshDeadlines.entries())
+    .filter(function(entry) { return entry[1] <= now; })
+    .map(function(entry) { return entry[0]; });
+  if (!dueIds.length) {
+    scheduleAutoRefresh();
+    return;
   }
+
+  profileRefreshCycleBusy = true;
+  try {
+    for (let index = 0; index < dueIds.length; index += 1) {
+      const profileId = dueIds[index];
+      const entry = settings?.profiles?.find(function(item) { return item.id === profileId; });
+      if (!entry) {
+        profileRefreshDeadlines.delete(profileId);
+        profileRefreshConfigurations.delete(profileId);
+        continue;
+      }
+      const profile = profileId === activeProfileId ? selectedProfile() : entry.profile;
+      if (!profile?.name) {
+        profileRefreshDeadlines.delete(profileId);
+        profileRefreshConfigurations.delete(profileId);
+        continue;
+      }
+      if (profileId === activeProfileId && lookupBusy) {
+        profileRefreshDeadlines.set(profileId, Date.now() + 10_000);
+        continue;
+      }
+
+      try {
+        if (profileId === activeProfileId) await refreshProfile(false);
+        else await refreshStoredProfile(profileId);
+      } catch {}
+
+      const latestEntry = settings?.profiles?.find(function(item) { return item.id === profileId; });
+      const latestProfile = profileId === activeProfileId ? selectedProfile() : latestEntry?.profile || profile;
+      profileRefreshConfigurations.set(profileId, profileRefreshSignature(latestProfile));
+      profileRefreshDeadlines.set(profileId, Date.now() + profileRefreshMinutes(latestProfile) * 60_000);
+      if (index < dueIds.length - 1) await new Promise(function(resolve) { setTimeout(resolve, 1200); });
+    }
+  } finally {
+    profileRefreshCycleBusy = false;
+    scheduleAutoRefresh();
+  }
+}
+
+function startAutoRefresh() {
+  const profiles = settings?.profiles || [];
+  const now = Date.now();
+  const retainedIds = new Set();
+  profiles.forEach(function(entry, index) {
+    const profile = entry.id === activeProfileId ? selectedProfile() : entry.profile;
+    if (!profile?.name) return;
+    retainedIds.add(entry.id);
+    const signature = profileRefreshSignature(profile);
+    if (profileRefreshConfigurations.get(entry.id) !== signature || !profileRefreshDeadlines.has(entry.id)) {
+      profileRefreshConfigurations.set(entry.id, signature);
+      profileRefreshDeadlines.set(entry.id, now + profileRefreshMinutes(profile) * 60_000 + Math.min(index, 8) * 12_000);
+    }
+  });
+  for (const profileId of profileRefreshDeadlines.keys()) {
+    if (!retainedIds.has(profileId)) {
+      profileRefreshDeadlines.delete(profileId);
+      profileRefreshConfigurations.delete(profileId);
+    }
+  }
+  scheduleAutoRefresh();
 }
 
 async function refreshStoredProfile(profileId) {
@@ -1861,6 +2036,7 @@ document.getElementById("history-refresh-button").addEventListener("click", func
 for (const tab of document.querySelectorAll(".view-tab")) {
   tab.addEventListener("click", function() {
     const views = { dashboard: "dashboard-view", characters: "characters-view", history: "history-view", compare: "compare-view", workspace: "workspace-view" };
+    activeView = views[tab.dataset.view] ? tab.dataset.view : "dashboard";
     for (const button of document.querySelectorAll(".view-tab")) {
       const active = button === tab;
       button.classList.toggle("active", active);
@@ -2261,18 +2437,31 @@ async function initialize() {
   });
   let localizedRefresh = null;
   if (needsLocaleRefresh) {
+    const activeEntryBeforeLocaleRefresh = activeEntry();
+    const activeFetchedAtBeforeLocaleRefresh = activeEntryBeforeLocaleRefresh?.fetchedAt || 0;
+    const activeStatsBeforeLocaleRefresh = JSON.stringify(activeEntryBeforeLocaleRefresh?.stats || null);
     localizedRefresh = api.refreshLocalizedProfiles().then(async function(result) {
-      if (!result?.ok || result.updated < 1) return;
-      settings = await api.loadSettings();
-      renderProfiles();
-      const current = activeEntry();
-      if (current?.stats) renderStats(current.stats, current.fetchedAt, true);
-      else renderHistory(current);
-    }).catch(function() {});
+      let activeProfileRefreshed = false;
+      if (result?.ok && result.updated > 0) {
+        settings = await api.loadSettings();
+        renderProfiles();
+        const current = activeEntry();
+        activeProfileRefreshed = Boolean(current?.fetchedAt && (
+          current.fetchedAt !== activeFetchedAtBeforeLocaleRefresh || JSON.stringify(current.stats || null) !== activeStatsBeforeLocaleRefresh
+        ));
+        if (current?.stats) renderStats(current.stats, current.fetchedAt, true);
+        else renderHistory(current);
+      }
+      return { ...result, activeProfileRefreshed: activeProfileRefreshed };
+    }).catch(function() { return { ok: false, updated: 0 }; });
   }
   syncVisibleDashboardTimers();
   if (nameField.value.trim()) {
-    if (localizedRefresh) void localizedRefresh.finally(function() { if (nameField.value.trim()) void refreshProfile(false); });
+    if (localizedRefresh) {
+      void localizedRefresh.then(function(result) {
+        if (!result?.activeProfileRefreshed && nameField.value.trim()) void refreshProfile(false);
+      });
+    }
     else void refreshProfile(false);
   }
   if (!settings.tutorialCompleted) showTutorial();
