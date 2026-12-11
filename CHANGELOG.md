@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## 1.7.4 – Eventsteuerung, Erinnerungen und Charakterübersicht
+
+- Event-Popups lassen sich auf einem gewählten Bildschirm positionieren, in der Größe anpassen und 4 bis 15 Sekunden anzeigen.
+- „Nicht stören“ direkt über die Kopfleiste oder die Einstellungen aktivieren. Popups und Töne werden unterdrückt.
+- Vorwarnungen für Shugo, Dimensionsüberfall und Abyss-Korridor 5 Minuten, 1 Minute und 15 Sekunden vor dem geplanten Start ein- oder ausschalten.
+- Für jedes Event einen eigenen Signalton festlegen oder den Standardton verwenden.
+- Neue Charakterübersicht mit Kampfkraft, Item-Level, Klassenangabe, letztem Abruf und Datenfrische; einzelne oder alle Profile manuell aktualisieren.
+- Änderungsmeldungen nennen nun die geänderten Ausrüstungsplätze und Itemnamen.
+
 ## 1.7.3 – Schrift, Kompaktansicht und Event-Popups
 
 - Inter als lokale Schrift für Dashboard, Kompaktfenster, OBS und Eventmeldungen eingebunden.

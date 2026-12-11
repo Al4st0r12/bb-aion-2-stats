@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v1.7.3**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.3/BB-AION-2-Stats-Setup-1.7.3.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v1.7.4**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.4/BB-AION-2-Stats-Setup-1.7.4.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -17,6 +17,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 ## Funktionen
 
 - Mehrere Charakterprofile mit Region und optionalem Server speichern
+- Alle gespeicherten Charaktere in einem eigenen Bereich mit Kampfkraft, Item-Level, Klassenangabe, letztem Abruf und Datenfrische überblicken; Profile einzeln oder nacheinander gemeinsam aktualisieren
 - Charaktere serverbezogen über die offizielle Server-ID suchen; weitere Trefferseiten werden bei Bedarf berücksichtigt
 - Kampfkraft, Item-Level, Klasse, Level und öffentliches Profilbild anzeigen
 - Aktuell ausgerüstete Items mit Spiel-Icons, Verstärkungsstufe und Seltenheit im Dashboard ansehen
@@ -28,7 +29,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Zwei gespeicherte Charakterprofile mit Kampfkraft, Item-Level und gelieferter Ausrüstung direkt vergleichen
 - Eigene Ausrüstungsziele und private Notizen pro Charakter speichern
 - Charakterverlauf und Ausrüstung als gestaltete HTML-Datei direkt im Download-Ordner speichern, inklusive Itemicons und gelieferter Itemwerte sowie BB-AION-2-Stats-Logo und Website-Verweis im Footer
-- Geänderte Charakterwerte und Ausrüstung als Hinweis im Programm sehen
+- Geänderte Charakterwerte und konkrete Ausrüstungswechsel mit Platz und Itemnamen als Hinweis im Programm sehen
 - Datenfrische mit Alter des letzten erfolgreichen Abrufs anzeigen und Profilfehler mit konkreten nächsten Schritten erklären
 - Vorübergehende Netzwerkfehler automatisch einmal erneut versuchen; den letzten erfolgreichen Abruf lokal behalten und bei Fehlern klar als gespeicherten Stand kennzeichnen
 - Dashboard in den Einstellungen kompakter darstellen, Ausrüstung oder Eventbereich ausblenden und die Reihenfolge von Profil und Events anpassen
@@ -36,7 +37,8 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Das Charakterfenster als transparente OBS-Browser-Quelle mit Profilwerten und Eventtimern verwenden
 - Deckkraft und Größe einstellen; Positionen werden gespeichert
 - Shugo-Festival, Dimensionsüberfall und Abyss-Korridor mit eigenen Icons und sichtbaren Countdowns im Kompaktfenster anzeigen
-- Eventmeldungen pro Event steuern und Ruhezeiten festlegen. Ab 1.7.3 erscheinen Meldungen als eigenes Popup oben rechts, das sich über **Einstellungen → Ton → Popup testen** als Vorschau öffnen lässt. Für die Anzeige über AION 2 den randlosen Fenstermodus verwenden.
+- Eventmeldungen pro Event steuern und Ruhezeiten festlegen. Vorwarnungen für 5 Minuten, 1 Minute und 15 Sekunden vor dem geplanten Start konfigurieren und für jedes Event einen eigenen Ton wählen.
+- Event-Popups auf einem Bildschirm positionieren, in der Größe anpassen und ihre Anzeigedauer einstellen. „Nicht stören“ lässt sich direkt über die Kopfleiste einschalten. Eine Vorschau öffnet sich über **Einstellungen → Ton → Popup testen**. Für die Anzeige über AION 2 den randlosen Fenstermodus verwenden.
 - Beim Start automatisch nach einer neueren Programmversion suchen; ein Vordergrunddialog bietet **Jetzt aktualisieren** oder **Später** und zeigt den Downloadfortschritt
 - Desktopmeldungen mit einstellbarem Ton, Lautstärke oder eigener WAV-, MP3- oder OGG-Datei
 - Beim ersten Programmstart eine kurze Einführung zu Profilen, Verlauf, Vergleich, Notizen und Updates erhalten
@@ -48,7 +50,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 1.7.3](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.3/BB-AION-2-Stats-Setup-1.7.3.exe) herunterladen.
+1. Den [Installer der Version 1.7.4](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.4/BB-AION-2-Stats-Setup-1.7.4.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.

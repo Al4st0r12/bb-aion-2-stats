@@ -20,6 +20,7 @@
     <div class="top-actions">
       <div id="connection-status" class="connection-badge" data-state="idle"><i></i><span>Noch nicht geprüft</span></div>
       <button id="update-status-button" class="update-status-button" type="button" aria-label="Programmversion und Updates"><i></i><span>Version wird geprüft</span></button>
+      <button id="dnd-toggle-button" class="icon-button dnd-toggle-button" type="button" aria-label="Nicht stören" title="Nicht stören">☾</button>
       <button id="settings-open-button" class="icon-button" type="button" aria-label="Einstellungen öffnen" title="Einstellungen">⚙</button>
       <button id="refresh-button" class="icon-button" type="button" aria-label="Charakter aktualisieren" title="Aktualisieren">↻</button>
     </div>
@@ -53,6 +54,7 @@
       <div class="profile-content">
         <nav class="view-tabs" role="tablist" aria-label="Charakterbereiche">
           <button id="overview-tab" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="dashboard-view" data-view="dashboard">Übersicht</button>
+          <button id="characters-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="characters-view" data-view="characters">Alle Charaktere</button>
           <button id="history-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="history-view" data-view="history">Charakterverlauf</button>
           <button id="compare-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="compare-view" data-view="compare">Vergleich</button>
           <button id="workspace-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="workspace-view" data-view="workspace">Ziele &amp; Notizen</button>
@@ -100,6 +102,14 @@
             <div class="character-footer"><span id="last-updated" data-freshness="unknown" title="Noch kein erfolgreicher Abruf">DATENSTAND · —</span><span id="server-region">SERVER · —</span></div>
           </section>
         </div>
+        <section id="characters-view" class="content-view history-panel characters-overview-panel" role="tabpanel" aria-labelledby="characters-tab" hidden>
+          <header class="history-panel-heading">
+            <div><p class="section-label">DEINE GESPEICHERTEN PROFILE</p><h3>Alle Charaktere</h3><p class="history-identity">Werte und Aktualisierungsstand deiner Charaktere auf einen Blick.</p></div>
+            <button id="characters-refresh-all" class="small-add-button" type="button">Alle aktualisieren</button>
+          </header>
+          <div id="characters-overview-grid" class="characters-overview-grid"></div>
+          <p id="characters-overview-empty" class="history-empty" hidden>Lege links ein Profil an, um deine Charaktere hier zu sehen.</p>
+        </section>
         <section id="history-view" class="history-panel panel" role="tabpanel" aria-labelledby="history-tab" hidden>
           <header class="history-panel-heading">
             <div><p class="section-label">FORTSCHRITT DEINES CHARAKTERS</p><h3>Charakterverlauf</h3><p id="history-identity" class="history-identity">Wähle ein geladenes Profil aus.</p></div>
@@ -259,17 +269,31 @@
       <section class="settings-group">
         <h3>Event-Benachrichtigungen</h3>
         <label class="toggle-row"><span>Benachrichtigungen aktiv</span><input id="notify-enabled" type="checkbox"></label>
-        <label class="toggle-row"><span>Shugo-Festival</span><input id="notify-shugo" type="checkbox"></label>
-        <label class="toggle-row"><span>Dimensionsüberfall</span><input id="notify-invasion" type="checkbox"></label>
-        <label class="toggle-row"><span>Abyss-Korridor</span><input id="notify-abyss" type="checkbox"></label>
+        <div class="event-notify-row"><label class="toggle-row"><span>Shugo-Festival</span><input id="notify-shugo" type="checkbox"></label><select id="notify-sound-shugo" aria-label="Ton für Shugo-Festival"><option value="inherit">Standardton</option><option value="bell">AION-Glocke</option><option value="crystal">Kristall</option><option value="deep">Tiefer Signalton</option><option value="custom">Eigene Audiodatei</option><option value="off">Ohne Ton</option></select></div>
+        <div class="event-notify-row"><label class="toggle-row"><span>Dimensionsüberfall</span><input id="notify-invasion" type="checkbox"></label><select id="notify-sound-invasion" aria-label="Ton für Dimensionsüberfall"><option value="inherit">Standardton</option><option value="bell">AION-Glocke</option><option value="crystal">Kristall</option><option value="deep">Tiefer Signalton</option><option value="custom">Eigene Audiodatei</option><option value="off">Ohne Ton</option></select></div>
+        <div class="event-notify-row"><label class="toggle-row"><span>Abyss-Korridor</span><input id="notify-abyss" type="checkbox"></label><select id="notify-sound-abyss" aria-label="Ton für Abyss-Korridor"><option value="inherit">Standardton</option><option value="bell">AION-Glocke</option><option value="crystal">Kristall</option><option value="deep">Tiefer Signalton</option><option value="custom">Eigene Audiodatei</option><option value="off">Ohne Ton</option></select></div>
+        <div class="settings-subgroup">
+          <h4>Vorwarnungen</h4>
+          <label class="toggle-row"><span>5 Minuten vorher</span><input id="notify-reminder-5m" type="checkbox"></label>
+          <label class="toggle-row"><span>1 Minute vorher</span><input id="notify-reminder-1m" type="checkbox"></label>
+          <label class="toggle-row"><span>15 Sekunden vorher</span><input id="notify-reminder-15s" type="checkbox"></label>
+        </div>
+        <label class="toggle-row dnd-setting-row"><span>Nicht stören</span><input id="notify-dnd" type="checkbox"></label>
         <label class="toggle-row"><span>Ruhezeiten aktiv</span><input id="notify-quiet-enabled" type="checkbox"></label>
         <div class="quiet-hours-row">
           <label for="notify-quiet-start">Von<input id="notify-quiet-start" type="time" value="22:00"></label>
           <label for="notify-quiet-end">Bis<input id="notify-quiet-end" type="time" value="08:00"></label>
         </div>
         <p class="settings-hint">Während der Ruhezeit bleiben die Timer sichtbar, Meldungen und Ton werden unterdrückt.</p>
-        <p class="settings-hint">Der Hinweis erscheint zum geplanten Start. Die Zeiten beruhen auf dem hinterlegten Event-Zeitplan.</p>
-        <p class="settings-hint">Das Popup erscheint oben rechts. Für die Anzeige über dem Spiel verwende randlosen Fenstermodus.</p>
+        <p class="settings-hint">Vorwarnungen und Eventstarts folgen dem hinterlegten Zeitplan. Spontane Änderungen werden nicht live abgerufen.</p>
+      </section>
+      <section class="settings-group popup-settings-group">
+        <h3>Event-Popup</h3>
+        <label for="popup-position">Position<select id="popup-position"><option value="top-right">Oben rechts</option><option value="top-left">Oben links</option><option value="bottom-right">Unten rechts</option><option value="bottom-left">Unten links</option><option value="top-center">Oben mittig</option></select></label>
+        <label for="popup-display">Bildschirm<select id="popup-display"><option value="cursor">Bildschirm mit Mauszeiger</option><option value="primary">Hauptbildschirm</option></select></label>
+        <label for="popup-scale">Größe <output id="popup-scale-value">100 %</output><input id="popup-scale" class="range-input" type="range" min="75" max="140" value="100"></label>
+        <label for="popup-duration">Anzeigedauer<select id="popup-duration"><option value="4">4 Sekunden</option><option value="6" selected>6 Sekunden</option><option value="8">8 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option></select></label>
+        <p class="settings-hint">Für Popups über dem Spiel den randlosen Fenstermodus verwenden. DND und Ruhezeiten unterdrücken Popup und Ton.</p>
       </section>
       <section class="settings-group">
         <h3>Ton</h3>

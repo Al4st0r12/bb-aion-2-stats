@@ -50,6 +50,7 @@ let latestUpdateState = null;
 let updatePromptDismissedVersion = "";
 const profileRefreshTimers = new Map();
 const backgroundRefreshIds = new Set();
+const profileFetchStates = new Map();
 
 function applyUiLanguage(value) {
   language = normalizeLanguage(value);
@@ -1102,14 +1103,28 @@ function showProfileChange(update) {
   if (!change || change.firstSnapshot || (!change.changes?.length && !change.equipmentChanges?.length)) return;
   const entry = update.entry;
   const title = document.createElement("strong");
-  title.textContent = "Charakter geändert · " + (entry.profile.name || entry.label);
-  const details = [];
-  for (const item of change.changes || []) details.push(item.label + " " + formatHistoryDelta(item.delta));
-  if (change.equipmentChanges?.length) {
-    details.push(change.equipmentChanges.length + (change.equipmentChanges.length === 1 ? " Ausrüstungsteil aktualisiert" : " Ausrüstungsteile aktualisiert"));
+  title.textContent = t(language, "Charakter geändert · {name}", { name: entry.profile.name || entry.label });
+  const body = document.createElement("div");
+  body.className = "history-toast-details";
+  for (const item of change.changes || []) {
+    const metric = document.createElement("span");
+    metric.textContent = item.label + " " + formatHistoryDelta(item.delta);
+    body.append(metric);
   }
-  const body = document.createElement("span");
-  body.textContent = details.join(" · ");
+  for (const item of (change.equipmentChanges || []).slice(0, 3)) {
+    const row = document.createElement("span");
+    const slot = t(language, item.slotPosName || "Ausrüstung");
+    const before = item.before ? item.before.name + (item.before.enchantLevel ? " +" + item.before.enchantLevel : "") : t(language, "Nicht ausgerüstet");
+    const after = item.after ? item.after.name + (item.after.enchantLevel ? " +" + item.after.enchantLevel : "") : t(language, "Nicht ausgerüstet");
+    row.textContent = slot + ": " + before + " → " + after;
+    row.dataset.noTranslate = "true";
+    body.append(row);
+  }
+  if ((change.equipmentChanges || []).length > 3) {
+    const more = document.createElement("span");
+    more.textContent = t(language, "+ {count} weitere Ausrüstungsänderungen", { count: change.equipmentChanges.length - 3 });
+    body.append(more);
+  }
   const toast = document.createElement("div");
   toast.className = "event-toast history-toast";
   toast.append(title, body);
@@ -1165,7 +1180,99 @@ function renderProfiles() {
     }
     list.append(row);
   }
+  renderCharactersOverview();
   renderProfileComparison();
+}
+
+function renderCharactersOverview() {
+  const grid = document.getElementById("characters-overview-grid");
+  const empty = document.getElementById("characters-overview-empty");
+  if (!grid || !empty) return;
+  const profiles = settings?.profiles || [];
+  grid.replaceChildren();
+  empty.hidden = profiles.length > 0;
+  for (const entry of profiles) {
+    const stats = entry.stats;
+    const card = document.createElement("article");
+    card.className = "character-overview-card" + (entry.id === activeProfileId ? " active" : "");
+    const heading = document.createElement("div");
+    heading.className = "character-overview-heading";
+    const avatar = document.createElement("div");
+    avatar.className = "character-overview-avatar";
+    const classKey = String(stats?.className || "").toLocaleLowerCase().replace(/[\s_-]/g, "");
+    const iconName = classIcons[classKey];
+    if (iconName) {
+      const icon = document.createElement("img");
+      icon.src = "../assets/aion2/" + iconName;
+      icon.alt = "";
+      avatar.append(icon);
+    } else {
+      avatar.textContent = String(entry.profile.name || entry.label || "?").slice(0, 1).toLocaleUpperCase();
+    }
+    const identity = document.createElement("div");
+    identity.className = "character-overview-identity";
+    const name = document.createElement("strong");
+    name.textContent = entry.profile.name || entry.label || t(language, "Neues Profil");
+    name.dataset.noTranslate = "true";
+    const server = document.createElement("span");
+    server.textContent = [entry.profile.server || t(language, "Server nicht angegeben"), String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ");
+    identity.append(name, server);
+    const status = document.createElement("span");
+    const fetchState = profileFetchStates.get(entry.id);
+    const ageMs = Number(entry.fetchedAt) > 0 ? Math.max(0, Date.now() - Number(entry.fetchedAt)) : Infinity;
+    const stale = ageMs > Math.max(1, Number(entry.profile.refreshMinutes) || 5) * 2 * 60_000;
+    status.className = "character-overview-status";
+    status.dataset.state = fetchState === "loading" ? "loading" : fetchState === "error" ? "error" : !Number.isFinite(ageMs) ? "unknown" : stale ? "stale" : "fresh";
+    status.textContent = fetchState === "loading" ? t(language, "Wird aktualisiert")
+      : fetchState === "error" ? t(language, "Abruf fehlgeschlagen")
+        : !Number.isFinite(ageMs) ? t(language, "Noch kein Abruf")
+          : stale ? t(language, "Daten veraltet") : t(language, "Aktuell");
+    heading.append(avatar, identity, status);
+    const values = document.createElement("div");
+    values.className = "character-overview-values";
+    for (const item of [
+      { label: t(language, "Kampfkraft"), value: stats && Number.isFinite(stats.combatPower) ? numberFormat.format(stats.combatPower) : "—", type: "combat" },
+      { label: t(language, "Item-Level"), value: stats && Number.isFinite(stats.gearScore) ? numberFormat.format(stats.gearScore) : "—", type: "gear" }
+    ]) {
+      const metric = document.createElement("div");
+      metric.className = "character-overview-metric " + item.type;
+      const label = document.createElement("span");
+      label.textContent = item.label;
+      const value = document.createElement("strong");
+      value.textContent = item.value;
+      metric.append(label, value);
+      values.append(metric);
+    }
+    const meta = document.createElement("div");
+    meta.className = "character-overview-meta";
+    const classInfo = stats ? [stats.className, Number(stats.level) > 0 ? t(language, "Level {level}", { level: stats.level }) : ""].filter(Boolean).join(" · ") : t(language, "Noch keine Profildaten");
+    const updated = entry.fetchedAt ? t(language, "Letzter Abruf · {date}", { date: historyDateFormat.format(new Date(entry.fetchedAt)) }) : t(language, "Letzter Abruf · noch keiner");
+    meta.textContent = classInfo + "\n" + updated;
+    meta.style.whiteSpace = "pre-line";
+    meta.dataset.noTranslate = "true";
+    const actions = document.createElement("div");
+    actions.className = "character-overview-actions";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "secondary-button";
+    open.textContent = t(language, "Profil öffnen");
+    open.addEventListener("click", async function() {
+      if (entry.id !== activeProfileId) await activateProfile(entry.id);
+      document.getElementById("overview-tab").click();
+    });
+    const refresh = document.createElement("button");
+    refresh.type = "button";
+    refresh.className = "secondary-button";
+    refresh.textContent = t(language, "Aktualisieren");
+    refresh.disabled = fetchState === "loading" || !entry.profile.name;
+    refresh.addEventListener("click", function() {
+      if (entry.id === activeProfileId) void refreshProfile(false);
+      else void refreshStoredProfile(entry.id);
+    });
+    actions.append(open, refresh);
+    card.append(heading, values, meta, actions);
+    grid.append(card);
+  }
 }
 
 function loadProfileForm(entry) {
@@ -1219,11 +1326,31 @@ async function refreshStoredProfile(profileId) {
   const entry = settings?.profiles?.find(function(item) { return item.id === profileId; });
   if (!entry?.profile?.name) return;
   backgroundRefreshIds.add(profileId);
+  profileFetchStates.set(profileId, "loading");
+  renderCharactersOverview();
   try {
     const result = await api.lookupCharacter(profileId, entry.profile);
-    if (result.ok) settings = result.settings;
-  } catch {}
-  finally { backgroundRefreshIds.delete(profileId); }
+    if (result.ok) {
+      settings = result.settings;
+      profileFetchStates.set(profileId, "success");
+    } else profileFetchStates.set(profileId, "error");
+  } catch { profileFetchStates.set(profileId, "error"); }
+  finally {
+    backgroundRefreshIds.delete(profileId);
+    renderCharactersOverview();
+  }
+}
+
+async function refreshAllProfiles() {
+  const button = document.getElementById("characters-refresh-all");
+  button.disabled = true;
+  try {
+    for (const entry of settings?.profiles || []) {
+      if (entry.profile?.name) await refreshStoredProfile(entry.id);
+    }
+    settings = await api.loadSettings();
+    renderProfiles();
+  } finally { button.disabled = false; }
 }
 
 async function saveCurrentProfile() {
@@ -1265,6 +1392,8 @@ async function refreshProfile(showValidation) {
   }
   if (!activeProfileId) return;
   lookupBusy = true;
+  profileFetchStates.set(activeProfileId, "loading");
+  renderCharactersOverview();
   submitButton.disabled = true;
   setConnection("AION-2-Profildienst wird abgefragt", "idle");
   setProfileState("WIRD GELADEN", "idle");
@@ -1278,6 +1407,7 @@ async function refreshProfile(showValidation) {
     const result = await api.lookupCharacter(activeProfileId, profile);
     if (result.ok) {
       settings = result.settings;
+      profileFetchStates.set(activeProfileId, "success");
       activeLookupError = "";
       lastLookupResult = null;
       renderProfiles();
@@ -1285,6 +1415,7 @@ async function refreshProfile(showValidation) {
       setConnection("AION-2-Profildienst erreichbar", "online");
       setNotice("Profil erfolgreich aktualisiert.", "success");
     } else {
+      profileFetchStates.set(activeProfileId, "error");
       activeLookupError = result.issue || "unknown";
       lastLookupResult = result;
       if (result.lastStats) {
@@ -1298,6 +1429,7 @@ async function refreshProfile(showValidation) {
       setNotice(actionableLookupMessage(result), "error");
     }
   } catch (error) {
+    profileFetchStates.set(activeProfileId, "error");
     activeLookupError = "unknown";
     lastLookupResult = null;
     setConnection("AION-2-Profildienst nicht erreichbar", "error");
@@ -1307,6 +1439,7 @@ async function refreshProfile(showValidation) {
   } finally {
     lookupBusy = false;
     submitButton.disabled = false;
+    renderCharactersOverview();
   }
 }
 
@@ -1426,6 +1559,21 @@ function currentNotificationPrefs() {
     shugo: document.getElementById("notify-shugo").checked,
     invasion: document.getElementById("notify-invasion").checked,
     abyss: document.getElementById("notify-abyss").checked,
+    reminders: {
+      fiveMinutes: document.getElementById("notify-reminder-5m").checked,
+      oneMinute: document.getElementById("notify-reminder-1m").checked,
+      fifteenSeconds: document.getElementById("notify-reminder-15s").checked
+    },
+    eventSounds: {
+      shugo: document.getElementById("notify-sound-shugo").value,
+      invasion: document.getElementById("notify-sound-invasion").value,
+      abyss: document.getElementById("notify-sound-abyss").value
+    },
+    doNotDisturb: document.getElementById("notify-dnd").checked,
+    popupPosition: document.getElementById("popup-position").value,
+    popupDisplay: document.getElementById("popup-display").value,
+    popupScale: Number(document.getElementById("popup-scale").value),
+    popupDuration: Number(document.getElementById("popup-duration").value),
     quietHoursEnabled: document.getElementById("notify-quiet-enabled").checked,
     quietHoursStart: document.getElementById("notify-quiet-start").value,
     quietHoursEnd: document.getElementById("notify-quiet-end").value,
@@ -1436,11 +1584,55 @@ function currentNotificationPrefs() {
   };
 }
 
+function renderDndButton(prefs) {
+  const button = document.getElementById("dnd-toggle-button");
+  const enabled = prefs?.doNotDisturb === true;
+  button.classList.toggle("active", enabled);
+  button.title = t(language, enabled ? "Nicht stören ist aktiv" : "Nicht stören");
+  button.setAttribute("aria-label", button.title);
+  button.setAttribute("aria-pressed", String(enabled));
+}
+
+async function loadNotificationDisplays(selected) {
+  const select = document.getElementById("popup-display");
+  if (!select) return;
+  const chosen = String(selected || select.value || "cursor");
+  for (const option of Array.from(select.options)) {
+    if (option.dataset.displayOption === "true") option.remove();
+  }
+  try {
+    const displays = await api.loadNotificationDisplays();
+    for (const display of displays || []) {
+      const option = document.createElement("option");
+      option.value = display.id;
+      option.textContent = display.label;
+      option.dataset.displayOption = "true";
+      select.append(option);
+    }
+  } catch {}
+  select.value = Array.from(select.options).some(function(option) { return option.value === chosen; }) ? chosen : "cursor";
+}
+
 function fillNotificationSettings(prefs) {
+  const reminderPrefs = prefs.reminders || {};
+  const eventSounds = prefs.eventSounds || {};
   document.getElementById("notify-enabled").checked = prefs.enabled !== false;
   document.getElementById("notify-shugo").checked = prefs.shugo !== false;
   document.getElementById("notify-invasion").checked = prefs.invasion !== false;
   document.getElementById("notify-abyss").checked = prefs.abyss !== false;
+  document.getElementById("notify-reminder-5m").checked = reminderPrefs.fiveMinutes !== false;
+  document.getElementById("notify-reminder-1m").checked = reminderPrefs.oneMinute !== false;
+  document.getElementById("notify-reminder-15s").checked = reminderPrefs.fifteenSeconds !== false;
+  document.getElementById("notify-sound-shugo").value = eventSounds.shugo || "inherit";
+  document.getElementById("notify-sound-invasion").value = eventSounds.invasion || "inherit";
+  document.getElementById("notify-sound-abyss").value = eventSounds.abyss || "inherit";
+  document.getElementById("notify-dnd").checked = prefs.doNotDisturb === true;
+  document.getElementById("popup-position").value = prefs.popupPosition || "top-right";
+  document.getElementById("popup-scale").value = String(prefs.popupScale || 100);
+  document.getElementById("popup-scale-value").textContent = String(prefs.popupScale || 100) + " %";
+  document.getElementById("popup-duration").value = String(prefs.popupDuration || 6);
+  void loadNotificationDisplays(prefs.popupDisplay || "cursor");
+  renderDndButton(prefs);
   document.getElementById("notify-quiet-enabled").checked = prefs.quietHoursEnabled === true;
   document.getElementById("notify-quiet-start").value = prefs.quietHoursStart || "22:00";
   document.getElementById("notify-quiet-end").value = prefs.quietHoursEnd || "08:00";
@@ -1490,23 +1682,33 @@ document.getElementById("tutorial-open-button").addEventListener("click", functi
 document.getElementById("notification-volume").addEventListener("input", function(event) {
   document.getElementById("volume-value").textContent = event.target.value + " %";
 });
+document.getElementById("popup-scale").addEventListener("input", function(event) {
+  document.getElementById("popup-scale-value").textContent = event.target.value + " %";
+});
 document.getElementById("notification-sound").addEventListener("change", function(event) {
   if (event.target.value === "custom" && !settings.notifications.customSoundFile) void chooseNotificationSound();
 });
+for (const id of ["shugo", "invasion", "abyss"]) {
+  document.getElementById("notify-sound-" + id).addEventListener("change", function(event) {
+    if (event.target.value === "custom" && !settings.notifications.customSoundFile) void chooseNotificationSound(id);
+  });
+}
 document.getElementById("notify-quiet-enabled").addEventListener("change", function(event) {
   document.getElementById("notify-quiet-start").disabled = !event.currentTarget.checked;
   document.getElementById("notify-quiet-end").disabled = !event.currentTarget.checked;
 });
-async function chooseNotificationSound() {
-  const result = await api.chooseNotificationSound();
+async function chooseNotificationSound(eventId) {
+  const result = await api.chooseNotificationSound(eventId);
   if (result.ok) {
     settings.notifications = result.notifications;
     fillNotificationSettings(settings.notifications);
   } else if (result.error) {
     document.getElementById("custom-sound-name").textContent = result.error;
-    document.getElementById("notification-sound").value = settings.notifications.sound || "bell";
+    if (eventId) document.getElementById("notify-sound-" + eventId).value = settings.notifications.eventSounds?.[eventId] || "inherit";
+    else document.getElementById("notification-sound").value = settings.notifications.sound || "bell";
   } else if (result.canceled) {
-    document.getElementById("notification-sound").value = settings.notifications.sound || "bell";
+    if (eventId) document.getElementById("notify-sound-" + eventId).value = settings.notifications.eventSounds?.[eventId] || "inherit";
+    else document.getElementById("notification-sound").value = settings.notifications.sound || "bell";
   }
 }
 document.getElementById("choose-sound-button").addEventListener("click", function() { void chooseNotificationSound(); });
@@ -1516,7 +1718,7 @@ document.getElementById("test-sound-button").addEventListener("click", function(
 });
 document.getElementById("settings-save-button").addEventListener("click", async function() {
   const prefs = currentNotificationPrefs();
-  if (prefs.sound === "custom" && !prefs.customSoundFile) {
+  if ((prefs.sound === "custom" || Object.values(prefs.eventSounds).includes("custom")) && !prefs.customSoundFile) {
     setNotice("Bitte zuerst eine Audiodatei auswählen.", "error");
     return;
   }
@@ -1527,10 +1729,18 @@ document.getElementById("settings-save-button").addEventListener("click", async 
   }
   settings = dashboardResult.settings;
   settings.notifications = await api.saveNotifications(prefs);
+  renderDndButton(settings.notifications);
   applyDashboardPreferences(settings.dashboard);
   document.getElementById("settings-dialog").close();
   setNotice("Benachrichtigungseinstellungen gespeichert.", "success");
 });
+document.getElementById("dnd-toggle-button").addEventListener("click", async function() {
+  const next = { ...settings.notifications, doNotDisturb: settings.notifications.doNotDisturb !== true };
+  settings.notifications = await api.saveNotifications(next);
+  renderDndButton(settings.notifications);
+  setNotice(t(language, settings.notifications.doNotDisturb ? "Nicht stören ist aktiv" : "Nicht stören ist deaktiviert"), "success");
+});
+document.getElementById("characters-refresh-all").addEventListener("click", function() { void refreshAllProfiles(); });
 
 for (const id of ["equipment-search", "equipment-grade-filter", "equipment-sort"]) {
   document.getElementById(id).addEventListener(id === "equipment-search" ? "input" : "change", function() {
@@ -1605,7 +1815,7 @@ document.getElementById("refresh-button").addEventListener("click", function() {
 document.getElementById("history-refresh-button").addEventListener("click", function() { void refreshProfile(false); });
 for (const tab of document.querySelectorAll(".view-tab")) {
   tab.addEventListener("click", function() {
-    const views = { dashboard: "dashboard-view", history: "history-view", compare: "compare-view", workspace: "workspace-view" };
+    const views = { dashboard: "dashboard-view", characters: "characters-view", history: "history-view", compare: "compare-view", workspace: "workspace-view" };
     for (const button of document.querySelectorAll(".view-tab")) {
       const active = button === tab;
       button.classList.toggle("active", active);
@@ -1613,6 +1823,7 @@ for (const tab of document.querySelectorAll(".view-tab")) {
     }
     for (const [viewName, id] of Object.entries(views)) document.getElementById(id).hidden = viewName !== tab.dataset.view;
     if (tab.dataset.view === "history") renderHistory(activeEntry());
+    if (tab.dataset.view === "characters") renderCharactersOverview();
     if (tab.dataset.view === "compare") renderProfileComparison();
     if (tab.dataset.view === "workspace") renderProfileWorkspace(false);
   });
@@ -1685,10 +1896,11 @@ api.onProfileUpdated(function(update) {
   if (!settings || !update?.entry) return;
   const index = settings.profiles.findIndex(function(entry) { return entry.id === update.profileId; });
   if (index >= 0) settings.profiles[index] = update.entry;
+  profileFetchStates.set(update.profileId, "success");
   showProfileChange(update);
+  renderProfiles();
   renderProfileComparison();
   if (update.profileId === activeProfileId) {
-    renderProfiles();
     if (update.entry.stats) renderStats(update.entry.stats, update.entry.fetchedAt, false);
     else renderHistory(update.entry);
   }

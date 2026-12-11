@@ -17,13 +17,22 @@ const supportedRegions = Object.keys(eventTimeZones);
 const soundExtensions = new Set([".wav", ".mp3", ".ogg"]);
 const maxSoundBytes = 10 * 1024 * 1024;
 const maxHistoryEntries = 365;
+const hourlyEventIntervalMs = 60 * 60_000;
 const defaults = {
   language: "de",
   profiles: [], activeProfileId: null,
   dashboard: { compact: false, showEquipment: true, showEvents: true, order: "profile-first" },
   overlay: { opacity: 0.9, width: 400, height: 172, positions: {} },
   obs: { enabled: false, profileId: null },
-  notifications: { enabled: true, shugo: true, invasion: true, abyss: true, quietHoursEnabled: false, quietHoursStart: "22:00", quietHoursEnd: "08:00", sound: "bell", volume: 65, customSoundFile: "", customSoundName: "" },
+  notifications: {
+    enabled: true, shugo: true, invasion: true, abyss: true,
+    reminders: { fiveMinutes: true, oneMinute: true, fifteenSeconds: true },
+    eventSounds: { shugo: "inherit", invasion: "inherit", abyss: "inherit" },
+    doNotDisturb: false,
+    popupPosition: "top-right", popupDisplay: "cursor", popupScale: 100, popupDuration: 6,
+    quietHoursEnabled: false, quietHoursStart: "22:00", quietHoursEnd: "08:00",
+    sound: "bell", volume: 65, customSoundFile: "", customSoundName: ""
+  },
   lastNotified: {}, tutorialCompleted: false
 };
 
@@ -171,12 +180,33 @@ function cleanClockTime(value, fallback) {
 
 function cleanNotifications(input) {
   const allowedSounds = new Set(["bell", "crystal", "deep", "off", "custom"]);
+  const allowedPositions = new Set(["top-right", "top-left", "bottom-right", "bottom-left", "top-center"]);
   const file = String(input?.customSoundFile || "");
+  const eventSounds = {};
+  for (const id of ["shugo", "invasion", "abyss"]) {
+    const sound = input?.eventSounds?.[id];
+    eventSounds[id] = sound === "inherit" || allowedSounds.has(sound) ? sound : "inherit";
+  }
+  const reminders = input?.reminders || {};
+  const duration = Number(input?.popupDuration);
+  const scale = Number(input?.popupScale);
+  const requestedDisplay = String(input?.popupDisplay || "cursor");
   return {
     enabled: input?.enabled !== false,
     shugo: input?.shugo !== false,
     invasion: input?.invasion !== false,
     abyss: input?.abyss !== false,
+    reminders: {
+      fiveMinutes: reminders.fiveMinutes !== false,
+      oneMinute: reminders.oneMinute !== false,
+      fifteenSeconds: reminders.fifteenSeconds !== false
+    },
+    eventSounds: eventSounds,
+    doNotDisturb: input?.doNotDisturb === true,
+    popupPosition: allowedPositions.has(input?.popupPosition) ? input.popupPosition : "top-right",
+    popupDisplay: requestedDisplay === "cursor" || requestedDisplay === "primary" || /^\d{1,20}$/.test(requestedDisplay) ? requestedDisplay : "cursor",
+    popupScale: Number.isFinite(scale) ? Math.min(140, Math.max(75, Math.round(scale))) : 100,
+    popupDuration: [4, 6, 8, 10, 15].includes(duration) ? duration : 6,
     quietHoursEnabled: input?.quietHoursEnabled === true,
     quietHoursStart: cleanClockTime(input?.quietHoursStart, defaults.notifications.quietHoursStart),
     quietHoursEnd: cleanClockTime(input?.quietHoursEnd, defaults.notifications.quietHoursEnd),
@@ -643,7 +673,7 @@ async function saveOverlaySettings(input) {
   return settings.overlay;
 }
 
-async function importNotificationSound() {
+async function importNotificationSound(eventId) {
   const settings = await readSettings();
   const result = await dialog.showOpenDialog({
     title: t(settings.language, "Benachrichtigungston auswählen"),
@@ -660,9 +690,11 @@ async function importNotificationSound() {
   const fileName = "custom-alert" + extension;
   await mkdir(folder, { recursive: true });
   await copyFile(source, join(folder, fileName));
-  settings.notifications.sound = "custom";
+  if (["shugo", "invasion", "abyss"].includes(eventId)) settings.notifications.eventSounds[eventId] = "custom";
+  else settings.notifications.sound = "custom";
   settings.notifications.customSoundFile = fileName;
   settings.notifications.customSoundName = basename(source).slice(0, 120);
+  settings.notifications = cleanNotifications(settings.notifications);
   await writeSettings(settings);
   return { ok: true, notifications: settings.notifications };
 }
@@ -685,13 +717,26 @@ async function loadNotificationSound() {
 function showNextEventPopup() {
   if (appIsQuitting || eventPopup || eventPopupQueue.length === 0) return;
   const alert = eventPopupQueue.shift();
-  const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
-  const width = 352;
-  const height = 108;
+  const popupSettings = cleanNotifications(alert.popup || defaults.notifications);
+  const displays = screen.getAllDisplays();
+  const display = popupSettings.popupDisplay === "primary"
+    ? screen.getPrimaryDisplay()
+    : popupSettings.popupDisplay === "cursor"
+      ? screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+      : displays.find(function(item) { return String(item.id) === popupSettings.popupDisplay; }) || screen.getPrimaryDisplay();
+  const { workArea } = display;
+  const scale = popupSettings.popupScale / 100;
+  const width = Math.round(352 * scale);
+  const height = Math.round(108 * scale);
+  const margin = 18;
+  const x = popupSettings.popupPosition.endsWith("left") ? workArea.x + margin
+    : popupSettings.popupPosition === "top-center" ? workArea.x + Math.round((workArea.width - width) / 2)
+      : workArea.x + workArea.width - width - margin;
+  const y = popupSettings.popupPosition.startsWith("bottom") ? workArea.y + workArea.height - height - margin : workArea.y + margin;
   const popup = new BrowserWindow({
     width, height,
-    x: workArea.x + workArea.width - width - 18,
-    y: workArea.y + 18,
+    x: Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - width)),
+    y: Math.max(workArea.y, Math.min(y, workArea.y + workArea.height - height)),
     show: false, frame: false, transparent: true, skipTaskbar: true,
     resizable: false, focusable: false, alwaysOnTop: true,
     webPreferences: {
@@ -711,32 +756,38 @@ function showNextEventPopup() {
   });
   void popup.loadFile(join(here, "event-popup.html")).then(function() {
     if (popup.isDestroyed() || appIsQuitting) return;
+    popup.webContents.setZoomFactor(scale);
     safeSend(popup, "events:alert", alert);
     popup.showInactive();
     dismissTimer = setTimeout(function() {
       if (!popup.isDestroyed()) popup.close();
-    }, 6500);
+    }, popupSettings.popupDuration * 1000);
   }).catch(function() {
     if (!popup.isDestroyed()) popup.destroy();
   });
 }
 
-function dispatchEventAlert(settings, id, startsAtMs) {
+function dispatchEventAlert(settings, id, startsAtMs, reminderSeconds) {
   const prefs = settings.notifications;
-  if (!prefs.enabled || !prefs[id] || isInQuietHours(prefs, new Date())) return;
+  if (!prefs.enabled || !prefs[id] || prefs.doNotDisturb || isInQuietHours(prefs, new Date())) return;
   const germanDetails = {
-    shugo: { title: "Shugo-Festival", body: "Das Shugo-Festival beginnt jetzt." },
-    invasion: { title: "Dimensionsüberfall", body: "Der Dimensionsüberfall beginnt jetzt." },
-    abyss: { title: "Abyss-Korridor", body: "Der Abyss-Korridor beginnt jetzt." }
+    shugo: { title: "Shugo-Festival", body: "Das Shugo-Festival beginnt jetzt.", reminder: "Das Shugo-Festival beginnt in {time}." },
+    invasion: { title: "Dimensionsüberfall", body: "Der Dimensionsüberfall beginnt jetzt.", reminder: "Der Dimensionsüberfall beginnt in {time}." },
+    abyss: { title: "Abyss-Korridor", body: "Der Abyss-Korridor beginnt jetzt.", reminder: "Der Abyss-Korridor beginnt in {time}." }
   }[id];
   if (!germanDetails) return;
+  const reminderLabel = t(settings.language, reminderSeconds === 300 ? "5 Minuten" : reminderSeconds === 60 ? "1 Minute" : "15 Sekunden");
   const details = {
     title: t(settings.language, germanDetails.title),
-    body: t(settings.language, germanDetails.body)
+    body: reminderSeconds ? t(settings.language, germanDetails.reminder, { time: reminderLabel }) : t(settings.language, germanDetails.body)
   };
+  const eventSound = prefs.eventSounds[id];
   eventPopupQueue.push({
     id, ...details, startsAtMs, language: settings.language,
-    kicker: t(settings.language, "Event beginnt"), sound: prefs.sound, volume: prefs.volume
+    kicker: reminderSeconds ? t(settings.language, "Erinnerung · {time}", { time: reminderLabel }) : t(settings.language, "Event beginnt"),
+    sound: eventSound && eventSound !== "inherit" ? eventSound : prefs.sound,
+    volume: prefs.volume,
+    popup: prefs
   });
   showNextEventPopup();
 }
@@ -769,12 +820,43 @@ async function checkEventAlerts() {
     let changed = false;
     for (const id of ["shugo", "invasion"]) {
       const event = schedule[id];
-      if (event.phase !== "active") continue;
-      const key = region + ":" + id;
-      if (settings.lastNotified[key] === event.startsAtMs) continue;
-      settings.lastNotified[key] = event.startsAtMs;
+      const nextStartMs = event.phase === "active" ? event.startsAtMs + hourlyEventIntervalMs : event.startsAtMs;
+      if (event.phase === "active") {
+        const key = region + ":" + id;
+        if (settings.lastNotified[key] !== event.startsAtMs) {
+          settings.lastNotified[key] = event.startsAtMs;
+          changed = true;
+          dispatchEventAlert(settings, id, event.startsAtMs);
+        }
+      }
+      const reminderChecks = [
+        [300, settings.notifications.reminders.fiveMinutes],
+        [60, settings.notifications.reminders.oneMinute],
+        [15, settings.notifications.reminders.fifteenSeconds]
+      ];
+      for (const [seconds, enabled] of reminderChecks) {
+        const alertAtMs = nextStartMs - seconds * 1000;
+        if (!enabled || nowMs < alertAtMs || nowMs - alertAtMs > 5000) continue;
+        const reminderKey = region + ":" + id + ":reminder-" + seconds;
+        if (settings.lastNotified[reminderKey] === nextStartMs) continue;
+        settings.lastNotified[reminderKey] = nextStartMs;
+        changed = true;
+        dispatchEventAlert(settings, id, nextStartMs, seconds);
+      }
+    }
+    const abyssNextStartMs = schedule.abyss.startsAtMs;
+    for (const [seconds, enabled] of [
+      [300, settings.notifications.reminders.fiveMinutes],
+      [60, settings.notifications.reminders.oneMinute],
+      [15, settings.notifications.reminders.fifteenSeconds]
+    ]) {
+      const alertAtMs = abyssNextStartMs - seconds * 1000;
+      if (!enabled || nowMs < alertAtMs || nowMs - alertAtMs > 5000) continue;
+      const reminderKey = region + ":abyss:reminder-" + seconds;
+      if (settings.lastNotified[reminderKey] === abyssNextStartMs) continue;
+      settings.lastNotified[reminderKey] = abyssNextStartMs;
       changed = true;
-      dispatchEventAlert(settings, id, event.startsAtMs);
+      dispatchEventAlert(settings, "abyss", abyssNextStartMs, seconds);
     }
     if (!regionChanged && previousEventSchedule) {
       const oldAbyssStart = previousEventSchedule.abyss.startsAtMs;
@@ -786,6 +868,10 @@ async function checkEventAlerts() {
           dispatchEventAlert(settings, "abyss", oldAbyssStart);
         }
       }
+    }
+    const cutoff = nowMs - 14 * 24 * 60 * 60_000;
+    for (const [key, value] of Object.entries(settings.lastNotified)) {
+      if (!Number.isFinite(value) || value < cutoff) { delete settings.lastNotified[key]; changed = true; }
     }
     if (changed) await writeSettings(settings);
     previousEventSchedule = schedule;
@@ -1066,18 +1152,38 @@ ipcMain.handle("notifications:save", async function(_event, input) {
   await writeSettings(settings);
   return settings.notifications;
 });
-ipcMain.handle("notifications:choose-sound", async function() { return importNotificationSound(); });
+ipcMain.handle("notifications:get-displays", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return [];
+  const settings = await readSettings();
+  const primaryId = String(screen.getPrimaryDisplay().id);
+  return screen.getAllDisplays().map(function(display, index) {
+    const area = display.workArea;
+    return {
+      id: String(display.id),
+      label: t(settings.language, "Bildschirm {number}", { number: index + 1 })
+        + (String(display.id) === primaryId ? " · " + t(settings.language, "Hauptbildschirm") : "")
+        + " · " + area.width + " × " + area.height
+    };
+  });
+});
+ipcMain.handle("notifications:choose-sound", async function(_event, eventId) {
+  const selectedEvent = ["shugo", "invasion", "abyss"].includes(eventId) ? eventId : "";
+  return importNotificationSound(selectedEvent);
+});
 ipcMain.handle("notifications:load-sound", async function() { return loadNotificationSound(); });
 ipcMain.handle("notifications:preview", async function(event, input) {
   if (event.sender !== mainWindow?.webContents) return false;
   const { language } = await readSettings();
-  const { sound, volume } = cleanNotifications(input);
+  const prefs = cleanNotifications(input);
+  const { volume } = prefs;
+  const sound = prefs.eventSounds.shugo !== "inherit" ? prefs.eventSounds.shugo : prefs.sound;
   if (eventPopup || eventPopupQueue.length) return false;
   eventPopupQueue.push({
     id: "shugo", language, sound, volume,
     kicker: t(language, "Vorschau der Eventmeldung"),
     title: t(language, "Shugo-Festival"),
-    body: t(language, "Diese Vorschau zeigt, wie ein Eventstart eingeblendet wird.")
+    body: t(language, "Diese Vorschau zeigt, wie ein Eventstart eingeblendet wird."),
+    popup: prefs
   });
   showNextEventPopup();
   return true;
