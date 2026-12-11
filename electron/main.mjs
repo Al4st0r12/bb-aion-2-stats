@@ -497,7 +497,7 @@ function createMainWindow() {
     title: "BB-AION 2 Stats", icon: iconPath,
     webPreferences: {
       preload: join(here, "preload.cjs"), contextIsolation: true,
-      nodeIntegration: false, sandbox: true, backgroundThrottling: false
+      nodeIntegration: false, sandbox: true, backgroundThrottling: true
     }
   });
   mainWindow.once("ready-to-show", function() { mainWindow?.show(); });
@@ -626,7 +626,7 @@ function openOverlay(profileId) {
       icon: iconPath,
       webPreferences: {
         preload: join(here, "preload.cjs"), contextIsolation: true,
-        nodeIntegration: false, sandbox: true, backgroundThrottling: false
+        nodeIntegration: false, sandbox: true, backgroundThrottling: true
       }
     });
     overlayWindows.set(entry.id, window);

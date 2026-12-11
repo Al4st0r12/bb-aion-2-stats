@@ -44,6 +44,13 @@ jobs:
           if (-not (Test-Path $notes)) { throw "Release notes not found: $notes" }
           Move-Item -LiteralPath $source -Destination $installer -Force
           Move-Item -LiteralPath $blockmapSource -Destination $blockmap -Force
+          $publishedInstaller = Split-Path -Leaf $installer
+          $manifestText = Get-Content -LiteralPath $updateManifest -Raw
+          $manifestText = $manifestText.Replace("BB-AION 2 Stats Setup $version.exe", $publishedInstaller)
+          if ($manifestText -notmatch "(?m)^\s+- url: $([regex]::Escape($publishedInstaller))$" -or $manifestText -notmatch "(?m)^path: $([regex]::Escape($publishedInstaller))$") {
+            throw "Update manifest does not point to the published installer: $publishedInstaller"
+          }
+          [System.IO.File]::WriteAllText((Resolve-Path $updateManifest), $manifestText, [System.Text.UTF8Encoding]::new($false))
           "installer=$installer" >> $env:GITHUB_OUTPUT
           "blockmap=$blockmap" >> $env:GITHUB_OUTPUT
           "update_manifest=$updateManifest" >> $env:GITHUB_OUTPUT

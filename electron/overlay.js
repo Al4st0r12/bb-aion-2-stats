@@ -10,6 +10,7 @@ let overlaySettings = null;
 let eventSchedule = null;
 let scheduleBusy = false;
 let toastTimer = null;
+let eventClockTimer = null;
 
 function applyUiLanguage(value) {
   language = normalizeLanguage(value);
@@ -112,6 +113,23 @@ function renderEventTimers() {
 
 function updateCompactLayout() { renderEventTimers(); }
 
+function stopEventClockTimer() {
+  if (eventClockTimer) clearInterval(eventClockTimer);
+  eventClockTimer = null;
+}
+
+function syncEventClockTimer() {
+  if (document.hidden) {
+    stopEventClockTimer();
+    return;
+  }
+  renderEventTimers();
+  if (!eventClockTimer) eventClockTimer = setInterval(renderEventTimers, 1000);
+}
+
+document.addEventListener("visibilitychange", syncEventClockTimer);
+window.addEventListener("pagehide", stopEventClockTimer);
+
 function showToast(alert) {
   const toast = document.getElementById("overlay-toast");
   toast.textContent = alert.title + " · " + alert.body;
@@ -171,6 +189,6 @@ async function initialize() {
   renderProfile(result.entry);
   await loadEventSchedule();
   updateCompactLayout();
-  setInterval(renderEventTimers, 1000);
+  syncEventClockTimer();
 }
 void initialize();

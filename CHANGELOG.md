@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.7.6 – Speicherschonendes Hintergrundverhalten
+
+- Begrenzt den Cache für Charakter- und Itembilder auf geschätzt 24 MiB und höchstens 48 Bilder; abgelaufene Einträge werden entfernt.
+- Drosselt die Darstellung von Hauptfenster und Kompaktfenster, wenn sie verborgen sind, statt sie im Hintergrund fortlaufend mit voller Bildrate zu rendern.
+- Pausiert reine Anzeige-Timer für Event-Countdowns und Datenfrische bei verborgenen Fenstern. Profilaktualisierungen und Eventbenachrichtigungen laufen weiter.
+
 ## 1.7.5 – Profil-Dialog-Hotfix
 
 - Die Windows-Standardabfrage beim Löschen eines gespeicherten Profils durch einen Dialog im BB-AION-2-Stats-Design ersetzt.

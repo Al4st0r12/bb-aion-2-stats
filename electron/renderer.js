@@ -51,6 +51,8 @@ let updatePromptDismissedVersion = "";
 const profileRefreshTimers = new Map();
 const backgroundRefreshIds = new Set();
 const profileFetchStates = new Map();
+let eventClockTimer = null;
+let freshnessTimer = null;
 
 function applyUiLanguage(value) {
   language = normalizeLanguage(value);
@@ -103,6 +105,31 @@ function renderFreshness() {
     date: historyDateFormat.format(new Date(fetchedAt)), minutes: refreshMinutes
   });
 }
+
+function stopVisibleDashboardTimers() {
+  if (eventClockTimer) clearInterval(eventClockTimer);
+  if (freshnessTimer) clearInterval(freshnessTimer);
+  eventClockTimer = null;
+  freshnessTimer = null;
+}
+
+function syncVisibleDashboardTimers() {
+  if (document.hidden) {
+    stopVisibleDashboardTimers();
+    return;
+  }
+  if (!eventClockTimer) {
+    updateEventClocks();
+    eventClockTimer = setInterval(updateEventClocks, 1000);
+  }
+  if (!freshnessTimer) {
+    renderFreshness();
+    freshnessTimer = setInterval(renderFreshness, 30_000);
+  }
+}
+
+document.addEventListener("visibilitychange", syncVisibleDashboardTimers);
+window.addEventListener("pagehide", stopVisibleDashboardTimers);
 
 function setNotice(text, tone) {
   message.textContent = text;
@@ -2243,8 +2270,7 @@ async function initialize() {
       else renderHistory(current);
     }).catch(function() {});
   }
-  setInterval(updateEventClocks, 1000);
-  setInterval(renderFreshness, 30_000);
+  syncVisibleDashboardTimers();
   if (nameField.value.trim()) {
     if (localizedRefresh) void localizedRefresh.finally(function() { if (nameField.value.trim()) void refreshProfile(false); });
     else void refreshProfile(false);

@@ -1,8 +1,37 @@
 const CACHE_TTL_MS = 30 * 60_000;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_IMAGE_CACHE_BYTES = 24 * 1024 * 1024;
+const MAX_CACHED_IMAGES = 48;
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
-const imageCache = new Map<string, { expiresAt: number; dataUri: string }>();
+const imageCache = new Map<string, { expiresAt: number; dataUri: string; memoryBytes: number }>();
 const inFlight = new Map<string, Promise<string>>();
+let imageCacheBytes = 0;
+
+function removeCachedImage(url: string): void {
+	const cached = imageCache.get(url);
+	if (!cached) return;
+	imageCache.delete(url);
+	imageCacheBytes = Math.max(0, imageCacheBytes - cached.memoryBytes);
+}
+
+function pruneExpiredImages(now: number): void {
+	for (const [url, cached] of imageCache) {
+		if (cached.expiresAt <= now) removeCachedImage(url);
+	}
+}
+
+function cacheImage(url: string, dataUri: string, now: number): void {
+	const memoryBytes = dataUri.length * 2;
+	if (memoryBytes > MAX_IMAGE_CACHE_BYTES) return;
+	removeCachedImage(url);
+	while (imageCache.size >= MAX_CACHED_IMAGES || imageCacheBytes + memoryBytes > MAX_IMAGE_CACHE_BYTES) {
+		const oldest = imageCache.entries().next().value;
+		if (!oldest) break;
+		removeCachedImage(oldest[0]);
+	}
+	imageCache.set(url, { expiresAt: now + CACHE_TTL_MS, dataUri, memoryBytes });
+	imageCacheBytes += memoryBytes;
+}
 
 function isAllowedHost(hostname: string): boolean {
 	return hostname === "profileimg.plaync.com" || hostname.endsWith(".playnccdn.com");
@@ -52,15 +81,22 @@ export async function getProfileImageDataUri(rawUrl: string): Promise<string> {
 		throw new Error("Die Profilbild-Adresse ist nicht als AION-2-Adresse zugelassen.");
 	}
 	const key = url.href;
+	const now = Date.now();
+	pruneExpiredImages(now);
 	const cached = imageCache.get(key);
-	if (cached && cached.expiresAt > Date.now()) return cached.dataUri;
+	if (cached) {
+		imageCache.delete(key);
+		imageCache.set(key, cached);
+		return cached.dataUri;
+	}
 	const pending = inFlight.get(key);
 	if (pending) return pending;
 
 	const request = downloadProfileImage(key)
 		.then((dataUri) => {
-			imageCache.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, dataUri });
-			if (imageCache.size > 64) imageCache.delete(imageCache.keys().next().value!);
+			const cachedAt = Date.now();
+			pruneExpiredImages(cachedAt);
+			cacheImage(key, dataUri, cachedAt);
 			return dataUri;
 		})
 		.finally(() => inFlight.delete(key));
