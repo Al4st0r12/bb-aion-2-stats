@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.7.9 – Sieben zusätzliche Sprachen
+
+- Französisch, Spanisch, Italienisch, Polnisch, brasilianisches Portugiesisch, Koreanisch und Japanisch zur Sprachauswahl hinzugefügt.
+- Dashboard, Kompaktfenster, OBS, Eventmeldungen und HTML-Berichte übernehmen die gewählte Sprache und deren Zahlen- und Datumsformate.
+- Die sieben neuen Oberflächensprachen verwenden englische Charakter- und Itemtexte vom Profildienst.
+
 ## 1.7.8 – Charakterverlauf, Eventmeldungen und OBS
 
 - Im Charakterverlauf springen „Gestern“ und „Vor 7 Tagen“ zum letzten gespeicherten Stand bis zum Ende des jeweiligen Tages. Ausrüstungsänderungen, Kampfkraft und Item-Level werden mit dem aktuellen gespeicherten Stand verglichen.

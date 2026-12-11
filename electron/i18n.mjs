@@ -1,4 +1,18 @@
+import { translations } from "./translations.mjs";
+
 const english = {
+  "Die Oberfläche folgt der gewählten Sprache. Profildaten und Itemnamen stehen auf Deutsch oder Englisch zur Verfügung.": "The interface uses the selected language. Profile data and item names are available in German or English.",
+  "Sprache gespeichert.": "Language saved.",
+  "gerade eben": "just now",
+  "GRAU": "GRAY",
+  "GRÜN": "GREEN",
+  "BLAU": "BLUE",
+  "GOLD": "GOLD",
+  "Arkana": "Arcana",
+  "{count} KARTE": "{count} CARD",
+  "{count} KARTEN": "{count} CARDS",
+  "Nächster Schritt:": "Next step:",
+  "{count} T": "{count} d",
   "Gestern": "Yesterday",
   "Vor 7 Tagen": "7 days ago",
   "In OBS anzeigen": "Show in OBS",
@@ -731,52 +745,67 @@ const english = {
   ,"Vorwarnungen und Eventstarts folgen dem hinterlegten Zeitplan. Spontane Änderungen werden nicht live abgerufen.": "Reminders and event alerts follow the configured schedule. Spontaneous changes are not fetched live."
 };
 
+const locales = Object.freeze({
+  de: "de-DE", en: "en-US", fr: "fr-FR", es: "es-ES", it: "it-IT", pl: "pl-PL",
+  "pt-BR": "pt-BR", ko: "ko-KR", ja: "ja-JP"
+});
+
 export function normalizeLanguage(value) {
-  return value === "en" ? "en" : "de";
+  return typeof value === "string" && Object.hasOwn(locales, value) ? value : "de";
+}
+
+export function localeTag(language) {
+  return locales[normalizeLanguage(language)];
+}
+
+export function profileLanguage(language) {
+  return normalizeLanguage(language) === "de" ? "de" : "en";
 }
 
 export function apiLocale(language) {
-  return normalizeLanguage(language) === "en" ? "en-US" : "de-DE";
+  return localeTag(profileLanguage(language));
+}
+
+const dictionaries = { en: english, ...translations };
+const templateKeys = [...new Set(Object.values(dictionaries).flatMap(Object.keys))]
+  .filter(source => source.includes("{"))
+  .sort((left, right) => right.length - left.length);
+const templateEntries = templateKeys.map(function(source) {
+  const keys = [];
+  const expression = new RegExp("^" + source.split(/(\{\w+\})/g).map(function(part) {
+    const match = /^\{(\w+)\}$/.exec(part);
+    if (match) { keys.push(match[1]); return "(.+?)"; }
+    return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }).join("") + "$");
+  return { source, expression, keys };
+});
+
+function fillTemplate(text, values) {
+  return text.replace(/\{(\w+)\}/g, (_match, key) => String(values[key] ?? ""));
 }
 
 export function t(language, germanText, values = {}) {
-  const lang = normalizeLanguage(language);
-  let result = germanText;
-  if (lang === "en") {
-    result = english[germanText] || translateTemplate(germanText) || germanText;
+  const dictionary = dictionaries[normalizeLanguage(language)];
+  const getTranslation = source => (Object.hasOwn(dictionary ?? {}, source) ? dictionary[source] : null)
+    ?? (dictionary && Object.hasOwn(english, source) ? english[source] : null);
+  const exact = getTranslation(germanText);
+  if (exact) return fillTemplate(exact, values);
+  if (dictionary) {
+    for (const { source, expression, keys } of templateEntries) {
+      const match = expression.exec(germanText);
+      if (!match) continue;
+      const translated = getTranslation(source);
+      if (translated) return fillTemplate(translated, Object.fromEntries(keys.map((key, index) => [key, match[index + 1]])));
+    }
   }
-  return result.replace(/\{(\w+)\}/g, function(_match, key) {
-    return values[key] === undefined || values[key] === null ? "" : String(values[key]);
-  });
-}
-
-const templateEntries = Object.entries(english).filter(([source]) => source.includes("{"))
-  .sort(([left], [right]) => right.length - left.length);
-
-function translateTemplate(source) {
-  for (const [pattern, translation] of templateEntries) {
-    const names = [];
-    const expression = new RegExp("^" + pattern.split(/(\{\w+\})/g).map(function(part) {
-      const match = /^\{(\w+)\}$/.exec(part);
-      if (match) { names.push(match[1]); return "(.+?)"; }
-      return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    }).join("") + "$");
-    const match = expression.exec(source);
-    if (!match) continue;
-    let result = translation;
-    names.forEach(function(name, index) { result = result.replace("{" + name + "}", match[index + 1]); });
-    return result;
-  }
-  return null;
+  return fillTemplate(germanText, values);
 }
 
 export function regionLabel(region, language) {
   const values = {
-    eu: ["EUROPA", "EUROPE"], nae: ["NA OST", "NA EAST"], naw: ["NA WEST", "NA WEST"],
-    la: ["SÜDAMERIKA", "SOUTH AMERICA"], as: ["ASIEN", "ASIA"]
+    eu: "EUROPA", nae: "NA OST", naw: "NA WEST", la: "SÜDAMERIKA", as: "ASIEN"
   };
-  const pair = values[region] || values.eu;
-  return normalizeLanguage(language) === "en" ? pair[1] : pair[0];
+  return t(language, values[region] || values.eu);
 }
 
 const originalText = new WeakMap();

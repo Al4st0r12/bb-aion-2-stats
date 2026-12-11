@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { lookupCharacter, lookupEquipmentDetails } from "../build/aion2-api.js";
 import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
-import { normalizeLanguage, t } from "./i18n.mjs";
+import { normalizeLanguage, profileLanguage, t } from "./i18n.mjs";
 import { cleanObsDisplay, createObsServer, OBS_HOST, OBS_PORT, obsBrowserUrl } from "./obs-server.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -1041,11 +1041,11 @@ ipcMain.handle("profile:lookup", async function(_event, input) {
   const profile = cleanProfile(input?.profile || entry.profile);
   if (!profile.name) return { ok: false, error: "Bitte zuerst einen Charakternamen eintragen.", lastStats: entry.stats, lastFetchedAt: entry.fetchedAt };
   try {
-    const result = await lookupCharacter(profile.name, profile.server, profile.region, settings.language);
+    const result = await lookupCharacter(profile.name, profile.server, profile.region, profileLanguage(settings.language));
     let commitError = "";
     const committed = await mutateSettings(function(latestSettings) {
       const latestEntry = getEntry(latestSettings, profileId);
-      if (latestSettings.language !== result.stats.language) {
+      if (profileLanguage(latestSettings.language) !== result.stats.language) {
         commitError = "Die Programmsprache wurde geändert. Bitte den Profilabruf erneut starten.";
         return null;
       }
@@ -1081,7 +1081,7 @@ ipcMain.handle("profile:lookup", async function(_event, input) {
 ipcMain.handle("profiles:refresh-localized", async function(event) {
   if (event.sender !== mainWindow?.webContents) return { ok: false, updated: 0 };
   const initialSettings = await readSettings();
-  const language = initialSettings.language;
+  const language = profileLanguage(initialSettings.language);
   let updated = 0;
   for (let index = 0; index < initialSettings.profiles.length; index += 1) {
     const candidate = initialSettings.profiles[index];
@@ -1090,7 +1090,7 @@ ipcMain.handle("profiles:refresh-localized", async function(event) {
       const result = await lookupCharacter(candidate.profile.name, candidate.profile.server, candidate.profile.region, language);
       let languageWasChanged = false;
       const latestEntry = await mutateSettings(function(latestSettings) {
-        if (latestSettings.language !== language) { languageWasChanged = true; return null; }
+        if (profileLanguage(latestSettings.language) !== language) { languageWasChanged = true; return null; }
         const currentEntry = getEntry(latestSettings, candidate.id);
         if (!currentEntry || profileIdentity(currentEntry.profile) !== profileIdentity(candidate.profile)) return null;
         currentEntry.stats = result.stats;

@@ -1,4 +1,4 @@
-import { applyStaticTranslations, normalizeLanguage, t } from "./i18n.mjs";
+import { applyStaticTranslations, localeTag, normalizeLanguage, t } from "./i18n.mjs";
 
 const profileId = new URLSearchParams(window.location.search).get("profileId") || "";
 let language = "de";
@@ -6,8 +6,8 @@ let state = null;
 let eventSchedule = null;
 let requestBusy = false;
 let retryAt = 0;
-const numberFormat = () => new Intl.NumberFormat(language === "en" ? "en-US" : "de-DE");
-const timeFormat = () => new Intl.DateTimeFormat(language === "en" ? "en-US" : "de-DE", { hour: "2-digit", minute: "2-digit" });
+const numberFormat = () => new Intl.NumberFormat(localeTag(language));
+const timeFormat = () => new Intl.DateTimeFormat(localeTag(language), { hour: "2-digit", minute: "2-digit" });
 
 function applyLanguage(value) {
   language = normalizeLanguage(value);
@@ -34,7 +34,7 @@ function countdown(seconds) {
   const hours = Math.floor((total % 86_400) / 3_600);
   const minutes = Math.floor((total % 3_600) / 60);
   const rest = total % 60;
-  if (days) return days + "T " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+  if (days) return t(language, "{count} T", { count: days }) + " " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
   if (hours) return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
   return String(minutes).padStart(2, "0") + ":" + String(rest).padStart(2, "0");
 }
@@ -47,7 +47,7 @@ function renderProfile(profile) {
   document.getElementById("obs-meta").textContent = [profile.className, profile.level ? "Level " + profile.level : ""].filter(Boolean).join(" · ") || "AION 2";
   document.getElementById("obs-combat").textContent = Number.isFinite(profile.combatPower) ? numberFormat().format(profile.combatPower) : "—";
   document.getElementById("obs-gear").textContent = Number.isFinite(profile.gearScore) ? numberFormat().format(profile.gearScore) : "—";
-  document.getElementById("obs-server").textContent = "SERVER · " + String(profile.serverName || "—").toLocaleUpperCase(language === "en" ? "en-US" : "de-DE");
+  document.getElementById("obs-server").textContent = "SERVER · " + String(profile.serverName || "—").toLocaleUpperCase(localeTag(language));
   document.getElementById("obs-updated").textContent = "ABRUF · " + (Number.isFinite(profile.fetchedAt) ? timeFormat().format(new Date(profile.fetchedAt)) : "—");
   const avatar = document.getElementById("obs-avatar");
   avatar.onerror = function() {

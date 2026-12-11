@@ -1,4 +1,4 @@
-import { applyStaticTranslations, normalizeLanguage } from "./i18n.mjs";
+import { applyStaticTranslations, localeTag, normalizeLanguage, t } from "./i18n.mjs";
 
 const api = window.bbAionStats;
 const profileId = new URLSearchParams(window.location.search).get("profileId") || "";
@@ -14,7 +14,7 @@ let eventClockTimer = null;
 
 function applyUiLanguage(value) {
   language = normalizeLanguage(value);
-  const locale = language === "en" ? "en-US" : "de-DE";
+  const locale = localeTag(language);
   numberFormat = new Intl.NumberFormat(locale);
   timeFormat = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
   applyStaticTranslations(document, language);
@@ -74,7 +74,7 @@ function countdown(seconds) {
   const hours = Math.floor((total % 86_400) / 3_600);
   const minutes = Math.floor((total % 3_600) / 60);
   const rest = total % 60;
-  if (days) return days + "T " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+  if (days) return t(language, "{count} T", { count: days }) + " " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
   if (hours) return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
   return String(minutes).padStart(2, "0") + ":" + String(rest).padStart(2, "0");
 }

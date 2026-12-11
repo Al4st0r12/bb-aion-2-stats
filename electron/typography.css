@@ -9,3 +9,11 @@
 :root {
   --app-font: Inter, "Segoe UI", Arial, sans-serif;
 }
+
+:root:lang(ko) {
+  --app-font: Inter, "Malgun Gothic", "Segoe UI", sans-serif;
+}
+
+:root:lang(ja) {
+  --app-font: Inter, "Yu Gothic UI", Meiryo, "Segoe UI", sans-serif;
+}

@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { normalizeLanguage } from "./i18n.mjs";
 
 export const OBS_HOST = "127.0.0.1";
 export const OBS_PORT = 48921;
@@ -16,6 +17,7 @@ const staticFiles = new Map([
   ["/obs.css", ["electron", "obs.css"]],
   ["/obs.js", ["electron", "obs.js"]],
   ["/i18n.mjs", ["electron", "i18n.mjs"]],
+  ["/translations.mjs", ["electron", "translations.mjs"]],
   ["/typography.css", ["electron", "typography.css"]],
   ["/compact-typography.css", ["electron", "compact-typography.css"]],
   ["/assets/fonts/Inter.ttf", ["assets", "fonts", "Inter.ttf"]],
@@ -159,7 +161,7 @@ export function createObsServer(options) {
           schedule = safeEventSchedule(await getEventSchedule(entry.profile?.region || "eu"));
         } catch {}
         sendJson(response, 200, {
-          language: settings.language === "en" ? "en" : "de",
+          language: normalizeLanguage(settings.language),
           profile: safeProfile(entry),
           events: schedule,
           display: cleanObsDisplay(settings.obs.display),

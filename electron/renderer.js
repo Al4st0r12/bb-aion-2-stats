@@ -1,4 +1,4 @@
-import { applyStaticTranslations, normalizeLanguage, t } from "./i18n.mjs";
+import { applyStaticTranslations, localeTag, normalizeLanguage, profileLanguage, t } from "./i18n.mjs";
 
 const api = window.bbAionStats;
 const form = document.getElementById("profile-form");
@@ -13,6 +13,7 @@ const profileState = document.getElementById("character-state");
 let language = "de";
 let numberFormat = new Intl.NumberFormat("de-DE");
 let historyDateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
+let relativeTimeFormat = new Intl.RelativeTimeFormat("de-DE", { numeric: "auto", style: "short" });
 const classIcons = {
   assassin: "class_icon_assassin.png", assassine: "class_icon_assassin.png",
   chanter: "class_icon_chanter.png", kantor: "class_icon_chanter.png",
@@ -69,9 +70,10 @@ let freshnessTimer = null;
 
 function applyUiLanguage(value) {
   language = normalizeLanguage(value);
-  const locale = language === "en" ? "en-US" : "de-DE";
+  const locale = localeTag(language);
   numberFormat = new Intl.NumberFormat(locale);
   historyDateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+  relativeTimeFormat = new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "short" });
   applyStaticTranslations(document, language);
   const selector = document.getElementById("app-language");
   if (selector) selector.value = language;
@@ -96,22 +98,23 @@ function renderFreshness() {
   const entry = activeEntry();
   const fetchedAt = Number(entry?.fetchedAt);
   if (!Number.isFinite(fetchedAt) || fetchedAt <= 0) {
-    element.textContent = t(language, "Datenstand · noch kein Abruf").toLocaleUpperCase(language === "en" ? "en-US" : "de-DE");
+    element.textContent = t(language, "Datenstand · noch kein Abruf").toLocaleUpperCase(localeTag(language));
     element.dataset.freshness = "unknown";
     element.title = "Für dieses Profil liegt noch kein erfolgreicher Abruf vor.";
     return;
   }
   const ageMs = Math.max(0, Date.now() - fetchedAt);
   const minutes = Math.floor(ageMs / 60_000);
-  const age = language === "en"
-    ? minutes < 1 ? "just now" : minutes < 60 ? minutes + " min ago" : minutes < 1440 ? Math.floor(minutes / 60) + " hr ago" : Math.floor(minutes / 1440) + " days ago"
-    : minutes < 1 ? "gerade eben" : minutes < 60 ? "vor " + minutes + " Min." : minutes < 1440 ? "vor " + Math.floor(minutes / 60) + " Std." : "vor " + Math.floor(minutes / 1440) + " Tagen";
+  let age = t(language, "gerade eben");
+  if (minutes >= 1440) age = relativeTimeFormat.format(-Math.floor(minutes / 1440), "day");
+  else if (minutes >= 60) age = relativeTimeFormat.format(-Math.floor(minutes / 60), "hour");
+  else if (minutes >= 1) age = relativeTimeFormat.format(-minutes, "minute");
   const refreshMinutes = Math.max(1, Number(entry.profile?.refreshMinutes) || 5);
   const stale = ageMs > refreshMinutes * 2 * 60_000;
   const failed = Boolean(activeLookupError);
   element.dataset.freshness = failed ? "error" : stale ? "stale" : "fresh";
   const freshnessLabel = failed ? "Gespeicherter Stand" : stale ? "Datenstand veraltet" : "Letzter Abruf";
-  element.textContent = t(language, freshnessLabel).toLocaleUpperCase(language === "en" ? "en-US" : "de-DE") + " · " + age;
+  element.textContent = t(language, freshnessLabel).toLocaleUpperCase(localeTag(language)) + " · " + age;
   const lead = failed ? t(language, "Der Abruf ist fehlgeschlagen. Angezeigt werden die lokal gespeicherten Werte des letzten erfolgreichen Abrufs. ")
     : stale ? t(language, "Der erfolgreiche Abruf liegt länger als zwei Aktualisierungsintervalle zurück. ") : "";
   element.title = lead + t(language, "Letzter erfolgreicher Abruf: {date}. Automatische Aktualisierung: alle {minutes} Min.", {
@@ -289,12 +292,9 @@ function equipmentRarityColor(value) {
 
 function equipmentRarityColorName(color) {
   const names = {
-    common: language === "en" ? "GRAY" : "GRAU",
-    green: language === "en" ? "GREEN" : "GRÜN",
-    blue: language === "en" ? "BLUE" : "BLAU",
-    gold: language === "en" ? "GOLD" : "GOLD"
+    common: "GRAU", green: "GRÜN", blue: "BLAU", gold: "GOLD"
   };
-  return names[color] || "";
+  return t(language, names[color] || "");
 }
 
 function arcanaSlotNumber(item) {
@@ -313,7 +313,7 @@ function localizedEquipmentSlot(value) {
   const raw = String(value || "").trim();
   const key = raw.toLocaleLowerCase().replace(/[\s_-]/g, "");
   const arcana = key.match(/^arcana(\d*)$/);
-  if (arcana) return (language === "en" ? "Arcana" : "Arkana") + (arcana[1] ? " " + arcana[1] : "");
+  if (arcana) return t(language, "Arkana") + (arcana[1] ? " " + arcana[1] : "");
   return equipmentSlotNames[key] || raw || "Ausrüstung";
 }
 
@@ -363,12 +363,12 @@ function renderEquipment(stats) {
   }
   gradeFilter.value = grades.some(function(entry) { return entry[0] === previousGrade; }) ? previousGrade : "";
 
-  const search = document.getElementById("equipment-search").value.trim().toLocaleLowerCase(language === "en" ? "en-US" : "de-DE");
+  const search = document.getElementById("equipment-search").value.trim().toLocaleLowerCase(localeTag(language));
   const selectedGrade = gradeFilter.value;
   const rank = { common: 1, normal: 1, uncommon: 2, rare: 3, heroic: 4, epic: 5, legend: 5, legendary: 6, unique: 7, mythic: 8 };
-  const collator = new Intl.Collator(language === "en" ? "en-US" : "de-DE", { numeric: true, sensitivity: "base" });
+  const collator = new Intl.Collator(localeTag(language), { numeric: true, sensitivity: "base" });
   const filtered = items.filter(function(item) {
-    const searchable = [item.name, localizedEquipmentSlot(item.slotPosName), item.grade].filter(Boolean).join(" ").toLocaleLowerCase(language === "en" ? "en-US" : "de-DE");
+    const searchable = [item.name, localizedEquipmentSlot(item.slotPosName), t(language, localizedEquipmentSlot(item.slotPosName)), item.grade].filter(Boolean).join(" ").toLocaleLowerCase(localeTag(language));
     return (!search || searchable.includes(search)) && (!selectedGrade || gradeKey(item.grade) === selectedGrade);
   });
   const sortBy = document.getElementById("equipment-sort").value;
@@ -394,9 +394,9 @@ function renderEquipment(stats) {
     return arcanaSlotNumber(left) - arcanaSlotNumber(right);
   });
   arcanaPanel.hidden = false;
-  arcanaCount.textContent = language === "en"
-    ? arcanaItems.length + (arcanaItems.length === 1 ? " CARD" : " CARDS")
-    : arcanaItems.length + (arcanaItems.length === 1 ? " KARTE" : " KARTEN");
+  arcanaCount.textContent = t(language, arcanaItems.length === 1 ? "{count} KARTE" : "{count} KARTEN", {
+    count: numberFormat.format(arcanaItems.length)
+  });
   arcanaEmpty.hidden = filteredArcana.length > 0;
   if (!arcanaItems.length) {
     arcanaEmpty.textContent = t(language, "Keine Arkana in den Profildaten gefunden.");
@@ -420,7 +420,7 @@ function createEquipmentTile(item, arcana) {
     tile.className = "equipment-item grade-" + gradeKey(item.grade) + (color ? " rarity-" + color : "") + (arcana ? " arcana-item" : "");
     tile.disabled = !Number.isSafeInteger(item.slotPos) || !item.id;
     const slotLabel = arcana
-      ? (language === "en" ? "Arcana " : "Arkana ") + arcanaSlotNumber(item)
+      ? t(language, "Arkana") + " " + arcanaSlotNumber(item)
       : localizedEquipmentSlot(item.slotPosName);
     const colorLabel = equipmentRarityColorName(color);
     const gradeLabel = String(item.grade || "").trim();
@@ -468,7 +468,7 @@ function createEquipmentTile(item, arcana) {
       }
       const meta = document.createElement("span");
       meta.className = "equipment-item-meta";
-      meta.textContent = item.enchantLevel > 0 ? "+" + item.enchantLevel : (language === "en" ? "No enhancement" : "Ohne Verstärkung");
+      meta.textContent = item.enchantLevel > 0 ? "+" + item.enchantLevel : t(language, "Ohne Verstärkung");
       copy.append(slot, name, badge, meta);
     } else {
       const meta = document.createElement("span");
@@ -1645,7 +1645,7 @@ function actionableLookupMessage(result) {
   const hint = nextSteps[result?.issue];
   const includeHint = hint && !germanDetails.toLocaleLowerCase().includes(hint.toLocaleLowerCase());
   const details = t(language, germanDetails);
-  return includeHint ? details + (language === "en" ? " Next step: " : " Nächster Schritt: ") + t(language, hint) : details;
+  return includeHint ? details + " " + t(language, "Nächster Schritt:") + " " + t(language, hint) : details;
 }
 
 async function refreshProfile(showValidation) {
@@ -1762,13 +1762,13 @@ function countdown(seconds) {
   const hours = Math.floor((total % 86_400) / 3_600);
   const minutes = Math.floor((total % 3_600) / 60);
   const rest = total % 60;
-  if (days) return days + "T " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+  if (days) return t(language, "{count} T", { count: days }) + " " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
   if (hours) return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
   return String(minutes).padStart(2, "0") + ":" + String(rest).padStart(2, "0");
 }
 
 function timeInRegion(milliseconds) {
-  return new Intl.DateTimeFormat(language === "en" ? "en-US" : "de-DE", {
+  return new Intl.DateTimeFormat(localeTag(language), {
     timeZone: eventSchedule.timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
   }).format(new Date(milliseconds)).replace(".", "");
 }
@@ -2062,6 +2062,7 @@ function refreshLocaleViews() {
 
 document.getElementById("app-language").addEventListener("change", async function(event) {
   const selector = event.currentTarget;
+  const previousProfileLanguage = profileLanguage(language);
   selector.disabled = true;
   try {
     const result = await api.saveLanguage(selector.value);
@@ -2074,6 +2075,10 @@ document.getElementById("app-language").addEventListener("change", async functio
     applyUiLanguage(settings.language);
     refreshLocaleViews();
     renderUpdateState(await api.loadUpdateState());
+    if (previousProfileLanguage === profileLanguage(language)) {
+      setNotice("Sprache gespeichert.", "success");
+      return;
+    }
     setNotice("Sprache gespeichert. Öffentliche Profildaten werden in der gewählten Sprache aktualisiert …", "success");
   } catch {
     selector.value = language;
@@ -2381,7 +2386,7 @@ async function exportHistoryReport(button) {
 <section class="section"><h3>Veränderungen im Verlauf</h3>${historyRows ? `<table><thead><tr><th>Zeitpunkt</th><th>Kampfkraft</th><th>Item-Level</th><th>Änderung</th></tr></thead><tbody>${historyRows}</tbody></table>` : `<p class="empty">Noch keine Verlaufsstände gespeichert.</p>`}</section>
 <section class="section"><h3>Ausrüstungsvergleich · <span>${htmlEscape(baseline ? formatHistoryTime(baseline.at) : "Vergleichsstand")}</span></h3><table><thead><tr><th>Platz / Änderung</th><th>Vorher</th><th>Aktuell</th></tr></thead><tbody>${changeRows}</tbody></table></section>
 <section class="section"><h3>Aktuell ausgerüstete Items</h3>${equipmentRows ? `<table><thead><tr><th>Ausrüstungsplatz</th><th>Item</th><th>Verstärkung / Seltenheit</th><th>Itemwerte</th></tr></thead><tbody>${equipmentRows}</tbody></table>` : `<p class="empty">Der öffentliche Profildienst hat aktuell keine Ausrüstung geliefert.</p>`}</section>
-<footer class="footer">${logo ? `<img src="${logo}" alt="BB-Aion 2 Stats">` : ""}<div><div class="footer-brand">Erstellt mit BB-AION 2 Stats</div><a href="https://bbaion.nightclubcity.de/">bbaion.nightclubcity.de ↗</a></div><div class="footer-time">Bericht erstellt<br>${htmlEscape(new Date().toLocaleString(language === "en" ? "en-US" : "de-DE"))}</div></footer></main></body></html>`;
+<footer class="footer">${logo ? `<img src="${logo}" alt="BB-Aion 2 Stats">` : ""}<div><div class="footer-brand">Erstellt mit BB-AION 2 Stats</div><a href="https://bbaion.nightclubcity.de/">bbaion.nightclubcity.de ↗</a></div><div class="footer-time">Bericht erstellt<br>${htmlEscape(new Date().toLocaleString(localeTag(language)))}</div></footer></main></body></html>`;
     const reportDocument = new DOMParser().parseFromString(html, "text/html");
     applyStaticTranslations(reportDocument, language);
     const localizedHtml = "<!doctype html>\n" + reportDocument.documentElement.outerHTML;
@@ -2511,7 +2516,7 @@ async function initialize() {
   renderUpdateState(await api.loadUpdateState());
   await loadEventSchedule();
   const needsLocaleRefresh = settings.profiles.some(function(entry) {
-    return entry.profile?.name && entry.stats && entry.stats.language !== language;
+    return entry.profile?.name && entry.stats && entry.stats.language !== profileLanguage(language);
   });
   let localizedRefresh = null;
   if (needsLocaleRefresh) {

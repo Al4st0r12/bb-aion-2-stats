@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v1.7.8**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.8/BB-AION-2-Stats-Setup-1.7.8.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v1.7.9**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.9/BB-AION-2-Stats-Setup-1.7.9.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -49,15 +49,15 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Beim Start automatisch nach einer neueren Programmversion suchen; ein Vordergrunddialog bietet **Jetzt aktualisieren** oder **Später** und zeigt den Downloadfortschritt
 - Desktopmeldungen mit einstellbarem Ton, Lautstärke oder eigener WAV-, MP3- oder OGG-Datei
 - Beim ersten Programmstart eine kurze Einführung zu Profilen, Verlauf, Vergleich, Notizen und Updates erhalten
-- Programmsprache in den Einstellungen auf Deutsch oder Englisch stellen; Oberfläche, Kompaktfenster und HTML-Bericht folgen der Auswahl
-- Profil- und Ausrüstungsnamen in der gewählten Sprache abfragen, sofern der öffentliche AION-2-Profildienst sie in dieser Sprache bereitstellt
+- Neun Oberflächensprachen für Dashboard, Kompaktfenster, OBS, Eventmeldungen und HTML-Berichte: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Polnisch, brasilianisches Portugiesisch, Koreanisch und Japanisch
+- Öffentliche Profil- und Ausrüstungsnamen auf Deutsch oder Englisch anzeigen. Für die sieben neuen Oberflächensprachen nutzt die App englische Profildaten.
 - GitHub-Projekt und Website in den Einstellungen öffnen; dort auch manuell auf GitHub nach Updates suchen
 - Profilregion auswählen; Eventzeiten folgen dem hinterlegten Zeitplan
 - Event-Countdowns im Hauptfenster nach Start und Ende automatisch auf den nächsten Termin umstellen
 
 ## Installation
 
-1. Den [Installer der Version 1.7.8](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.8/BB-AION-2-Stats-Setup-1.7.8.exe) herunterladen.
+1. Den [Installer der Version 1.7.9](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.9/BB-AION-2-Stats-Setup-1.7.9.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
