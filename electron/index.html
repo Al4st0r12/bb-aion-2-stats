@@ -331,6 +331,19 @@
     </div>
     <div class="dialog-actions"><button id="settings-save-button" class="primary-button" type="button"><span>EINSTELLUNGEN SPEICHERN</span><b>✓</b></button></div>
   </dialog>
+  <dialog id="profile-delete-dialog" class="profile-delete-dialog" aria-labelledby="profile-delete-title" aria-describedby="profile-delete-copy profile-delete-warning-copy">
+    <div class="profile-delete-content">
+      <div class="profile-delete-brand"><img src="../assets/brand/logo.png" alt=""><span>BB-AION 2 STATS · PROFIL</span></div>
+      <p class="section-label">PROFILVERWALTUNG</p>
+      <h2 id="profile-delete-title">Profil löschen?</h2>
+      <p id="profile-delete-copy" class="profile-delete-copy"></p>
+      <div class="profile-delete-warning"><span aria-hidden="true">!</span><p id="profile-delete-warning-copy">Dieser Vorgang kann nicht rückgängig gemacht werden.</p></div>
+      <div class="profile-delete-actions">
+        <button id="profile-delete-cancel" class="secondary-button" type="button">Abbrechen</button>
+        <button id="profile-delete-confirm" class="profile-delete-confirm-button" type="button">Profil löschen</button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="update-prompt-dialog" class="update-prompt-dialog" aria-labelledby="update-prompt-title">
     <div class="update-prompt-content">
       <div class="update-prompt-brand"><img src="../assets/brand/logo.png" alt="BB-AION 2 Stats"><span>BB-AION 2 STATS · UPDATE</span></div>

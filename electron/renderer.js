@@ -1455,9 +1455,21 @@ async function activateProfile(profileId) {
   if (nameField.value.trim()) void refreshProfile(false);
 }
 
+function confirmProfileDelete(label) {
+  const dialog = document.getElementById("profile-delete-dialog");
+  dialog.returnValue = "";
+  document.getElementById("profile-delete-title").textContent = t(language, "Profil löschen?");
+  document.getElementById("profile-delete-copy").textContent = t(language, "Das gespeicherte Profil „{name}“ wird von diesem PC entfernt.", { name: label });
+  return new Promise(function(resolve) {
+    dialog.addEventListener("close", function() { resolve(dialog.returnValue === "delete"); }, { once: true });
+    dialog.showModal();
+    document.getElementById("profile-delete-cancel").focus();
+  });
+}
+
 async function deleteProfile(entry) {
   const label = entry.profile.name || entry.label;
-  if (!window.confirm("Profil „" + label + "“ wirklich löschen?")) return;
+  if (!await confirmProfileDelete(label)) return;
   const result = await api.deleteProfile(entry.id);
   if (!result.ok) { setNotice(result.error || "Profil konnte nicht gelöscht werden.", "error"); return; }
   settings = result.settings;
@@ -1645,6 +1657,12 @@ function fillNotificationSettings(prefs) {
 }
 
 document.getElementById("new-profile-button").addEventListener("click", function() { void createProfile(); });
+document.getElementById("profile-delete-cancel").addEventListener("click", function() {
+  document.getElementById("profile-delete-dialog").close("cancel");
+});
+document.getElementById("profile-delete-confirm").addEventListener("click", function() {
+  document.getElementById("profile-delete-dialog").close("delete");
+});
 document.getElementById("settings-open-button").addEventListener("click", function() {
   fillNotificationSettings(settings.notifications);
   fillDashboardPreferences(settings.dashboard);

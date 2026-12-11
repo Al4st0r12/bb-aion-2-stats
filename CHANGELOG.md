@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.7.5 – Profil-Dialog-Hotfix
+
+- Die Windows-Standardabfrage beim Löschen eines gespeicherten Profils durch einen Dialog im BB-AION-2-Stats-Design ersetzt.
+- Der Dialog zeigt den Profilnamen, erklärt, dass das Profil lokal von diesem PC entfernt wird, und bietet klar beschriftete Aktionen zum Abbrechen oder Löschen.
+- Escape schließt den Dialog ohne zu löschen; die Bestätigung ist per Tastatur und Maus bedienbar.
+
 ## 1.7.4 – Eventsteuerung, Erinnerungen und Charakterübersicht
 
 - Event-Popups lassen sich auf einem gewählten Bildschirm positionieren, in der Größe anpassen und 4 bis 15 Sekunden anzeigen.

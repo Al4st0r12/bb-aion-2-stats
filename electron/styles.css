@@ -361,6 +361,24 @@ body.dashboard-events-first main footer{order:3}
 @media(max-width:850px){.equipment-controls{grid-template-columns:1fr 1fr}.equipment-controls .secondary-button{min-height:33px}.equipment-controls label:first-child{grid-column:1/-1}}
 @media(max-width:560px){.update-prompt-content{padding:21px 18px}.update-prompt-actions{align-items:stretch;flex-direction:column}.update-prompt-actions .primary-button{width:100%;min-width:0}}
 
+.profile-delete-dialog{width:min(440px,calc(100vw - 32px));padding:0;overflow:hidden;border:1px solid rgba(255,158,153,.3);border-radius:16px;background:radial-gradient(ellipse at 94% 0%,rgba(173,70,70,.15),transparent 42%),linear-gradient(145deg,#102135,#071321);color:#f4f7fb;box-shadow:0 26px 90px rgba(0,0,0,.72)}
+.profile-delete-dialog::backdrop{background:rgba(1,7,13,.8);backdrop-filter:blur(6px)}
+.profile-delete-content{padding:23px 25px 22px}
+.profile-delete-brand{display:flex;align-items:center;gap:10px;margin-bottom:17px;color:#92a9ba;font-size:9px;font-weight:850;letter-spacing:.12em}
+.profile-delete-brand img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 0 9px rgba(131,227,242,.2))}
+.profile-delete-content>.section-label{color:#e8a29e}
+.profile-delete-content h2{margin:7px 0 9px;color:#f4f7fb;font-size:23px;letter-spacing:-.025em}
+.profile-delete-copy{margin:0;color:#bdcbd6;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.profile-delete-warning{display:flex;align-items:center;gap:9px;margin-top:16px;padding:10px 11px;border:1px solid rgba(255,158,153,.18);border-radius:8px;background:rgba(255,158,153,.055)}
+.profile-delete-warning>span{display:grid;width:19px;height:19px;flex:none;place-items:center;border:1px solid rgba(255,158,153,.48);border-radius:50%;color:#ffb1a6;font-size:12px;font-weight:850}
+.profile-delete-warning p{margin:0;color:#d9b8b6;font-size:10px;line-height:1.45}
+.profile-delete-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(138,172,196,.14)}
+.profile-delete-actions .secondary-button,.profile-delete-confirm-button{min-height:36px;padding:0 13px;font:inherit;font-size:10px;font-weight:750;cursor:pointer}
+.profile-delete-confirm-button{border:1px solid rgba(255,158,153,.52);border-radius:6px;background:linear-gradient(110deg,#8e3d43,#b94e53);color:#fff1f0;box-shadow:0 5px 16px rgba(147,50,54,.18);transition:filter .2s,transform .2s}
+.profile-delete-confirm-button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.profile-delete-confirm-button:focus-visible,.profile-delete-actions .secondary-button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media(max-width:500px){.profile-delete-content{padding:20px 17px}.profile-delete-actions{align-items:stretch;flex-direction:column-reverse}.profile-delete-actions button{width:100%}}
+
 /* Dashboard typography and spacing */
 html, body, .history-chart .chart-label { font-family: var(--app-font); }
 .brand h1 { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: .025em; }
