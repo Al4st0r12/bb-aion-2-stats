@@ -1,8 +1,8 @@
 # BB-Aion 2 Stats
 
-Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
+Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails und klassenbezogenen Seelenbindungsempfehlungen, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v1.7.9**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.9/BB-AION-2-Stats-Setup-1.7.9.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v1.8.0**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.8.0/BB-AION-2-Stats-Setup-1.8.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -28,6 +28,9 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Ausgerüstete Arkana in einem eigenen Bereich nach Slot anzeigen; Grau, Grün, Blau und Gold anhand der gelieferten Itemrarität farblich kennzeichnen. Unbekannte Grade bleiben ausdrücklich unklassifiziert.
 - Ausrüstung direkt durchsuchen, nach Seltenheit filtern und nach Platz, Item-Level, Seltenheit oder Name sortieren
 - Item anklicken, um die vom öffentlichen Profil gelieferten Werte, Zusatzeffekte und Steine aufzurufen
+- Seelenbindungen automatisch anhand der erkannten Klasse und des Ausrüstungsplatzes mit den 13 Slot-Prioritätsprofilen für 16 einzelne Ausrüstungsplätze vergleichen; Klassen-Passive für Rüstung sowie passende Skills für Ringe werden je Klasse angezeigt
+- Tatsächlich gelieferte Seelenbindungswerte aus dem öffentlichen Itemdetail mit den Empfehlungen abgleichen; fehlende oder unbekannte Werte werden ausdrücklich als nicht auslesbar gekennzeichnet
+- Empfehlungen mit Datenstand und Quelle Wakayashi.gg anzeigen; Präzisions- und Krit-Prioritäten als raidabhängig kennzeichnen
 - Separater Charakterverlauf mit Kampfkraft- und Item-Level-Diagramm, gespeicherten Änderungen und Ausrüstungsvergleich
 - Über „Gestern“ und „Vor 7 Tagen“ direkt zu einem passenden gespeicherten Vergleichsstand springen
 - Diagramm-Zeitraum auf 7 Tage, 30 Tage oder den gesamten gespeicherten Verlauf einstellen
@@ -57,7 +60,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 1.7.9](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.7.9/BB-AION-2-Stats-Setup-1.7.9.exe) herunterladen.
+1. Den [Installer der Version 1.8.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.8.0/BB-AION-2-Stats-Setup-1.8.0.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
@@ -82,7 +85,7 @@ Der HTML-Bericht ist eine einzelne, eigenständig lesbare Datei. Er enthält öf
 
 ## Zeitplan und Daten
 
-Charakterdaten und Ausrüstung werden aus öffentlichen AION-2-Profilinformationen gelesen. Einzelne Itemdetails werden erst beim Anklicken abgerufen. Die Profilauswahl, der letzte erfolgreiche Abruf und der Verlauf bleiben lokal auf diesem PC. Der Verlauf speichert einen Stand, wenn sich gelieferte Werte oder Ausrüstung ändern; identische Abrufe werden nicht erneut gespeichert. Das Programm liest weder den Spielprozess noch Kontozugangsdaten aus und erkennt nicht automatisch, welcher Charakter gerade im Spiel aktiv ist. Die öffentliche Profilschnittstelle ist nicht als stabile API dokumentiert; einzelne Details können fehlen oder sich ändern.
+Charakterdaten und Ausrüstung werden aus öffentlichen AION-2-Profilinformationen gelesen. Einzelne Itemdetails werden erst beim Anklicken abgerufen. Die Seelenbindungsempfehlungen werden nach Klasse und Ausrüstungsplatz aus dem Guide von Wakayashi.gg (PvE, Datenstand 07.12.2026) gewählt. Die App vergleicht nur Seelenbindungszeilen, die der öffentliche Profildienst tatsächlich für das ausgewählte Item zurückliefert; fehlende Daten werden nicht als schlechte Bindung bewertet. Gürtel und Amulett sind laut Quelle feste Slots ohne neu rollbare Bindungen. Für Runen, Arkana und andere nicht vom Guide abgedeckte Plätze werden keine Werte geraten. Die Slot-Prioritäten sind laut Quelle im PvE grundsätzlich klassenübergreifend gleich; die Unterschiede nach Klasse betreffen vor allem Rüstungs-Passive und Ring-Skills. Die Profilauswahl, der letzte erfolgreiche Abruf und der Verlauf bleiben lokal auf diesem PC. Der Verlauf speichert einen Stand, wenn sich gelieferte Werte oder Ausrüstung ändern; identische Abrufe werden nicht erneut gespeichert. Das Programm liest weder den Spielprozess noch Kontozugangsdaten aus und erkennt nicht automatisch, welcher Charakter gerade im Spiel aktiv ist. Die öffentliche Profilschnittstelle ist nicht als stabile API dokumentiert; einzelne Details können fehlen oder sich ändern.
 
 Die Event-Countdowns und Benachrichtigungen verwenden den eingebauten Zeitplan. Spontane Spieländerungen und Live-Ergebnisse werden nicht abgerufen; prüfe den tatsächlichen Eventstatus im Spiel.
 

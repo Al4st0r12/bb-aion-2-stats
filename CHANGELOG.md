@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## 1.8.0 – Klassenbezogene Seelenbindungen
+
+- Seelenbindungsempfehlungen für alle acht AION-2-Klassen und 13 Slot-Prioritätsprofile für 16 einzelne Ausrüstungsplätze ergänzt.
+- Klasse wird automatisch aus dem öffentlichen Charakterprofil übernommen; Haupt- und Nebenhand, Rüstung, Umhang, Ohrringe, Halskette, Ringe und Armbänder werden ihrem passenden Guide-Slot zugeordnet.
+- Klassen-Passive für Rüstung sowie klassenbezogene Ring-Skills auf Ziel-Level 20 und 16 werden aus dem Klassen-Guide angezeigt.
+- Vom Profildienst gelieferte Zusatzeffekte und Ring-Skills werden beim Öffnen eines Items mit der Empfehlung verglichen. Fehlende Profildaten bleiben als „nicht auslesbar“ markiert.
+- Gürtel und Amulett werden als feste Slots ohne neu rollbare Bindung erkannt. Unbekannte Klassen und nicht abgedeckte Plätze werden nicht geraten; das Dashboard weist auf die Empfehlung in den Itemdetails hin.
+- Mehrteilige Prio-1-Kombinationen werden als gemeinsame Ziele bewertet; ein nur teilweise vorhandener Zielwert wird separat ausgewiesen.
+- Empfehlungen nennen Quelle, PvE-Geltungsbereich und Datenstand 07.12.2026; Präzision und Kritischer Treffer werden als raidabhängig gekennzeichnet.
+
 ## 1.7.9 – Sieben zusätzliche Sprachen
 
 - Französisch, Spanisch, Italienisch, Polnisch, brasilianisches Portugiesisch, Koreanisch und Japanisch zur Sprachauswahl hinzugefügt.

@@ -1,4 +1,5 @@
 import { applyStaticTranslations, localeTag, normalizeLanguage, profileLanguage, t } from "./i18n.mjs";
+import { evaluateSoulBindingGroup, getSoulBindingRecommendation, soulBindingSource } from "./soul-binding-recommendations.mjs";
 
 const api = window.bbAionStats;
 const form = document.getElementById("profile-form");
@@ -385,7 +386,7 @@ function renderEquipment(stats) {
     ? items.length + (items.length === 1 ? " ITEM" : " ITEMS")
     : filtered.length + " / " + items.length + " ITEMS";
   status.textContent = filtered.length
-    ? "Item auswählen, um Verstärkung, Werte und eingesetzte Steine anzusehen."
+    ? "Item auswählen, um Werte, Steine und passende Seelenbindungen für die erkannte Klasse zu prüfen."
     : "Keine Items passen zu Suche oder Filtern.";
   const arcanaItems = items.filter(isArcanaItem).sort(function(left, right) {
     return arcanaSlotNumber(left) - arcanaSlotNumber(right);
@@ -648,6 +649,105 @@ function fillEquipmentDetailList(id, values, emptyText) {
   }
 }
 
+function renderSoulBindingRecommendation(item, className, details) {
+  const title = document.getElementById("soul-binding-title");
+  const source = document.getElementById("soul-binding-source");
+  const status = document.getElementById("soul-binding-status");
+  const list = document.getElementById("soul-binding-priority-list");
+  const footnote = document.getElementById("soul-binding-footnote");
+  const guide = getSoulBindingRecommendation(className, item.slotPosName, item.slotPos, language);
+  const guideClass = guide.classGuide;
+  const classLabel = guideClass ? (language === "de" ? guideClass.de : guideClass.en) : String(className || "—");
+  const date = new Intl.DateTimeFormat(localeTag(language), { dateStyle: "medium", timeZone: "UTC" })
+    .format(new Date(soulBindingSource.updatedAt + "T12:00:00Z"));
+
+  title.textContent = guideClass
+    ? t(language, "Seelenbindung · {className}", { className: classLabel })
+    : t(language, "Seelenbindungsempfehlung");
+  source.textContent = t(language, "PvE-Guide · {date}", { date: date });
+  list.replaceChildren();
+  footnote.textContent = t(language, "Wakayashi-PvE-Empfehlungen. Präzision und Kritischer Treffer nur bis zum jeweiligen Raid-Cap priorisieren; Schwellen können sich mit Updates ändern.");
+
+  if (guide.slot?.rollable === false) {
+    status.textContent = t(language, "Dieser Ausrüstungsplatz ist laut Guide fest und kann nicht neu seelengebunden werden.");
+    footnote.textContent = t(language, "Gürtel und Amulett haben laut Wakayashi keine neu rollbaren Seelenbindungen.");
+    return;
+  }
+  if (!guideClass) {
+    status.textContent = t(language, "Klasse „{className}“ nicht erkannt. Es werden keine Klassenwerte geraten.", { className: className || "—" });
+    return;
+  }
+  if (!guide.slot) {
+    status.textContent = t(language, "Für diesen Ausrüstungsplatz enthält der Guide keine bestätigte Empfehlung.");
+    return;
+  }
+
+  if (!details) {
+    status.textContent = t(language, "Klasse {className} und {slot} erkannt. Die Itemwerte werden mit den Empfehlungen abgeglichen, sobald der Profildienst sie liefert.", {
+      className: classLabel,
+      slot: language === "de" ? guide.slot.de : guide.slot.en
+    });
+  } else {
+    const hasBindings = (Array.isArray(details.subStats) && details.subStats.length > 0)
+      || (Array.isArray(details.subSkills) && details.subSkills.length > 0);
+    status.textContent = hasBindings
+      ? t(language, "Klasse und Ausrüstungsplatz erkannt. Die ausgelesenen Bindungszeilen sind unten markiert.")
+      : t(language, "Das öffentliche Profil liefert für dieses Item keine auswertbaren Bindungszeilen. Die Empfehlungen bleiben sichtbar.");
+  }
+
+  for (const group of guide.groups) {
+    const result = evaluateSoulBindingGroup(group, details);
+    const row = document.createElement("article");
+    row.className = "soul-binding-priority-row";
+    row.dataset.state = result.state;
+
+    const main = document.createElement("div");
+    main.className = "soul-binding-priority-main";
+    const rank = document.createElement("span");
+    rank.className = "soul-binding-rank";
+    rank.textContent = "P" + group.priority;
+    rank.setAttribute("aria-label", t(language, "Priorität {number}", { number: group.priority }));
+    const copy = document.createElement("div");
+    copy.className = "soul-binding-priority-copy";
+    const label = document.createElement("strong");
+    label.textContent = group.label;
+    copy.append(label);
+
+    const options = document.createElement("div");
+    options.className = "soul-binding-options";
+    group.options.forEach(function(option, index) {
+      if (index > 0 && group.kind !== "skills") {
+        const separator = document.createElement("span");
+        separator.className = "soul-binding-option-separator";
+        separator.textContent = t(language, group.relation === "all" ? "und" : "oder");
+        options.append(separator);
+      }
+      const chip = document.createElement("span");
+      chip.className = "soul-binding-option";
+      chip.textContent = language === "de" ? option.de : option.en;
+      if (Number.isFinite(option.rank)) {
+        const position = document.createElement("small");
+        position.textContent = "#" + option.rank;
+        chip.append(position);
+      }
+      options.append(chip);
+    });
+    copy.append(options);
+    main.append(rank, copy);
+
+    const match = document.createElement("span");
+    match.className = "soul-binding-match";
+    match.textContent = result.state === "found"
+      ? t(language, "Im Profil gefunden")
+      : result.state === "partial"
+        ? t(language, "Teilweise gefunden")
+      : result.state === "missing"
+        ? t(language, "Auf dem Item nicht gefunden")
+        : t(language, "Nicht auslesbar");
+    row.append(main, match);
+    list.append(row);
+  }
+}
 async function showEquipmentDetails(item) {
   const profileId = activeProfileId;
   const requestToken = ++equipmentDetailRequestToken;
@@ -663,6 +763,7 @@ async function showEquipmentDetails(item) {
   slot.textContent = [localizedEquipmentSlot(item.slotPosName), item.enchantLevel > 0 ? "+" + item.enchantLevel : ""].filter(Boolean).join(" · ");
   grade.textContent = item.grade || "Ausrüstung";
   document.getElementById("equipment-soul-bind").textContent = "";
+  renderSoulBindingRecommendation(item, activeEntry()?.stats?.className, null);
   image.hidden = true;
   fallback.hidden = false;
   image.removeAttribute("src");
@@ -685,6 +786,7 @@ async function showEquipmentDetails(item) {
     if (requestToken !== equipmentDetailRequestToken || profileId !== activeProfileId) return;
     if (!result.ok) {
       state.textContent = result.error || "Die Itemwerte sind derzeit nicht verfügbar.";
+      renderSoulBindingRecommendation(item, activeEntry()?.stats?.className, null);
       for (const id of ["equipment-main-stats", "equipment-sub-stats", "equipment-gems", "equipment-skills"]) {
         fillEquipmentDetailList(id, [], "Vom Profildienst nicht geliefert");
       }
@@ -695,10 +797,14 @@ async function showEquipmentDetails(item) {
     fillEquipmentDetailList("equipment-sub-stats", details.subStats, "Keine Zusatzeffekte geliefert");
     fillEquipmentDetailList("equipment-gems", [...(details.magicStones || []), ...(details.godStones || [])], "Keine Steine eingesetzt");
     fillEquipmentDetailList("equipment-skills", details.subSkills, "Keine Fähigkeiten eingetragen");
+    renderSoulBindingRecommendation(item, activeEntry()?.stats?.className, details);
     document.getElementById("equipment-soul-bind").textContent = details.soulBindRate ? "Seelenbindung · " + details.soulBindRate : "";
     state.textContent = "Angezeigte Werte stammen aus dem öffentlichen Charakterprofil.";
   } catch {
-    if (requestToken === equipmentDetailRequestToken) state.textContent = "Die Itemwerte konnten nicht geladen werden. Bitte später erneut versuchen.";
+    if (requestToken === equipmentDetailRequestToken) {
+      state.textContent = "Die Itemwerte konnten nicht geladen werden. Bitte später erneut versuchen.";
+      renderSoulBindingRecommendation(item, activeEntry()?.stats?.className, null);
+    }
   }
 }
 
