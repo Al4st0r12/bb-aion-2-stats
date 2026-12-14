@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 1.8.1 – Verständlichere Seelenbindungsanzeige
+
+- Status in den Itemdetails klarer beschriftet: „Vorhanden“, „Teilweise“, „Fehlt“ und „Keine Daten“.
+- Kontextbezogenen Hilfebutton ergänzt. Er erklärt die Prioritäten, „und“-/„oder“-Ziele, Statusfarben und den Unterschied zwischen fehlenden Itemwerten und fehlenden Profildaten.
+- Hilfe erläutert den PvE-Geltungsbereich, raidabhängige Präzisions- und Krit-Caps sowie die klassenbezogenen Unterschiede bei Passiven und Ring-Skills.
+
 ## 1.8.0 – Klassenbezogene Seelenbindungen
 
 - Seelenbindungsempfehlungen für alle acht AION-2-Klassen und 13 Slot-Prioritätsprofile für 16 einzelne Ausrüstungsplätze ergänzt.

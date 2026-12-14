@@ -738,12 +738,12 @@ function renderSoulBindingRecommendation(item, className, details) {
     const match = document.createElement("span");
     match.className = "soul-binding-match";
     match.textContent = result.state === "found"
-      ? t(language, "Im Profil gefunden")
+      ? t(language, "Vorhanden")
       : result.state === "partial"
-        ? t(language, "Teilweise gefunden")
+        ? t(language, "Teilweise")
       : result.state === "missing"
-        ? t(language, "Auf dem Item nicht gefunden")
-        : t(language, "Nicht auslesbar");
+        ? t(language, "Fehlt")
+        : t(language, "Keine Daten");
     row.append(main, match);
     list.append(row);
   }
@@ -758,6 +758,9 @@ async function showEquipmentDetails(item) {
   const slot = document.getElementById("equipment-detail-slot");
   const grade = document.getElementById("equipment-detail-grade");
   const state = document.getElementById("equipment-detail-state");
+  const helpPanel = document.getElementById("soul-binding-help-panel");
+  helpPanel.hidden = true;
+  document.getElementById("soul-binding-help-toggle").setAttribute("aria-expanded", "false");
   title.dataset.noTranslate = "true";
   title.textContent = item.name;
   slot.textContent = [localizedEquipmentSlot(item.slotPosName), item.enchantLevel > 0 ? "+" + item.enchantLevel : ""].filter(Boolean).join(" · ");
@@ -2288,6 +2291,13 @@ document.getElementById("history-export-button").addEventListener("click", funct
 });
 document.getElementById("equipment-dialog-close").addEventListener("click", function() {
   document.getElementById("equipment-dialog").close();
+});
+document.getElementById("soul-binding-help-toggle").addEventListener("click", function(event) {
+  const button = event.currentTarget;
+  const panel = document.getElementById("soul-binding-help-panel");
+  const expanded = button.getAttribute("aria-expanded") === "true";
+  button.setAttribute("aria-expanded", String(!expanded));
+  panel.hidden = expanded;
 });
 document.getElementById("equipment-dialog").addEventListener("click", function(event) {
   if (event.target === event.currentTarget) event.currentTarget.close();

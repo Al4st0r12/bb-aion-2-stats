@@ -216,7 +216,22 @@
           <section><h3>Fähigkeiten</h3><ul id="equipment-skills" class="equipment-detail-list"></ul></section>
         </div>
         <section id="soul-binding-recommendation" class="soul-binding-recommendation" aria-labelledby="soul-binding-title">
-          <header class="soul-binding-heading"><div><p class="section-label" id="soul-binding-kicker" data-i18n="KLASSENEMPFEHLUNG">KLASSENEMPFEHLUNG</p><h3 id="soul-binding-title">Seelenbindung</h3></div><span id="soul-binding-source" class="soul-binding-source"></span></header>
+          <header class="soul-binding-heading">
+            <div><p class="section-label" id="soul-binding-kicker" data-i18n="KLASSENEMPFEHLUNG">KLASSENEMPFEHLUNG</p><h3 id="soul-binding-title">Seelenbindung</h3></div>
+            <div class="soul-binding-tools"><span id="soul-binding-source" class="soul-binding-source"></span><button id="soul-binding-help-toggle" class="secondary-button soul-binding-help-toggle" type="button" aria-expanded="false" aria-controls="soul-binding-help-panel">ⓘ Hilfe</button></div>
+          </header>
+          <div id="soul-binding-help-panel" class="soul-binding-help" hidden>
+            <p class="soul-binding-help-title">So liest du die Empfehlungen</p>
+            <p>P1 ist die höchste Priorität; danach folgen P2, P3 und so weiter.</p>
+            <p>Bei „und“ müssen alle Werte im Ziel vorhanden sein. „Oder“ zeigt wählbare Alternativen.</p>
+            <div class="soul-binding-help-legend">
+              <div><span class="soul-binding-help-state" data-state="found">VORHANDEN</span><span>Die empfohlene Bindung ist auf diesem Item zu finden.</span></div>
+              <div><span class="soul-binding-help-state" data-state="partial">TEILWEISE</span><span>Bei einem gemeinsamen Ziel ist bisher nur ein Teil vorhanden.</span></div>
+              <div><span class="soul-binding-help-state" data-state="missing">FEHLT</span><span>Die Empfehlung wurde unter den Itemwerten nicht gefunden.</span></div>
+              <div><span class="soul-binding-help-state" data-state="unknown">KEINE DATEN</span><span>Der Profildienst hat keine Werte für den Vergleich geliefert.</span></div>
+            </div>
+            <p>Die Liste folgt PvE-Empfehlungen. Präzision und Kritischer Treffer sind nur bis zum jeweiligen Raid-Cap vorrangig. Allgemeine Werte gelten klassenübergreifend; Rüstungs-Passive und Ring-Skills unterscheiden sich nach Klasse.</p>
+          </div>
           <p id="soul-binding-status" class="soul-binding-status" role="status"></p>
           <div id="soul-binding-priority-list" class="soul-binding-priority-list"></div>
           <p id="soul-binding-footnote" class="soul-binding-footnote"></p>
