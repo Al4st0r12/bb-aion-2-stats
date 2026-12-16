@@ -66,6 +66,7 @@ jobs:
             ${{ steps.files.outputs.installer }}
             ${{ steps.files.outputs.blockmap }}
             ${{ steps.files.outputs.update_manifest }}
+          overwrite_files: true
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
