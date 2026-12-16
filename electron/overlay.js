@@ -1,4 +1,5 @@
 import { applyStaticTranslations, localeTag, normalizeLanguage, t } from "./i18n.mjs";
+import { localizedClassName, resolveClassIcon, shouldUseProfileImage } from "./aion2-classes.mjs";
 
 const api = window.bbAionStats;
 const profileId = new URLSearchParams(window.location.search).get("profileId") || "";
@@ -25,7 +26,7 @@ applyUiLanguage("de");
 function renderOverlayMeta(stats) {
   const target = document.getElementById("overlay-meta");
   const parts = [];
-  if (stats.className) parts.push({ value: stats.className });
+  if (stats.className) parts.push({ value: localizedClassName(stats.className, language) });
   if (stats.level > 0) parts.push({ value: "Level " + stats.level });
   target.replaceChildren();
   parts.forEach(function(part, index) {
@@ -54,13 +55,23 @@ function renderProfile(value) {
   document.getElementById("overlay-server").textContent = "SERVER · " + (stats?.serverName || profile.server || "—").toLocaleUpperCase();
   document.getElementById("overlay-updated").textContent = "ABRUF · " + (entry.fetchedAt ? timeFormat.format(new Date(entry.fetchedAt)) : "—");
   const avatar = document.getElementById("overlay-avatar");
-  avatar.src = "../assets/brand/logo.png";
-  avatar.alt = stats?.name ? "Profilbild von " + stats.name : "BB-AION 2 Stats";
-  if (stats?.profileImageUrl) {
+  const classIcon = resolveClassIcon(stats?.className);
+  const useProfileImage = shouldUseProfileImage(stats?.className);
+  const fallbackImage = classIcon ? "../assets/aion2/" + classIcon : "../assets/brand/logo.png";
+  avatar.onerror = function() {
+    avatar.onerror = null;
+    avatar.src = "../assets/brand/logo.png";
+  };
+  avatar.src = !useProfileImage && classIcon ? fallbackImage : "../assets/brand/logo.png";
+  avatar.alt = !useProfileImage && classIcon
+    ? "Klassenicon: " + localizedClassName(stats?.className, language)
+    : stats?.name ? "Profilbild von " + stats.name : "BB-AION 2 Stats";
+  if (useProfileImage && stats?.profileImageUrl) {
     const expectedId = entry.id;
     const expectedUrl = stats.profileImageUrl;
     void api.loadProfileImage(stats.profileImageUrl).then(function(result) {
       if (result.ok && entry?.id === expectedId && entry.stats?.profileImageUrl === expectedUrl) avatar.src = result.dataUri;
+      else if (!result.ok && entry?.id === expectedId) avatar.src = fallbackImage;
     });
   }
   document.title = "BB-AION 2 Stats · " + (stats?.name || profile.name || entry.label || "Profil");

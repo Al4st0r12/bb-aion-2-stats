@@ -13,6 +13,11 @@ const STAT_DEFINITIONS = {
   critDamageBoost: { de: "Krit.-Schadensverstärkung", en: "Critical Damage Boost", aliases: ["Krit.-Schadensverstärkung", "Kritische Schadensverstärkung", "Critical Damage Boost", "Crit Damage Boost"] },
   perfection: { de: "Perfektion", en: "Perfect Chance", aliases: ["Perfektion", "Perfect Chance"] },
   moveSpeed: { de: "Bewegungstempo", en: "Move Speed", aliases: ["Bewegungstempo", "Move Speed"] },
+  intelligence: { de: "Intelligence", en: "Intelligence", aliases: ["Intelligence", "Intelligenz"] },
+  endurance: { de: "Endurance", en: "Endurance", aliases: ["Endurance", "Ausdauer"] },
+  damageTolerance: { de: "Damage Tolerance", en: "Damage Tolerance", aliases: ["Damage Tolerance", "Schadensresistenz"] },
+  defenseIncrease: { de: "Defense increase", en: "Defense increase", aliases: ["Defense increase", "Defense Increase", "Verteidigungserhöhung", "Verteidigung +"] },
+  freedom: { de: "Freedom [Vaizel]", en: "Freedom [Vaizel]", aliases: ["Freedom [Vaizel]", "Freedom"] },
   wisdom: { de: "Weisheit [Lumiel]", en: "Wisdom [Lumiel]", aliases: ["Weisheit [Lumiel]", "Weisheit", "Wisdom [Lumiel]", "Wisdom"] },
   illusion: { de: "Illusion [Kaisinel]", en: "Illusion [Kaisinel]", aliases: ["Illusion [Kaisinel]", "Illusion"] },
   destruction: { de: "Zerstörung [Zikel]", en: "Destruction [Zikel]", aliases: ["Zerstörung [Zikel]", "Zerstörung", "Destruction [Zikel]", "Destruction"] },
@@ -68,6 +73,17 @@ const CLASSES = {
     passives: [{ de: "Angriffsvorbereitung", en: "Attack Preparation" }, { de: "Gelübde des Windes", en: "Wind's Promise" }],
     skills20: [{ de: "Finsterbruch", en: "Dark Crush", rank: 1 }, { de: "Wirbelschlag", en: "Spinning Strike", rank: 2 }, { de: "Zauber der Genesung", en: "Recuperation", rank: 3 }, { de: "Zerschmetterungsschlag", en: "Onslaught", rank: 4 }],
     skills16: [{ de: "Gleißschlag", en: "Incandescent Blow" }, { de: "Sturmschlag", en: "Rushing Smash" }, { de: "Sturmraserei", en: "Gust Rampage" }]
+  },
+  brawler: {
+    de: "Faustkämpfer", en: "Brawler", aliases: ["Faustkämpfer", "Brawler", "Fighter", "권성", "拳星", "拳聖"],
+    passives: [], skills20: [], skills16: [],
+    source: Object.freeze({
+      url: "https://aion2.gamerstogether.cz/en/soul-bind/brawler/",
+      updatedAt: "2026-12-16",
+      scope: "PvE",
+      sampleSize: 652,
+      label: "GamersTogether"
+    })
   }
 };
 
@@ -102,6 +118,89 @@ function passiveGroup(priority, passiveIndex) {
 function skillGroup(priority, targetLevel) {
   return { priority, kind: "skills", targetLevel, relation: "any" };
 }
+function brawlerStatGroup(priority, key, maxValue, shareLabel) {
+  return { priority, kind: "stats", options: [{ key, maxValue, shareLabel }], relation: "any" };
+}
+function brawlerSkillGroup(priority, name, shareLabel) {
+  return { priority, kind: "skillLine", options: [{ de: name, en: name, aliases: ["+1 " + name, name + " +1"], shareLabel }], relation: "any" };
+}
+
+const BRAWLER_SLOT_GROUPS = Object.freeze({
+  weapon: [
+    brawlerStatGroup(1, "might", 32, "100%"), brawlerStatGroup(2, "combatSpeed", 12.98, "100%"),
+    brawlerStatGroup(3, "damageBoost", 7.3, "99%"), brawlerStatGroup(4, "precision", 32, "94%"),
+    brawlerStatGroup(5, "weaponDamageBoost", 9.64, "79%"), brawlerStatGroup(6, "multiHit", 9.64, "69%")
+  ],
+  guard: [
+    brawlerStatGroup(1, "might", 32, "100%"), brawlerStatGroup(2, "combatSpeed", 12.98, "100%"),
+    brawlerStatGroup(3, "damageBoost", 7.3, "99%"), brawlerStatGroup(4, "precision", 32, "93%"),
+    brawlerStatGroup(5, "weaponDamageBoost", 9.64, "78%"), brawlerStatGroup(6, "multiHit", 9.64, "69%")
+  ],
+  helmet: [
+    brawlerStatGroup(1, "doubleChance", 2.2, "99%"), brawlerStatGroup(2, "attackIncrease", 2.2, "99%"),
+    brawlerStatGroup(3, "attack", 29, "89%"), brawlerStatGroup(4, "endurance", 3.26, "32%"),
+    brawlerSkillGroup(5, "Dominance", "61%"), brawlerSkillGroup(6, "Rampage Boost", "61%"), brawlerSkillGroup(7, "Impact Hit", "41%")
+  ],
+  shoulder: [
+    brawlerStatGroup(1, "critDamageBoost", 12.84, "100%"), brawlerStatGroup(2, "attack", 24, "91%"),
+    brawlerStatGroup(3, "doubleChance", 1.77, "≈90%"), brawlerStatGroup(4, "accuracy", 43, "38%"),
+    brawlerStatGroup(5, "critical", 33, "34%"), brawlerSkillGroup(6, "Dominance", "63%"),
+    brawlerSkillGroup(7, "Rampage Boost", "62%"), brawlerSkillGroup(8, "Impact Hit", "48%"), brawlerSkillGroup(9, "Massive Rage", "29%")
+  ],
+  chest: [
+    brawlerStatGroup(1, "damageBoost", 6.58, "100%"), brawlerStatGroup(2, "attack", 33, "92%"),
+    brawlerStatGroup(3, "perfection", 5.81, "≈87%"), brawlerStatGroup(4, "accuracy", 61, "42%"),
+    brawlerStatGroup(5, "critical", 47, "36%"), brawlerSkillGroup(6, "Dominance", "62%"),
+    brawlerSkillGroup(7, "Rampage Boost", "61%"), brawlerSkillGroup(8, "Impact Hit", "44%"), brawlerSkillGroup(9, "Massive Rage", "27%")
+  ],
+  gloves: [
+    brawlerStatGroup(1, "combatSpeed", 7.25, "100%"), brawlerStatGroup(2, "perfection", 3.42, "96%"),
+    brawlerStatGroup(3, "attack", 22, "88%"), brawlerStatGroup(4, "critical", 30, "32%"),
+    brawlerSkillGroup(5, "Dominance", "62%"), brawlerSkillGroup(6, "Rampage Boost", "62%"),
+    brawlerSkillGroup(7, "Impact Hit", "44%"), brawlerSkillGroup(8, "Massive Rage", "25%")
+  ],
+  leg: [
+    brawlerStatGroup(1, "damageTolerance", 11.56, "99%"), brawlerStatGroup(2, "attackIncrease", 2.4, "99%"),
+    brawlerStatGroup(3, "perfection", 5.33, "95%"), brawlerStatGroup(4, "attack", 31, "80%"),
+    brawlerSkillGroup(5, "Dominance", "58%"), brawlerSkillGroup(6, "Rampage Boost", "56%"), brawlerSkillGroup(7, "Impact Hit", "30%")
+  ],
+  boots: [
+    brawlerStatGroup(1, "moveSpeed", 10.28, "100%"), brawlerStatGroup(2, "perfection", 4.37, "95%"),
+    brawlerStatGroup(3, "attack", 27, "86%"), brawlerStatGroup(4, "defenseIncrease", 2.93, "44%"),
+    brawlerSkillGroup(5, "Dominance", "60%"), brawlerSkillGroup(6, "Rampage Boost", "58%"), brawlerSkillGroup(7, "Impact Hit", "44%")
+  ],
+  cloak: [
+    brawlerStatGroup(1, "doubleChance", 1.77, "100%"), brawlerStatGroup(2, "attackIncrease", 1.77, "99%"),
+    brawlerStatGroup(3, "attack", 24, "73%"), brawlerStatGroup(4, "accuracy", 43, "28%"),
+    brawlerSkillGroup(5, "Dominance", "61%"), brawlerSkillGroup(6, "Rampage Boost", "59%"), brawlerSkillGroup(7, "Impact Hit", "34%")
+  ],
+  necklace: [
+    brawlerStatGroup(1, "attack", 38, "97%"), brawlerStatGroup(2, "accuracy", 70, "64%"),
+    brawlerStatGroup(3, "might", 20, "≈63%"), brawlerStatGroup(4, "combatSpeed", 4.37, "≈63%"),
+    brawlerStatGroup(5, "precision", 20, "≈59%"), brawlerStatGroup(6, "critical", 54, "58%"),
+    brawlerSkillGroup(7, "Dominance", "71%"), brawlerSkillGroup(8, "Rampage Boost", "70%"),
+    brawlerSkillGroup(9, "Impact Hit", "63%"), brawlerSkillGroup(10, "Massive Rage", "57%")
+  ],
+  earring: [
+    brawlerStatGroup(1, "attack", 33, "98%"), brawlerStatGroup(2, "accuracy", 61, "68%"),
+    brawlerStatGroup(3, "critical", 47, "65%"), brawlerStatGroup(4, "might", 16, "≈64%"),
+    brawlerStatGroup(5, "moveSpeed", 6.45, "≈64%"), brawlerStatGroup(6, "precision", 16, "≈60%"),
+    brawlerSkillGroup(7, "Dominance", "75%"), brawlerSkillGroup(8, "Rampage Boost", "74%"),
+    brawlerSkillGroup(9, "Massive Rage", "68%"), brawlerSkillGroup(10, "Impact Hit", "67%")
+  ],
+  ring: [
+    brawlerStatGroup(1, "attack", 29, "69%"), brawlerStatGroup(2, "might", 14, "≈68%"),
+    brawlerStatGroup(3, "precision", 14, "≈64%"), brawlerStatGroup(4, "accuracy", 52, "20%"),
+    brawlerSkillGroup(5, "Rampage", "75%"), brawlerSkillGroup(6, "Roundhouse", "74%"),
+    brawlerSkillGroup(7, "Flurry", "72%"), brawlerSkillGroup(8, "Chain Fist", "72%")
+  ],
+  bracelet: [
+    brawlerStatGroup(1, "destruction", 15, "100%"), brawlerStatGroup(2, "wisdom", 15, "99%"),
+    brawlerStatGroup(3, "illusion", 15, "77%"), brawlerStatGroup(4, "freedom", 15, "62%"),
+    brawlerStatGroup(5, "justice", 15, "53%"), brawlerStatGroup(6, "death", 15, "29%")
+  ]
+});
+
 function normalizeName(value) {
   return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/\+/g, "plus").replace(/[^a-z0-9]/g, "");
 }
@@ -143,19 +242,27 @@ export function getSoulBindingRecommendation(className, slotPosName, slotPos, la
   const classGuide = resolveSoulBindingClass(className);
   const slot = resolveSoulBindingSlot(slotPosName, slotPos);
   if (!classGuide || !slot || slot.rollable === false) return { classGuide, slot, groups: [] };
-  const groups = slot.groups.map(group => {
+  const configuredGroups = classGuide.key === "brawler" ? BRAWLER_SLOT_GROUPS[slot.id] || [] : slot.groups;
+  const groups = configuredGroups.map(group => {
     let options = [];
     if (group.kind === "stats") {
-      options = group.options.map(key => ({ key, de: STAT_DEFINITIONS[key].de, en: STAT_DEFINITIONS[key].en }));
+      options = group.options.map(option => {
+        const key = typeof option === "string" ? option : option.key;
+        return { ...STAT_DEFINITIONS[key], ...(typeof option === "string" ? {} : option), key };
+      });
     } else if (group.kind === "passive") {
       const passive = classGuide.passives[group.passiveIndex];
       options = passive ? [{ de: passive.de, en: passive.en }] : [];
     } else if (group.kind === "skills") {
       options = (group.targetLevel === 20 ? classGuide.skills20 : classGuide.skills16).map(skill => ({ ...skill }));
+    } else if (group.kind === "skillLine") {
+      options = group.options.map(option => ({ ...option }));
     }
     const labels = options.map(option => language === "de" ? option.de : option.en);
     const label = group.kind === "skills"
       ? (language === "de" ? "Skills auf Ziel-Level " : "Skills at target level ") + group.targetLevel
+      : group.kind === "skillLine"
+        ? language === "de" ? "Skill-Zeile +1" : "Skill line +1"
       : group.kind === "passive"
         ? (language === "de" ? "Klassenpassiv " : "Class passive ") + (group.passiveIndex + 1)
         : labels.join(group.relation === "all" ? " + " : " / ");
@@ -168,7 +275,7 @@ function optionMatchesLine(option, line) {
   const name = normalizeName(line?.name);
   if (!name) return false;
   if (option.key) return statAliases.get(name) === option.key;
-  const candidates = [option.de, option.en].map(normalizeName).filter(Boolean);
+  const candidates = [option.de, option.en, ...(Array.isArray(option.aliases) ? option.aliases : [])].map(normalizeName).filter(Boolean);
   return candidates.some(candidate => name === candidate || (candidate.length >= 8 && name.includes(candidate)));
 }
 

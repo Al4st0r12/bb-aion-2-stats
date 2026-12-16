@@ -36,6 +36,9 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   chooseNotificationSound: function(eventId) { return ipcRenderer.invoke("notifications:choose-sound", eventId || ""); },
   loadNotificationSound: function() { return ipcRenderer.invoke("notifications:load-sound"); },
   previewEventAlert: function(settings) { return ipcRenderer.invoke("notifications:preview", settings); },
+  startDpsMeter: function() { return ipcRenderer.invoke("dps-meter:start"); },
+  stopDpsMeter: function() { return ipcRenderer.invoke("dps-meter:stop"); },
+  getDpsMeterStatus: function() { return ipcRenderer.invoke("dps-meter:status"); },
   openWebsite: function() { return ipcRenderer.invoke("website:open"); },
   openGithub: function() { return ipcRenderer.invoke("github:open"); },
   onProfileUpdated: function(callback) {

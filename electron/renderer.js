@@ -1,4 +1,5 @@
 import { applyStaticTranslations, localeTag, normalizeLanguage, profileLanguage, t } from "./i18n.mjs";
+import { isBrawlerClass, localizedClassName, resolveClassIcon, shouldUseProfileImage } from "./aion2-classes.mjs";
 import { evaluateSoulBindingGroup, getSoulBindingRecommendation, soulBindingSource } from "./soul-binding-recommendations.mjs";
 
 const api = window.bbAionStats;
@@ -15,15 +16,6 @@ let language = "de";
 let numberFormat = new Intl.NumberFormat("de-DE");
 let historyDateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
 let relativeTimeFormat = new Intl.RelativeTimeFormat("de-DE", { numeric: "auto", style: "short" });
-const classIcons = {
-  assassin: "class_icon_assassin.png", assassine: "class_icon_assassin.png",
-  chanter: "class_icon_chanter.png", kantor: "class_icon_chanter.png",
-  cleric: "class_icon_cleric.png", kleriker: "class_icon_cleric.png",
-  elementalist: "class_icon_elementalist.png", elementarmagier: "class_icon_elementalist.png",
-  gladiator: "class_icon_gladiator.png", ranger: "class_icon_ranger.png", jaeger: "class_icon_ranger.png",
-  sorcerer: "class_icon_sorcerer.png", zauberer: "class_icon_sorcerer.png",
-  templar: "class_icon_templar.png", templer: "class_icon_templar.png"
-};
 const equipmentSlotNames = {
   amulet: "Amulett", belt: "Gürtel", boots: "Stiefel", bracelet1: "Armband 1", bracelet2: "Armband 2",
   cape: "Umhang", earring1: "Ohrring 1", earring2: "Ohrring 2", gloves: "Handschuhe", helmet: "Helm",
@@ -68,6 +60,10 @@ let profileRefreshTimeout = null;
 let profileRefreshCycleBusy = false;
 let eventClockTimer = null;
 let freshnessTimer = null;
+let dpsMeterPollTimer = null;
+let dpsMeterActionBusy = false;
+let dpsMeterRefreshBusy = false;
+let dpsMeterActionRevision = 0;
 
 function applyUiLanguage(value) {
   language = normalizeLanguage(value);
@@ -201,7 +197,7 @@ function clearStats() {
 function renderCharacterMeta(stats) {
   const target = document.getElementById("character-meta");
   const parts = [];
-  if (stats.className) parts.push({ value: stats.className });
+  if (stats.className) parts.push({ value: localizedClassName(stats.className, language) });
   if (stats.level > 0) parts.push({ value: "Level " + stats.level });
   if (stats.serverName) parts.push({ value: stats.serverName, noTranslate: true });
   target.replaceChildren();
@@ -244,7 +240,7 @@ function renderStats(stats, fetchedAt, cached) {
   visibleProfileKey = identity;
   if (unchanged) {
     renderFreshness();
-    requestProfileImage(stats, identity, document.getElementById("profile-avatar"));
+    if (shouldUseProfileImage(stats.className)) requestProfileImage(stats, identity, document.getElementById("profile-avatar"));
     setProfileState(cached ? "LETZTER STAND" : "PROFIL GELADEN", cached ? "error" : "online");
     return;
   }
@@ -260,21 +256,21 @@ function renderStats(stats, fetchedAt, cached) {
   activeProfileLabel.dataset.noTranslate = "true";
   activeProfileLabel.textContent = [stats.name, stats.serverName, String(stats.region).toUpperCase()].filter(Boolean).join(" · ");
   renderFreshness();
-  const classKey = String(stats.className).toLocaleLowerCase().replace(/[\s_-]/g, "");
-  const icon = classIcons[classKey];
+  const icon = resolveClassIcon(stats.className);
+  const brawler = isBrawlerClass(stats.className);
   const avatar = document.getElementById("profile-avatar");
-  if (!stats.profileImageUrl) {
+  if (!stats.profileImageUrl || brawler) {
     delete avatar.dataset.loadedProfileImage;
     delete avatar.dataset.pendingProfileImage;
   }
-  if (!stats.profileImageUrl || avatar.dataset.loadedProfileImage !== stats.profileImageUrl) {
+  if (brawler || !stats.profileImageUrl || avatar.dataset.loadedProfileImage !== stats.profileImageUrl) {
     avatar.src = icon ? "../assets/aion2/" + icon : "../assets/brand/logo.png";
-    avatar.alt = icon ? "Klassenicon: " + stats.className : "BB-AION 2 Stats";
+    avatar.alt = icon ? "Klassenicon: " + localizedClassName(stats.className, language) : "BB-AION 2 Stats";
   }
   renderEquipment(stats);
   renderHistory(activeEntry());
   renderProfileComparison();
-  requestProfileImage(stats, identity, avatar);
+  if (shouldUseProfileImage(stats.className)) requestProfileImage(stats, identity, avatar);
   setProfileState(cached ? "LETZTER STAND" : "PROFIL GELADEN", cached ? "error" : "online");
 }
 
@@ -658,15 +654,29 @@ function renderSoulBindingRecommendation(item, className, details) {
   const guide = getSoulBindingRecommendation(className, item.slotPosName, item.slotPos, language);
   const guideClass = guide.classGuide;
   const classLabel = guideClass ? (language === "de" ? guideClass.de : guideClass.en) : String(className || "—");
+  const activeSource = guideClass?.source || soulBindingSource;
   const date = new Intl.DateTimeFormat(localeTag(language), { dateStyle: "medium", timeZone: "UTC" })
-    .format(new Date(soulBindingSource.updatedAt + "T12:00:00Z"));
+    .format(new Date(activeSource.updatedAt + "T12:00:00Z"));
 
   title.textContent = guideClass
     ? t(language, "Seelenbindung · {className}", { className: classLabel })
     : t(language, "Seelenbindungsempfehlung");
-  source.textContent = t(language, "PvE-Guide · {date}", { date: date });
+  source.textContent = guideClass?.source
+    ? t(language, "PvE-Spielerdaten · {date} · {players} Spieler", { date: date, players: activeSource.sampleSize })
+    : t(language, "PvE-Guide · {date}", { date: date });
   list.replaceChildren();
-  footnote.textContent = t(language, "Wakayashi-PvE-Empfehlungen. Präzision und Kritischer Treffer nur bis zum jeweiligen Raid-Cap priorisieren; Schwellen können sich mit Updates ändern.");
+  footnote.replaceChildren();
+  if (guideClass?.source) {
+    footnote.append(document.createTextNode(t(language, "Brawler-PvE-Prioritäten zeigen häufige Bindungen von 652 Top-Spielern und mögliche Werte im Global-Client. Sie sind eine statistische Orientierung, keine BiS-Garantie. Quelle: ")));
+    const sourceLink = document.createElement("a");
+    sourceLink.href = guideClass.source.url;
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener noreferrer";
+    sourceLink.textContent = t(language, "GamersTogether · Brawler-Seelenbindung");
+    footnote.append(sourceLink);
+  } else {
+    footnote.textContent = t(language, "Wakayashi-PvE-Empfehlungen. Präzision und Kritischer Treffer nur bis zum jeweiligen Raid-Cap priorisieren; Schwellen können sich mit Updates ändern.");
+  }
 
   if (guide.slot?.rollable === false) {
     status.textContent = t(language, "Dieser Ausrüstungsplatz ist laut Guide fest und kann nicht neu seelengebunden werden.");
@@ -729,6 +739,13 @@ function renderSoulBindingRecommendation(item, className, details) {
         const position = document.createElement("small");
         position.textContent = "#" + option.rank;
         chip.append(position);
+      } else if (option.shareLabel || Number.isFinite(option.maxValue)) {
+        const detail = document.createElement("small");
+        const maxValue = Number.isFinite(option.maxValue)
+          ? t(language, "Max. {value}", { value: numberFormat.format(option.maxValue) })
+          : "";
+        detail.textContent = [maxValue, option.shareLabel].filter(Boolean).join(" · ");
+        chip.append(detail);
       }
       options.append(chip);
     });
@@ -1232,7 +1249,7 @@ function renderProfileComparison() {
     name.dataset.noTranslate = "true";
     name.textContent = entry.profile.name || entry.label;
     const server = document.createElement("small");
-    server.textContent = [entry.stats.className, entry.stats.level > 0 ? "Level " + entry.stats.level : "", entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ");
+    server.textContent = [localizedClassName(entry.stats.className, language), entry.stats.level > 0 ? "Level " + entry.stats.level : "", entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · ");
     server.title = entry.fetchedAt ? t(language, "Letzter erfolgreicher Abruf: {date}.", { date: formatHistoryTime(entry.fetchedAt) }) : "";
     const metrics = document.createElement("div");
     metrics.className = "profile-compare-values";
@@ -1495,8 +1512,7 @@ function renderCharactersOverview() {
     heading.className = "character-overview-heading";
     const avatar = document.createElement("div");
     avatar.className = "character-overview-avatar";
-    const classKey = String(stats?.className || "").toLocaleLowerCase().replace(/[\s_-]/g, "");
-    const iconName = classIcons[classKey];
+    const iconName = resolveClassIcon(stats?.className);
     if (iconName) {
       const icon = document.createElement("img");
       icon.src = "../assets/aion2/" + iconName;
@@ -1541,7 +1557,7 @@ function renderCharactersOverview() {
     }
     const meta = document.createElement("div");
     meta.className = "character-overview-meta";
-    const classInfo = stats ? [stats.className, Number(stats.level) > 0 ? t(language, "Level {level}", { level: stats.level }) : ""].filter(Boolean).join(" · ") : t(language, "Noch keine Profildaten");
+    const classInfo = stats ? [localizedClassName(stats.className, language), Number(stats.level) > 0 ? t(language, "Level {level}", { level: stats.level }) : ""].filter(Boolean).join(" · ") : t(language, "Noch keine Profildaten");
     const updated = entry.fetchedAt ? t(language, "Letzter Abruf · {date}", { date: historyDateFormat.format(new Date(entry.fetchedAt)) }) : t(language, "Letzter Abruf · noch keiner");
     meta.textContent = classInfo + "\n" + updated;
     meta.style.whiteSpace = "pre-line";
@@ -2073,6 +2089,119 @@ document.getElementById("obs-copy-button").addEventListener("click", async funct
   }
 });
 document.getElementById("settings-close-button").addEventListener("click", function() { document.getElementById("settings-dialog").close(); });
+function renderDpsMeterState(result) {
+  const button = document.getElementById("dps-meter-toggle-button");
+  const label = document.getElementById("dps-meter-button-label");
+  const status = document.getElementById("dps-meter-status");
+  if (!button || !label || !status) return;
+  if (!result?.ok) {
+    status.dataset.state = "error";
+    const message = result?.issue === "not-built"
+      ? "Der lokale DPS-Meter-Build fehlt noch."
+      : result?.issue === "unsupported"
+        ? "Der DPS-Meter-Begleiter ist derzeit nur für Windows eingerichtet."
+        : "DPS-Meter-Status konnte nicht geprüft werden.";
+    status.textContent = t(language, message);
+    button.disabled = result?.issue === "not-built" || result?.issue === "unsupported";
+    button.setAttribute("aria-pressed", "false");
+    label.textContent = t(language, "DPS-Meter starten");
+    button.querySelector("b").textContent = "▶";
+    return;
+  }
+  status.dataset.state = result.running ? "running" : "off";
+  status.textContent = t(language, result.running ? "DPS-Meter läuft." : "DPS-Meter ist ausgeschaltet.");
+  label.textContent = t(language, result.running ? "DPS-Meter stoppen" : "DPS-Meter starten");
+  button.setAttribute("aria-pressed", result.running ? "true" : "false");
+  button.querySelector("b").textContent = result.running ? "■" : "▶";
+  button.disabled = false;
+}
+
+async function refreshDpsMeterStatus() {
+  if (dpsMeterActionBusy || dpsMeterRefreshBusy) return null;
+  const revision = dpsMeterActionRevision;
+  dpsMeterRefreshBusy = true;
+  try {
+    const result = await api.getDpsMeterStatus();
+    if (revision === dpsMeterActionRevision) renderDpsMeterState(result);
+    return result;
+  } catch {
+    if (revision === dpsMeterActionRevision) {
+      renderDpsMeterState({ ok: false, issue: "status-failed" });
+    }
+    return null;
+  } finally {
+    dpsMeterRefreshBusy = false;
+  }
+}
+
+document.getElementById("dps-meter-toggle-button").addEventListener("click", async function() {
+  if (dpsMeterActionBusy) return;
+  const button = document.getElementById("dps-meter-toggle-button");
+  const status = document.getElementById("dps-meter-status");
+  const label = document.getElementById("dps-meter-button-label");
+  const feedback = document.getElementById("dps-meter-feedback");
+  function showActionError(message) {
+    feedback.textContent = t(language, message);
+    setNotice(t(language, message), "error");
+  }
+  dpsMeterActionRevision += 1;
+  dpsMeterActionBusy = true;
+  feedback.textContent = "";
+  button.disabled = true;
+  try {
+    const before = await api.getDpsMeterStatus();
+    if (!before?.ok) {
+      renderDpsMeterState(before);
+      showActionError("DPS-Meter-Status konnte nicht geprüft werden.");
+      return;
+    }
+    const shouldRun = !before.running;
+    status.dataset.state = shouldRun ? "starting" : "stopping";
+    status.textContent = t(language, shouldRun ? "DPS-Meter wird gestartet …" : "DPS-Meter wird beendet …");
+    label.textContent = t(language, shouldRun ? "DPS-Meter wird gestartet …" : "DPS-Meter wird beendet …");
+    const action = shouldRun ? await api.startDpsMeter() : await api.stopDpsMeter();
+    if (!action?.ok) {
+      if (!shouldRun && action?.issue === "not-running") {
+        renderDpsMeterState(await api.getDpsMeterStatus());
+        return;
+      }
+      const message = action?.issue === "not-built"
+        ? "Der lokale DPS-Meter-Build fehlt noch."
+        : action?.issue === "unsupported"
+          ? "Der DPS-Meter-Begleiter ist derzeit nur für Windows eingerichtet."
+          : shouldRun
+            ? "DPS-Meter konnte nicht gestartet werden. Bestätige die Windows-Abfrage oder starte BB-AION als Administrator."
+            : "DPS-Meter konnte nicht gestoppt werden. Bestätige die Windows-Abfrage.";
+      showActionError(message);
+      return;
+    }
+    let confirmed = false;
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      await new Promise(resolve => setTimeout(resolve, 600));
+      const current = await api.getDpsMeterStatus();
+      if (current?.ok && current.running === shouldRun) {
+        renderDpsMeterState(current);
+        confirmed = true;
+        break;
+      }
+    }
+    if (!confirmed) {
+      const message = "Das DPS-Meter reagiert nicht. Prüfe die Windows-Abfrage und den Status erneut.";
+      showActionError(message);
+      return;
+    }
+    setNotice(t(language, shouldRun ? "DPS-Meter läuft." : "DPS-Meter wurde beendet."), "success");
+  } catch {
+    const message = "DPS-Meter-Status konnte nicht geprüft werden.";
+    showActionError(message);
+  } finally {
+    dpsMeterActionBusy = false;
+    // A previous poll may still be in flight; it must not overwrite this action.
+    // The periodic or focus refresh will retry after that request settles.
+    if (button) button.disabled = false;
+    void refreshDpsMeterStatus();
+  }
+});
 document.getElementById("github-open-button").addEventListener("click", function() { void api.openGithub(); });
 document.getElementById("website-open-button").addEventListener("click", function() { void api.openWebsite(); });
 document.getElementById("tutorial-open-button").addEventListener("click", function() {
@@ -2496,7 +2625,7 @@ async function exportHistoryReport(button) {
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BB-Aion 2 Stats · ${htmlEscape(stats.name || entry.profile.name || entry.label)}</title><style>
 :root{color-scheme:dark;--bg:#06101c;--panel:#0d1d2c;--line:#23384a;--text:#edf4f8;--muted:#91a7b9;--cyan:#83e3f2;--gold:#edca7d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0%,#12384a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}.page{max-width:1080px;margin:0 auto;padding:36px 26px 28px}.top{display:flex;align-items:center;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line)}.mark{width:54px;height:54px;object-fit:contain}.kicker{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.2em}.top h1{margin:3px 0 0;font-size:23px;letter-spacing:.08em}.top h1 em{color:var(--gold);font-style:normal}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:30px 0 20px}.intro h2{margin:6px 0 0;font-size:32px;line-height:1.05}.intro p,.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card,.section{border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,rgba(17,37,55,.94),rgba(7,18,30,.97));box-shadow:0 12px 35px #0003}.card{padding:18px}.label{color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.14em}.value{margin-top:5px;font-size:33px;font-weight:850;font-variant-numeric:tabular-nums}.value.cyan{color:var(--cyan)}.value.gold{color:var(--gold)}.meta{margin-top:5px;color:var(--muted);font-size:12px}.section{margin-top:17px;padding:18px}.section h3{margin:0 0 12px;font-size:16px}.section h3 span{color:var(--gold)}.chart{width:100%;height:auto}.chart .chart-grid{stroke:#31485a;stroke-width:1}.chart .chart-label{fill:#8fa5b7;font:10px "Segoe UI",Arial,sans-serif}.chart .chart-line{fill:none;stroke:var(--cyan);stroke-width:3}.chart .chart-point{fill:#071523;stroke:var(--gold);stroke-width:2}.item-cell{display:flex;align-items:center;gap:8px}.item-cell img{width:32px;height:32px;flex:none;object-fit:contain;border:1px solid #31485a;border-radius:6px;background:#081725}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px 10px;border-bottom:1px solid #24384a;text-align:left;vertical-align:top}th{color:var(--cyan);font-size:9px;letter-spacing:.12em;text-transform:uppercase}td{color:#d8e4eb}tr:last-child td{border-bottom:0}.empty{color:var(--muted);font-size:13px}.footer{display:flex;align-items:center;gap:12px;margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}.footer img{width:34px;height:34px;object-fit:contain}.footer-brand{color:var(--text);font-weight:750}.footer a{color:var(--cyan);text-decoration:none}.footer-time{margin-left:auto;text-align:right}@media(max-width:680px){.page{padding:22px 14px}.intro{display:block}.intro h2{font-size:26px}.cards{grid-template-columns:1fr}.section{padding:13px;overflow:auto}table{min-width:560px}.footer{align-items:flex-start}.footer-time{display:none}}@media print{body{background:#06101c!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{max-width:none;padding:15mm}.section,.card{break-inside:avoid}}
 </style></head><body><main class="page"><header class="top">${logo ? `<img class="mark" src="${logo}" alt="BB-Aion 2 Stats">` : ""}<div><div class="kicker">CHARAKTERBERICHT · AION 2</div><h1>BB-AION <em>2</em> STATS</h1></div></header>
-<section class="intro"><div><div class="kicker">${htmlEscape([entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · "))}</div><h2>${htmlEscape(stats.name || entry.profile.name || entry.label)}</h2><p>${htmlEscape([stats.className, stats.level > 0 ? "Level " + stats.level : ""].filter(Boolean).join(" · ") || "Charakterprofil")}</p></div><p>Letzter Abruf<br><strong>${htmlEscape(entry.fetchedAt ? formatHistoryTime(entry.fetchedAt) : "Kein Abruf")}</strong></p></section>
+<section class="intro"><div><div class="kicker">${htmlEscape([entry.profile.server, String(entry.profile.region || "eu").toUpperCase()].filter(Boolean).join(" · "))}</div><h2>${htmlEscape(stats.name || entry.profile.name || entry.label)}</h2><p>${htmlEscape([localizedClassName(stats.className, language), stats.level > 0 ? "Level " + stats.level : ""].filter(Boolean).join(" · ") || "Charakterprofil")}</p></div><p>Letzter Abruf<br><strong>${htmlEscape(entry.fetchedAt ? formatHistoryTime(entry.fetchedAt) : "Kein Abruf")}</strong></p></section>
 <section class="cards"><article class="card"><div class="label">KAMPFKRAFT</div><div class="value cyan">${htmlEscape(Number.isFinite(stats.combatPower) ? numberFormat.format(stats.combatPower) : "—")}</div><div class="meta">Öffentlicher Profilwert</div></article><article class="card"><div class="label">ITEM-LEVEL</div><div class="value gold">${htmlEscape(Number.isFinite(stats.gearScore) ? numberFormat.format(stats.gearScore) : "—")}</div><div class="meta">Öffentlicher Gearscore-Wert</div></article></section>
 <section class="section"><h3>Werteverlauf · <span>${htmlEscape(document.getElementById("history-chart-title").textContent)}</span></h3>${chart}</section>
 <section class="section"><h3>Veränderungen im Verlauf</h3>${historyRows ? `<table><thead><tr><th>Zeitpunkt</th><th>Kampfkraft</th><th>Item-Level</th><th>Änderung</th></tr></thead><tbody>${historyRows}</tbody></table>` : `<p class="empty">Noch keine Verlaufsstände gespeichert.</p>`}</section>
@@ -2630,6 +2759,10 @@ async function initialize() {
   renderProfiles();
   loadProfileForm(activeEntry());
   renderUpdateState(await api.loadUpdateState());
+  void refreshDpsMeterStatus();
+  if (dpsMeterPollTimer) clearInterval(dpsMeterPollTimer);
+  dpsMeterPollTimer = setInterval(function() { void refreshDpsMeterStatus(); }, 4000);
+  window.addEventListener("focus", function() { void refreshDpsMeterStatus(); });
   await loadEventSchedule();
   const needsLocaleRefresh = settings.profiles.some(function(entry) {
     return entry.profile?.name && entry.stats && entry.stats.language !== profileLanguage(language);

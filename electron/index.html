@@ -29,6 +29,14 @@
   <main>
     <section class="intro-row">
       <h2>Dein AION-Überblick</h2>
+      <div class="dps-meter-dashboard panel" aria-label="DPS-Meter-Steuerung">
+        <div class="dps-meter-dashboard-copy">
+          <div class="dps-meter-dashboard-title"><span class="dps-meter-live-dot" aria-hidden="true"></span><strong>DPS-Meter</strong><span id="dps-meter-status" class="dps-meter-status" data-state="checking" aria-live="polite">Status wird geprüft …</span></div>
+          <p>AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten oder Stoppen nach Administratorrechten.</p>
+          <p id="dps-meter-feedback" class="dps-meter-feedback" role="status" aria-live="polite"></p>
+        </div>
+        <button id="dps-meter-toggle-button" class="secondary-button dps-meter-toggle-button" type="button" aria-pressed="false"><span id="dps-meter-button-label">DPS-Meter starten</span><b aria-hidden="true">▶</b></button>
+      </div>
     </section>
 
     <section class="dashboard-grid">
@@ -230,7 +238,7 @@
               <div><span class="soul-binding-help-state" data-state="missing">FEHLT</span><span>Die Empfehlung wurde unter den Itemwerten nicht gefunden.</span></div>
               <div><span class="soul-binding-help-state" data-state="unknown">KEINE DATEN</span><span>Der Profildienst hat keine Werte für den Vergleich geliefert.</span></div>
             </div>
-            <p>Die Liste folgt PvE-Empfehlungen. Präzision und Kritischer Treffer sind nur bis zum jeweiligen Raid-Cap vorrangig. Allgemeine Werte gelten klassenübergreifend; Rüstungs-Passive und Ring-Skills unterscheiden sich nach Klasse.</p>
+            <p data-i18n="PvE-Prioritäten unterscheiden sich nach Klasse und Ausrüstungsplatz. Bei Brawler zeigen Prozentwerte den Anteil der erfassten Top-Spieler mit dieser Bindung, keine BiS-Garantie.">PvE-Prioritäten unterscheiden sich nach Klasse und Ausrüstungsplatz. Bei Brawler zeigen Prozentwerte den Anteil der erfassten Top-Spieler mit dieser Bindung, keine BiS-Garantie.</p>
           </div>
           <p id="soul-binding-status" class="soul-binding-status" role="status"></p>
           <div id="soul-binding-priority-list" class="soul-binding-priority-list"></div>

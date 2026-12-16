@@ -21,8 +21,8 @@ const classCases = [
   ["Kantor", "Chanter"]
 ];
 
-test("all eight classes have class-specific armor passives and ring skills", () => {
-  assert.equal(supportedSoulBindingClasses.length, 8);
+test("the eight existing classes keep their class-specific passives and ring skills", () => {
+  assert.equal(supportedSoulBindingClasses.length, 9);
   for (const [german, english] of classCases) {
     const deClass = resolveSoulBindingClass(german);
     const enClass = resolveSoulBindingClass(english);
@@ -45,6 +45,59 @@ test("all eight classes have class-specific armor passives and ring skills", () 
     assert.deepEqual(ring.groups.find(group => group.kind === "skills" && group.targetLevel === 20)?.options.map(skill => skill.de), deClass.skills20.map(skill => skill.de));
     assert.deepEqual(ring.groups.find(group => group.kind === "skills" && group.targetLevel === 16)?.options.map(skill => skill.de), deClass.skills16.map(skill => skill.de));
   }
+});
+
+test("Brawler resolves every official alias and uses its dated player-data source", () => {
+  for (const alias of ["Brawler", "Fighter", "Faustkämpfer", "권성", "拳星", "拳聖"]) {
+    const guide = resolveSoulBindingClass(alias);
+    assert.equal(guide?.key, "brawler", alias + " should resolve to Brawler");
+    assert.equal(guide?.de, "Faustkämpfer");
+    assert.equal(guide?.en, "Brawler");
+    assert.equal(guide?.source?.updatedAt, "2026-12-16");
+    assert.equal(guide?.source?.sampleSize, 652);
+  }
+});
+
+test("Brawler PvE priorities cover the published Global equipment slots", () => {
+  const expected = [
+    ["MainHand", 1, ["might", "combatSpeed", "damageBoost", "precision", "weaponDamageBoost", "multiHit"], []],
+    ["SubHand", 2, ["might", "combatSpeed", "damageBoost", "precision", "weaponDamageBoost", "multiHit"], []],
+    ["Helmet", 3, ["doubleChance", "attackIncrease", "attack", "endurance"], ["Dominance", "Rampage Boost", "Impact Hit"]],
+    ["Shoulder", 4, ["critDamageBoost", "attack", "doubleChance", "accuracy", "critical"], ["Dominance", "Rampage Boost", "Impact Hit", "Massive Rage"]],
+    ["Torso", 5, ["damageBoost", "attack", "perfection", "accuracy", "critical"], ["Dominance", "Rampage Boost", "Impact Hit", "Massive Rage"]],
+    ["Gloves", 7, ["combatSpeed", "perfection", "attack", "critical"], ["Dominance", "Rampage Boost", "Impact Hit", "Massive Rage"]],
+    ["Pants", 6, ["damageTolerance", "attackIncrease", "perfection", "attack"], ["Dominance", "Rampage Boost", "Impact Hit"]],
+    ["Boots", 8, ["moveSpeed", "perfection", "attack", "defenseIncrease"], ["Dominance", "Rampage Boost", "Impact Hit"]],
+    ["Cape", 19, ["doubleChance", "attackIncrease", "attack", "accuracy"], ["Dominance", "Rampage Boost", "Impact Hit"]],
+    ["Necklace", 10, ["attack", "accuracy", "might", "combatSpeed", "precision", "critical"], ["Dominance", "Rampage Boost", "Impact Hit", "Massive Rage"]],
+    ["Earring1", 11, ["attack", "accuracy", "critical", "might", "moveSpeed", "precision"], ["Dominance", "Rampage Boost", "Massive Rage", "Impact Hit"]],
+    ["Ring1", 13, ["attack", "might", "precision", "accuracy"], ["Rampage", "Roundhouse", "Flurry", "Chain Fist"]],
+    ["Bracelet1", 15, ["destruction", "wisdom", "illusion", "freedom", "justice", "death"], []]
+  ];
+  for (const [slotName, position, statKeys, skillNames] of expected) {
+    const guide = getSoulBindingRecommendation("Faustkämpfer", slotName, position, "de");
+    assert.equal(guide.classGuide?.key, "brawler", slotName + " should keep Brawler class context");
+    assert.deepEqual(guide.groups.filter(group => group.kind === "stats").map(group => group.options[0]?.key), statKeys, slotName + " stat priorities");
+    assert.deepEqual(guide.groups.filter(group => group.kind === "skillLine").map(group => group.options[0]?.en), skillNames, slotName + " skill lines");
+    assert.ok(guide.groups.every(group => Number.isInteger(group.priority)), slotName + " priorities should be ordered");
+    assert.ok(guide.groups.every(group => group.options.every(option => option.shareLabel)), slotName + " entries should retain sample frequency");
+  }
+  assert.equal(getSoulBindingRecommendation("Brawler", "Belt", 17).slot?.rollable, false);
+  assert.equal(getSoulBindingRecommendation("Brawler", "Amulet", 22).slot?.rollable, false);
+});
+
+test("Brawler stats, skill lines, and reported maximums are matched on their correct item data", () => {
+  const helmet = getSoulBindingRecommendation("Brawler", "Helmet", 3, "de");
+  const endurance = helmet.groups.find(group => group.options[0]?.key === "endurance");
+  const dominance = helmet.groups.find(group => group.kind === "skillLine" && group.options[0]?.en === "Dominance");
+  assert.equal(endurance.options[0].maxValue, 3.26);
+  assert.equal(endurance.options[0].shareLabel, "32%");
+  assert.equal(evaluateSoulBindingGroup(endurance, { subStats: [{ name: "Endurance", value: "3.26" }] }).state, "found");
+  assert.equal(evaluateSoulBindingGroup(dominance, { subSkills: [{ name: "+1 Dominance", value: "1" }] }).state, "found");
+
+  const ring = getSoulBindingRecommendation("Brawler", "Ring", 13, "en");
+  const rampage = ring.groups.find(group => group.kind === "skillLine" && group.options[0]?.en === "Rampage");
+  assert.equal(evaluateSoulBindingGroup(rampage, { subSkills: [{ name: "Rampage +1", value: "1" }] }).state, "found");
 });
 
 test("source and every covered equipment slot are explicit", () => {

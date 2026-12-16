@@ -22,6 +22,7 @@ const staticFiles = new Map([
   ["/compact-typography.css", ["electron", "compact-typography.css"]],
   ["/assets/fonts/Inter.ttf", ["assets", "fonts", "Inter.ttf"]],
   ["/assets/brand/logo.png", ["assets", "brand", "logo.png"]],
+  ["/assets/aion2/class_icon_brawler.png", ["assets", "aion2", "class_icon_brawler.png"]],
   ["/assets/aion2/shugo_festa_icon.png", ["assets", "aion2", "shugo_festa_icon.png"]],
   ["/assets/aion2/dimensional-invasion.png", ["assets", "aion2", "dimensional-invasion.png"]],
   ["/assets/aion2/abyss-corridor-icon.svg", ["assets", "aion2", "abyss-corridor-icon.svg"]]

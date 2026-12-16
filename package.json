@@ -1,6 +1,6 @@
 {
   "name": "bb-aion-2-stats-desktop",
-  "version": "1.8.1",
+  "version": "2.0.0",
   "private": true,
   "description": "Eigenständiges BB-AION-2-Stats-Programm für Windows",
   "type": "module",
@@ -9,8 +9,9 @@
     "build:api": "tsc --target ES2022 --module ES2022 --moduleResolution Bundler --lib ES2022,DOM --types node --strict --skipLibCheck --outDir build src/aion2-api.ts src/profile-image-api.ts",
     "start": "npm run build:api && electron .",
     "test:obs": "node --test tests/obs-server.test.mjs",
-    "dist:installer": "npm run build:api && electron-builder --win nsis --publish never",
-    "dist:portable": "npm run build:api && electron-builder --win portable --publish never",
+    "build:dps": "npm --prefix dps-engine ci --no-audit --no-fund && npm --prefix dps-engine run build:bb-aion:local",
+    "dist:installer": "npm run build:api && npm run build:dps && electron-builder --win nsis --publish never",
+    "dist:portable": "npm run build:api && npm run build:dps && electron-builder --win portable --publish never",
     "test:soul-binding": "node --test tests/soul-binding-recommendations.test.mjs"
   },
   "dependencies": {
@@ -35,6 +36,32 @@
       "assets/**/*",
       "package.json"
     ],
+    "extraResources": [
+      {
+        "from": "dps-engine/src-tauri/target/release/bb-aion-2-stats-dps.exe",
+        "to": "dps-meter/BB-AION-2-Stats-DPS.exe"
+      },
+      {
+        "from": "dps-engine/src-tauri/target/release/_up_/src/data",
+        "to": "dps-meter/_up_/src/data"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "dps-engine/LICENSE",
+        "to": "licenses/A2Tools-GPL-3.0.txt"
+      },
+      {
+        "from": "dps-engine/BB-AION-NOTICE.md",
+        "to": "licenses/A2Tools-NOTICE.md"
+      }
+    ],
     "asar": true,
     "publish": [
       {
@@ -58,5 +85,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
-  }
+  },
+  "license": "GPL-3.0-only",
+  "author": "Al4st0r12"
 }

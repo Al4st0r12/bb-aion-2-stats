@@ -1,6 +1,7 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, screen, shell, Tray } from "electron";
 import electronUpdater from "electron-updater";
 import { randomUUID } from "node:crypto";
+import { execFile } from "node:child_process";
 import { copyFile, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +25,7 @@ const defaults = {
   dashboard: { compact: false, showEquipment: true, showEvents: true, order: "profile-first" },
   overlay: { opacity: 0.9, width: 400, height: 172, positions: {} },
   obs: { enabled: false, profileId: null },
+  dpsMeter: { autoStart: false },
   notifications: {
     enabled: true, shugo: true, invasion: true, abyss: true,
     reminders: { fiveMinutes: true, oneMinute: true, fifteenSeconds: true },
@@ -60,6 +62,70 @@ let obsServerError = "";
 let settingsWriteQueue = Promise.resolve();
 
 function storagePath() { return join(app.getPath("userData"), "settings.json"); }
+
+function dpsEngineExecutable() {
+  return app.isPackaged
+    ? join(process.resourcesPath, "dps-meter", "BB-AION-2-Stats-DPS.exe")
+    : join(here, "../dps-engine/src-tauri/target/release/a2tools-dps-meter.exe");
+}
+
+async function startDpsMeterWithElevation() {
+  if (process.platform !== "win32") return { ok: false, issue: "unsupported" };
+  const executable = dpsEngineExecutable();
+  try { await stat(executable); } catch { return { ok: false, issue: "not-built" }; }
+
+  const encodedPath = Buffer.from(executable, "utf16le").toString("base64");
+  const script = `$ErrorActionPreference = 'Stop'; $path = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('${encodedPath}')); Start-Process -FilePath $path -Verb RunAs | Out-Null`;
+  const encodedScript = Buffer.from(script, "utf16le").toString("base64");
+  return new Promise(function(resolve) {
+    execFile("powershell.exe", ["-NoLogo", "-NoProfile", "-WindowStyle", "Hidden", "-EncodedCommand", encodedScript], {
+      windowsHide: true,
+      timeout: 20000,
+      maxBuffer: 1024 * 32
+    }, function(error) {
+      resolve(error ? { ok: false, issue: "start-failed" } : { ok: true });
+    });
+  });
+}
+
+async function getDpsMeterStatus() {
+  if (process.platform !== "win32") return { ok: false, issue: "unsupported", running: false };
+  const executable = dpsEngineExecutable();
+  try { await stat(executable); } catch { return { ok: false, issue: "not-built", running: false }; }
+  return new Promise(function(resolve) {
+    execFile("tasklist.exe", ["/FI", "IMAGENAME eq BB-AION-2-Stats-DPS.exe", "/FO", "CSV", "/NH"], {
+      windowsHide: true,
+      timeout: 5000,
+      maxBuffer: 1024 * 32
+    }, function(error, stdout) {
+      if (error) resolve({ ok: false, issue: "status-failed", running: false });
+      else resolve({ ok: true, running: String(stdout || "").toLowerCase().includes('"bb-aion-2-stats-dps.exe"') });
+    });
+  });
+}
+
+async function stopDpsMeterWithElevation() {
+  if (process.platform !== "win32") return { ok: false, issue: "unsupported" };
+  const executable = dpsEngineExecutable();
+  try { await stat(executable); } catch { return { ok: false, issue: "not-built" }; }
+
+  const encodedPath = Buffer.from(executable, "utf16le").toString("base64");
+  const stopScript = `$ErrorActionPreference = 'Stop'; $path = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('${encodedPath}')); $name = [IO.Path]::GetFileName($path); $targets = @(Get-CimInstance Win32_Process -Filter (\"Name='$name'\") | Where-Object { $_.ExecutablePath -and $_.ExecutablePath -ieq $path }); if ($targets.Count -eq 0) { exit 4 }; foreach ($target in $targets) { $process = Get-Process -Id $target.ProcessId -ErrorAction SilentlyContinue; if ($process) { [void]$process.CloseMainWindow() } }; Start-Sleep -Seconds 2; foreach ($target in $targets) { $stillRunning = Get-CimInstance Win32_Process -Filter (\"ProcessId=$($target.ProcessId)\") -ErrorAction SilentlyContinue; if ($stillRunning -and $stillRunning.ExecutablePath -ieq $path) { Stop-Process -Id $target.ProcessId -Force -ErrorAction SilentlyContinue } }; exit 0`;
+  const encodedStopScript = Buffer.from(stopScript, "utf16le").toString("base64");
+  const launcherScript = `$ErrorActionPreference = 'Stop'; $encoded = '${encodedStopScript}'; $child = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoLogo','-NoProfile','-WindowStyle','Hidden','-EncodedCommand',$encoded) -Verb RunAs -Wait -PassThru; exit $child.ExitCode`;
+  const encodedLauncher = Buffer.from(launcherScript, "utf16le").toString("base64");
+  return new Promise(function(resolve) {
+    execFile("powershell.exe", ["-NoLogo", "-NoProfile", "-WindowStyle", "Hidden", "-EncodedCommand", encodedLauncher], {
+      windowsHide: true,
+      timeout: 90000,
+      maxBuffer: 1024 * 32
+    }, function(error) {
+      if (!error) resolve({ ok: true });
+      else if (error.code === 4) resolve({ ok: false, issue: "not-running" });
+      else resolve({ ok: false, issue: "stop-failed" });
+    });
+  });
+}
 
 function cleanProfile(input) {
   const region = supportedRegions.includes(input?.region) ? input.region : "eu";
@@ -271,6 +337,7 @@ async function readSettings() {
     dashboard: cleanDashboard({ ...defaults.dashboard, ...(saved.dashboard || {}) }),
     overlay: cleanOverlay({ ...defaults.overlay, ...(saved.overlay || {}) }),
     obs: cleanObs(saved.obs || defaults.obs, profiles, activeProfileId),
+    dpsMeter: { autoStart: false },
     notifications: cleanNotifications({ ...defaults.notifications, ...(saved.notifications || {}) }),
     lastNotified: saved.lastNotified && typeof saved.lastNotified === "object" ? saved.lastNotified : {},
     tutorialCompleted: saved.tutorialCompleted === true
@@ -506,7 +573,7 @@ function createMainWindow() {
   mainWindow.once("ready-to-show", function() { mainWindow?.show(); });
   mainWindow.webContents.setWindowOpenHandler(function(details) {
     const url = new URL(details.url);
-    if (url.protocol === "https:" && (url.hostname === "github.com" || url.hostname === "bbaion.nightclubcity.de")) {
+    if (url.protocol === "https:" && (url.hostname === "github.com" || url.hostname === "bbaion.nightclubcity.de" || url.hostname === "aion2.gamerstogether.cz")) {
       void shell.openExternal(url.href);
     }
     return { action: "deny" };
@@ -1190,6 +1257,19 @@ ipcMain.handle("notifications:preview", async function(event, input) {
   });
   showNextEventPopup();
   return true;
+});
+
+ipcMain.handle("dps-meter:start", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, issue: "unauthorized" };
+  return startDpsMeterWithElevation();
+});
+ipcMain.handle("dps-meter:status", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, issue: "unauthorized", running: false };
+  return getDpsMeterStatus();
+});
+ipcMain.handle("dps-meter:stop", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, issue: "unauthorized" };
+  return stopDpsMeterWithElevation();
 });
 
 ipcMain.handle("website:open", async function(event) {

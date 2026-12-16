@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## 2.0.0 – DPS-Begleiter und Windows-App
+
+- Optionalen DPS-Begleiter in die eigenständige Windows-App integriert. Start und Stopp erfolgen über den Hauptbildschirm, der Status und mögliche Startfehler werden dort angezeigt.
+- DPS-Ansicht und Einstellungsbereich im BB-AION-Design überarbeitet. Fünf eigenständige Tracker-Themes und lokal gespeicherte Hintergrundbilder ergänzt.
+- Bildauswahl über den nativen Windows-Dateidialog repariert. Eigene Hintergründe lassen sich verschieben, zuschneiden, zoomen und drehen.
+- Ohne ausgewählten Charakter bleibt der Tracker im neutralen Erkennungsstatus.
+- Sichtbare Kampfdaten werden 1 Minute 30 Sekunden nach Ende der Aktivität geleert. Kämpfe bleiben davor in der lokalen Historie gespeichert.
+- DPS-Erfassung und Kampfverlauf bleiben auf diesem PC. Der Windows-Build enthält keine A2Tools-Konten, Kampf-Uploads oder Online-Updateprüfung.
+- Brawler als AION-2-Klasse mit Klassenicon ergänzt.
+- GPL-3.0-only als Projektlizenz festgelegt. A2Tools-Herkunft, Quellstand, Lizenz und Änderungen sind in den Hinweisen dokumentiert.
+- GitHub-Release mit Windows-Installer, Update-Metadaten, README und diesem Änderungsprotokoll.
 ## 1.8.1 – Verständlichere Seelenbindungsanzeige
 
 - Status in den Itemdetails klarer beschriftet: „Vorhanden“, „Teilweise“, „Fehlt“ und „Keine Daten“.

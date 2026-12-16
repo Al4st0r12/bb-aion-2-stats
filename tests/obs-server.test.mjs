@@ -69,7 +69,7 @@ test("serves a transparent OBS page and only allowlisted files", async function(
   assert.match(moduleResponse.headers.get("content-type"), /^text\/javascript/);
   assert.equal((await fetch(baseUrl + "/obs.js")).status, 200);
   assert.equal((await fetch(baseUrl + "/package.json")).status, 404);
-  for (const asset of ["/assets/brand/logo.png", "/assets/aion2/shugo_festa_icon.png", "/assets/aion2/dimensional-invasion.png", "/assets/aion2/abyss-corridor-icon.svg"]) {
+  for (const asset of ["/assets/brand/logo.png", "/assets/aion2/class_icon_brawler.png", "/assets/aion2/shugo_festa_icon.png", "/assets/aion2/dimensional-invasion.png", "/assets/aion2/abyss-corridor-icon.svg"]) {
     assert.equal((await fetch(baseUrl + asset)).status, 200, asset);
   }
   const css = await fetch(baseUrl + "/obs.css");

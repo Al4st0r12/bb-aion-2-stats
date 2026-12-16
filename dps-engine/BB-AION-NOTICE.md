@@ -1,0 +1,13 @@
+# DPS-Begleiter – Herkunft und Änderungen
+
+Der DPS-Auswertungskern in diesem Verzeichnis ist vom öffentlichen [A2Tools DPS Meter](https://github.com/taengu/A2Tools-DPS-Meter) abgeleitet. Verwendeter Upstream-Stand ist Version 2.1.24, Commit [`cb61f7b50b6454ffd9a5a0dd7165dda00190e5d5`](https://github.com/taengu/A2Tools-DPS-Meter/tree/cb61f7b50b6454ffd9a5a0dd7165dda00190e5d5). Es handelt sich weiterhin um abgeleiteten Quellcode. Die vollständige Lizenz steht in `LICENSE` und im Repository-Hauptordner. Dieses Projekt ist unter **GPL-3.0-only** veröffentlicht.
+
+Der BB-AION-2.0.0-Stand wurde am 16.12.2026 veröffentlicht. BB-AION-Anpassungen umfassen Produktname und Gestaltung, eigene Einstellungen und Themes, lokale Hintergrundbilder sowie die Steuerung aus der Windows-App. Ein Kampf wird nach 90 Sekunden ohne Aktivität aus der Live-Anzeige entfernt und bleibt in der lokalen Historie erhalten. Das Meter startet nur nach ausdrücklicher Auswahl und verarbeitet Spielpakete lokal.
+
+## Umfang der Windows-Ausgabe
+
+Der Windows-Build verwendet die Cargo-Features `desktop,bb-public-profile` ohne das optionale `online`-Cargo-Feature. A2Tools-Konten, Uploads, Berichte, Cloud-Overlaydienste und deren Online-Updateprüfung sind damit nicht Bestandteil des Builds. Die optionale Charakterklassenerkennung fragt öffentliche NC-Profile ab. Kampfdaten und Einstellungen bleiben lokal. Interne Schlüssel und Datenformate mit früheren Produktpräfixen werden zur Kompatibilität mit vorhandenen lokalen Einstellungen und Kampfverläufen beibehalten.
+
+## Bauen
+
+Voraussetzungen sind Node.js, Rust mit MSVC-Toolchain und Npcap. Aus diesem Ordner erstellt `npm run build:bb-aion:local` den Windows-DPS-Begleiter. Der vollständige Windows-Installer wird im Projekt-Hauptordner mit `npm run dist:installer` gebaut.

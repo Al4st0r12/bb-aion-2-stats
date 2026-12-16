@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails und klassenbezogenen Seelenbindungsempfehlungen, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v1.8.1**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.8.1/BB-AION-2-Stats-Setup-1.8.1.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v2.0.0**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.0/BB-AION-2-Stats-Setup-2.0.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -15,6 +15,11 @@ Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstu
 Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeispielen**. Ausrüstung und Itemnamen dienen der Gestaltungsvorschau und zeigen keinen aktuellen Live-Stand eines Spielers.
 
 ## Funktionen
+
+- Optionales DPS-Meter-Fenster im BB-AION-Design. Spielpakete und Kämpfe werden lokal verarbeitet und gespeichert. Kein Konto und keine Kampf-Uploads. Das Fenster lässt sich über die DPS-Meter-Steuerung auf dem Hauptbildschirm öffnen und startet nie automatisch mit der Windows-App.
+- DPS-Tracker direkt im eigenen Design anpassen: fünf Farbwelten auswählen, ein lokales Hintergrundbild hinzufügen und den Bildausschnitt per Ziehen, Zoom und Drehung einstellen. Bilder gelten wahlweise für alle Charaktere oder nur den ausgewählten Charakter und werden nie hochgeladen.
+- Ohne ausgewählten Charakter zeigt der Tracker einen neutralen Wartezustand statt eines fremden oder beispielhaften Charakters.
+- Nach 1 Minute 30 Sekunden ohne Kampfaktivität werden die sichtbaren Daten des letzten Kampfes geleert. Der Kampf bleibt in der lokalen Historie gespeichert.
 
 - Mehrere Charakterprofile mit Region und optionalem Server speichern
 - Gespeicherte Profile über einen Bestätigungsdialog im BB-AION-Design statt über das native Windows-Fenster löschen
@@ -61,7 +66,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 1.8.1](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v1.8.1/BB-AION-2-Stats-Setup-1.8.1.exe) herunterladen.
+1. Den [Installer der Version 2.0.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.0/BB-AION-2-Stats-Setup-2.0.0.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
@@ -92,7 +97,7 @@ Die Event-Countdowns und Benachrichtigungen verwenden den eingebauten Zeitplan. 
 
 ## Quellcode und Build
 
-Voraussetzung: Node.js 24 oder neuer. Im Projektordner:
+Voraussetzung: Node.js 24 oder neuer. Für den DPS-Begleiter werden zusätzlich Rust mit MSVC-Toolchain und Npcap benötigt. Im Projektordner:
 
 ```powershell
 npm ci
@@ -117,12 +122,14 @@ OBS-Webserver-Schnittstelle prüfen:
 npm run test:obs
 ```
 
-Die Build-Dateien liegen im Ordner `release/`. Der Quellcode für Oberfläche, Datenabfrage und Event-Zeitplan liegt in `electron/` und `src/`.
+Die Build-Dateien liegen im Ordner `release/`. Der Quellcode für Oberfläche, Datenabfrage und Event-Zeitplan liegt in `electron/` und `src/`. Der DPS-Begleiter-Quellcode befindet sich in `dps-engine/`.
 
 ## Stream-Deck-Plugin
 
 Das Elgato Stream Deck Plugin ist ein **separates Projekt** und wird hier nicht mitinstalliert oder mitgeliefert: [AION 2 Stats Stream Deck Plugin](https://github.com/Al4st0r12/aion2-streamdeck-plugin).
 
-## Lizenz und Spielinhalte
+## Lizenz, Herkunft und Spielinhalte
 
-Der Programmquellcode steht unter der MIT-Lizenz. AION-2-Namen, Klassen- und Eventgrafiken gehören den jeweiligen Rechteinhabern und werden in diesem Projekt nur zur Kennzeichnung der Spielinhalte verwendet. Sie sind nicht Teil der MIT-Lizenz; Details stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Der Projektquellcode steht unter **GNU GPL-3.0-only**. Der DPS-Begleiter enthält abgeleiteten Quellcode aus [A2Tools DPS Meter](https://github.com/taengu/A2Tools-DPS-Meter), Snapshot 2.1.24. Die GPL-Lizenz, der konkrete Quellstand und die BB-AION-Änderungen sind im Repository dokumentiert. Details zu A2Tools, Spielgrafiken, Schrift und weiteren Drittinhalten stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) und `dps-engine/BB-AION-NOTICE.md`.
+
+AION-2-Namen, Klassen- und Eventgrafiken gehören NCSOFT beziehungsweise den jeweiligen Rechteinhabern. Sie werden zur Kennzeichnung der Spielinhalte verwendet und sind nicht durch die GPL lizenziert. Das Elgato Stream-Deck-Plugin bleibt ein separates Projekt.

@@ -1,4 +1,5 @@
 import { applyStaticTranslations, localeTag, normalizeLanguage, t } from "./i18n.mjs";
+import { localizedClassName, resolveClassIcon, shouldUseProfileImage } from "./aion2-classes.mjs";
 
 const profileId = new URLSearchParams(window.location.search).get("profileId") || "";
 let language = "de";
@@ -44,18 +45,23 @@ function renderProfile(profile) {
   const name = document.getElementById("obs-name");
   name.textContent = profile.name || "AION 2";
   name.dataset.noTranslate = "true";
-  document.getElementById("obs-meta").textContent = [profile.className, profile.level ? "Level " + profile.level : ""].filter(Boolean).join(" · ") || "AION 2";
+  document.getElementById("obs-meta").textContent = [localizedClassName(profile.className, language), profile.level ? "Level " + profile.level : ""].filter(Boolean).join(" · ") || "AION 2";
   document.getElementById("obs-combat").textContent = Number.isFinite(profile.combatPower) ? numberFormat().format(profile.combatPower) : "—";
   document.getElementById("obs-gear").textContent = Number.isFinite(profile.gearScore) ? numberFormat().format(profile.gearScore) : "—";
   document.getElementById("obs-server").textContent = "SERVER · " + String(profile.serverName || "—").toLocaleUpperCase(localeTag(language));
   document.getElementById("obs-updated").textContent = "ABRUF · " + (Number.isFinite(profile.fetchedAt) ? timeFormat().format(new Date(profile.fetchedAt)) : "—");
   const avatar = document.getElementById("obs-avatar");
+  const classIcon = resolveClassIcon(profile.className);
+  const useProfileImage = shouldUseProfileImage(profile.className);
+  const classIconUrl = classIcon ? "/assets/aion2/" + classIcon : "/assets/brand/logo.png";
   avatar.onerror = function() {
     avatar.onerror = null;
-    avatar.src = "/assets/brand/logo.png";
+    avatar.src = classIconUrl;
   };
-  avatar.src = profile.profileImageUrl || "/assets/brand/logo.png";
-  avatar.alt = profile.name ? "Profilbild von " + profile.name : "BB-AION 2 Stats";
+  avatar.src = !useProfileImage && classIcon ? classIconUrl : profile.profileImageUrl || classIconUrl;
+  avatar.alt = !useProfileImage && classIcon
+    ? "Klassenicon: " + localizedClassName(profile.className, language)
+    : profile.name ? "Profilbild von " + profile.name : "BB-AION 2 Stats";
   document.title = "BB-AION 2 Stats · " + (profile.name || "OBS");
 }
 
