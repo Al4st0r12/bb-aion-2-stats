@@ -1604,6 +1604,11 @@
     "recognizingCharacter": "正在識別角色",
     "waitingForServer": "正在識別伺服器",
     "waitingForRegion": "正在識別地區",
-    "waitingForConnection": "正在識別伺服器和地區，等待連線。"
+    "waitingForConnection": "正在識別伺服器和地區，等待連線。",
+    "previewBoss": "預覽首領",
+    "previewPlayer": "你的角色",
+    "previewSample": "範例數值 · 僅供預覽",
+    "themeCrimson": "緋紅先鋒",
+    "themeCrimsonNote": "深紅面板、緋紅光效與克制的金色細節"
   }
 }

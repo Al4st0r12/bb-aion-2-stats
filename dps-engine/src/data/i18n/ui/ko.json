@@ -1604,6 +1604,11 @@
     "recognizingCharacter": "캐릭터를 확인하는 중",
     "waitingForServer": "서버 확인 중",
     "waitingForRegion": "지역 확인 중",
-    "waitingForConnection": "서버와 지역을 확인하고 있습니다. 연결을 기다리는 중입니다."
+    "waitingForConnection": "서버와 지역을 확인하고 있습니다. 연결을 기다리는 중입니다.",
+    "previewBoss": "미리보기 보스",
+    "previewPlayer": "내 캐릭터",
+    "previewSample": "예시 값 · 미리보기 전용",
+    "themeCrimson": "진홍의 선봉",
+    "themeCrimsonNote": "짙은 붉은 패널과 선홍빛 강조, 은은한 금색 디테일"
   }
 }

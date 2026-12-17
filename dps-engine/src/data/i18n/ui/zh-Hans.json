@@ -1604,6 +1604,11 @@
     "recognizingCharacter": "正在识别角色",
     "waitingForServer": "正在识别服务器",
     "waitingForRegion": "正在识别地区",
-    "waitingForConnection": "正在识别服务器和地区，等待连接。"
+    "waitingForConnection": "正在识别服务器和地区，等待连接。",
+    "previewBoss": "预览首领",
+    "previewPlayer": "你的角色",
+    "previewSample": "示例数值 · 仅供预览",
+    "themeCrimson": "绯红先锋",
+    "themeCrimsonNote": "深红面板、猩红光效与克制的金色细节"
   }
 }

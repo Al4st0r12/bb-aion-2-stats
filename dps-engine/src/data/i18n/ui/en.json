@@ -1604,6 +1604,11 @@
     "recognizingCharacter": "Character is being recognized",
     "waitingForServer": "Detecting server",
     "waitingForRegion": "Detecting region",
-    "waitingForConnection": "Server and region are being detected. Waiting for connection."
+    "waitingForConnection": "Server and region are being detected. Waiting for connection.",
+    "previewBoss": "Preview boss",
+    "previewPlayer": "Your character",
+    "previewSample": "Sample values · preview only",
+    "themeCrimson": "Crimson Vanguard",
+    "themeCrimsonNote": "Deep red panels, scarlet accents and restrained gold detail"
   }
 }

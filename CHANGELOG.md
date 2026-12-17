@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 2.0.1 – Karmesinrot-Design und Bildvorschau
+
+- Eigenständiges, durchgehend rot gestaltetes Karmesinrot-Theme im BB-AION-Stil ergänzt. Rote Akzente, dunkle burgunderrote Flächen und dezente Goldkanten ziehen sich durch DPS-Anzeige, Einstellungsmenü, Kampfverlauf, Detailansichten und Vorschau.
+- Theme-Auswahl in allen unterstützten Sprachen ergänzt.
+- Bilddarstellung der Tracker-Vorschau verbessert. Das gewählte Bild bleibt vollständig sichtbar, während eine weich skalierte Hintergrundfüllung den restlichen Bereich abdeckt.
+- README, Änderungsprotokoll und Versionsangaben auf 2.0.1 aktualisiert.
+
 ## 2.0.0 – DPS-Begleiter und Windows-App
 
 - Optionalen DPS-Begleiter in die eigenständige Windows-App integriert. Start und Stopp erfolgen über den Hauptbildschirm, der Status und mögliche Startfehler werden dort angezeigt.

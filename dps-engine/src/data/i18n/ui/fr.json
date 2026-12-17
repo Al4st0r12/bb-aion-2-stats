@@ -1604,6 +1604,11 @@
     "recognizingCharacter": "Personnage en cours de détection",
     "waitingForServer": "Détection du serveur",
     "waitingForRegion": "Détection de la région",
-    "waitingForConnection": "Détection du serveur et de la région. En attente de connexion."
+    "waitingForConnection": "Détection du serveur et de la région. En attente de connexion.",
+    "previewBoss": "Boss d’aperçu",
+    "previewPlayer": "Votre personnage",
+    "previewSample": "Valeurs exemple · aperçu uniquement",
+    "themeCrimson": "Avant-garde carmin",
+    "themeCrimsonNote": "Panneaux rouge profond, accents écarlates et touches dorées"
   }
 }

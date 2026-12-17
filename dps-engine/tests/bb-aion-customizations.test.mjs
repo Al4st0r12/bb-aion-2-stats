@@ -24,7 +24,7 @@ test("BB-AION design page includes local image, crop, drag, zoom and rotate cont
   assert.match(appearance, /typeof chooseBackgroundImage !== "function"/);
   assert.match(bridge, /invoke\("choose_background_image"/);
   assert.match(html, /tauriBridge\.js\?v=202c1/);
-  assert.match(html, /bb-appearance\.js\?v=2/);
+  assert.match(html, /bb-appearance\.js\?v=4/);
   assert.match(appRust, /async fn choose_background_image[\s\S]*?pick_image\([\s\S]*?image\/webp/);
   assert.match(appearance, /createImageBitmap\(file\)/);
   assert.match(appearance, /toDataURL\("image\/webp", 0\.8\)/);
@@ -33,6 +33,37 @@ test("BB-AION design page includes local image, crop, drag, zoom and rotate cont
   assert.match(appearance, /never uploaded/i);
   assert.doesNotMatch(styles, /bbDesignFileInput/);
   assert.match(styles, /bbThemeSwatch i:nth-child\(n\) \{ height:auto; \}/);
+});
+
+test("the design editor previews the complete DPS meter and applies the chosen image to its full frame", () => {
+  assert.match(html, /class="bbDesignStage meter bbDesignPreviewMeter"/);
+  for (const token of ['class="bb-character-card', 'class="header bbDesignPreviewHeaderRow', 'class="bossHpBar', 'class="list hasRows barPreviewList bbDesignPreviewRows', 'class="meterFooter']) {
+    assert.ok(html.includes(token), `preview is missing ${token}`);
+  }
+  assert.match(html, /class="bbMeterImageClip"[\s\S]*class="bb-meter-user-art"/);
+  assert.match(html, /class="bb-meter-user-fill"/);
+  assert.match(html, /bbDesign\.previewSample/);
+  assert.match(appearance, /const applyImageToMeter = \(meter, record\)/);
+  assert.match(appearance, /applyImageToMeter\(previewMeter, editingRecord\)/);
+  assert.match(appearance, /applyImageToMeter\(meter, runtimeRecord\(\)\)/);
+  assert.match(appearance, /image\.style\.objectFit = record\.fit/);
+  assert.match(styles, /\.bb-meter-user-art \{[\s\S]*object-position:center/);
+  assert.match(styles, /\.bb-meter-user-fill \{ z-index:0; object-fit:cover; filter:blur/);
+  assert.match(styles, /bbDesignPreviewMeter > \.header[\s\S]*display:flex !important/);
+  assert.match(styles, /bbDesignPreviewMeter > \.bossHpBar[\s\S]*display:block !important/);
+});
+
+test("custom DPS backgrounds show the full image over a filled frame and migrate old crops", () => {
+  assert.match(appearance, /fit: "contain", fitVersion: 3, layoutVersion: 5/);
+  assert.match(appearance, /const hasCurrentLayout = Number\(value\.layoutVersion\) >= 5/);
+  assert.match(appearance, /fit: hasCurrentLayout && value\.fit === "cover" \? "cover" : "contain"/);
+  assert.match(appearance, /x: hasCurrentLayout \? clamp\(value\.x, -50, 50\) : 0/);
+  assert.match(appearance, /y: hasCurrentLayout \? clamp\(value\.y, -50, 50\) : 0/);
+  assert.match(appearance, /zoom: hasCurrentLayout \? clamp\(value\.zoom, value\.fit === "cover" \? 1 : 0\.8, 2\.4\) : 1/);
+  assert.match(appearance, /thumbnail\.style\.objectFit = "contain"/);
+  assert.match(appearance, /editingRecord\.layoutVersion = 5/);
+  assert.match(appearance, /fit: "contain", fitVersion: 3, layoutVersion: 5, zoom: 1/);
+  assert.match(html, /data-bb-fit="cover"[\s\S]*?class="isActive" data-bb-fit="contain"/);
 });
 
 test("the private Windows build has accurate GPL and network disclosures without A2Tools UI branding", () => {
@@ -49,25 +80,33 @@ test("the private Windows build has accurate GPL and network disclosures without
   }
 });
 
-test("five BB-AION palettes and redesigned branded settings are present", () => {
-  for (const theme of ["abyss", "shugo", "dimension", "frost", "emerald"]) {
+test("six BB-AION palettes and redesigned branded settings are present", () => {
+  for (const theme of ["abyss", "shugo", "dimension", "frost", "emerald", "crimson"]) {
     assert.ok(html.includes(`data-bb-theme-choice="${theme}"`));
     assert.ok(styles.includes(`data-bb-theme="${theme}"`));
   }
   assert.ok(html.includes("bbSettingsBrand"));
   assert.ok(styles.includes(".settingsPanel .bbSettingsBrand"));
-  for (const design of ["abyss", "shugo", "dimension", "frost", "emerald"]) {
+  for (const design of ["abyss", "shugo", "dimension", "frost", "emerald", "crimson"]) {
     assert.match(styles, new RegExp(`data-bb-theme="${design}"\\] \\.bb-character-card`));
   }
   assert.match(styles, /grid-template-columns:216px minmax\(0,1fr\)/);
   assert.match(styles, /bbThemeChoice strong[\s\S]*white-space:normal/);
-  for (const theme of ["abyss", "shugo", "dimension", "frost", "emerald"]) {
+  for (const theme of ["abyss", "shugo", "dimension", "frost", "emerald", "crimson"]) {
     assert.match(styles, new RegExp(`data-bb-theme="${theme}"\\] \\.meter`));
   }
 });
 
+test("crimson is a red-first BB-AION design across the tracker and settings surfaces", () => {
+  assert.match(appearance, /"emerald", "crimson"/);
+  assert.match(styles, /data-bb-theme="crimson"\] \.meter[\s\S]*background:radial-gradient\(ellipse at 92% 0%,rgba\(195,28,54/);
+  assert.match(styles, /data-bb-theme="crimson"\] \.settingsPanel[\s\S]*linear-gradient\(145deg,rgba\(43,10,20/);
+  assert.match(styles, /data-bb-theme="crimson"\] \.detailsPanel[\s\S]*background:radial-gradient/);
+  assert.match(styles, /settingsWindow\[data-bb-theme="crimson"\] \.settingsPanel \.bbDesignPreviewMeter[\s\S]*linear-gradient\(145deg,#2c0c16,#16070d\)/);
+});
+
 test("every tracker language has the new design and reset strings", () => {
-  const required = ["nav", "emptyCharacter", "emptyCharacterHelp", "imageSaved", "fightResetValue"];
+  const required = ["nav", "emptyCharacter", "emptyCharacterHelp", "imageSaved", "fightResetValue", "previewBoss", "previewPlayer", "previewSample", "themeCrimson", "themeCrimsonNote"];
   for (const lang of locales) {
     const data = JSON.parse(readFileSync(new URL(`../src/data/i18n/ui/${lang}.json`, import.meta.url), "utf8"));
     for (const key of required) assert.ok(data.bbDesign?.[key], `${lang} missing bbDesign.${key}`);
@@ -100,7 +139,7 @@ test("website button uses a CSP-safe event binding and the external link bridge 
 test("theme cards explain their different designs and keep labels readable", () => {
   for (const lang of locales) {
     const data = JSON.parse(readFileSync(new URL(`../src/data/i18n/ui/${lang}.json`, import.meta.url), "utf8"));
-    for (const key of ["themeAbyssNote", "themeShugoNote", "themeDimensionNote", "themeFrostNote", "themeEmeraldNote", "imageProcessing", "recognizingCharacter", "waitingForServer", "waitingForRegion", "waitingForConnection"]) {
+    for (const key of ["themeAbyssNote", "themeShugoNote", "themeDimensionNote", "themeFrostNote", "themeEmeraldNote", "themeCrimsonNote", "imageProcessing", "recognizingCharacter", "waitingForServer", "waitingForRegion", "waitingForConnection"]) {
       assert.ok(data.bbDesign?.[key], `${lang} missing bbDesign.${key}`);
     }
     assert.ok(data.target?.waitingForEnemy, `${lang} missing target.waitingForEnemy`);

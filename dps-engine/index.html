@@ -1034,20 +1034,32 @@
                       <button class="settingsAction bbDesignRemove" type="button" disabled><span data-i18n="bbDesign.removeImage">Remove</span></button>
                     </div>
                   </div>
-                  <div class="bbDesignPreviewHeader"><span class="settingsLabel" data-i18n="bbDesign.preview">Preview</span><span class="bbDesignStatus" role="status" aria-live="polite"></span></div>
-                  <div class="bbDesignStage" aria-label="DPS tracker background preview">
-                    <img class="bbDesignStageImage" alt="" hidden draggable="false" />
-                    <div class="bbDesignStageShade"></div>
-                    <div class="bbDesignPreviewCard">
-                      <div class="bbDesignPreviewLogo"><img src="/src/assets/bb-aion-logo.png" alt="" /></div>
-                      <div class="bbDesignPreviewIdentity"><strong class="bbDesignPreviewName" data-i18n="bbDesign.recognizingCharacter">Character is being recognized</strong><small class="bbDesignPreviewMeta" data-i18n="bbDesign.waitingForConnection">Server and region are being detected. Waiting for connection.</small></div>
-                      <span class="bbDesignPreviewState" data-i18n="bbDesign.waiting">WAITING</span>
+                  <div class="bbDesignPreviewHeader"><span class="settingsLabel" data-i18n="bbDesign.preview">Preview</span><span class="bbDesignStatus" data-i18n="bbDesign.previewSample" role="status" aria-live="polite">Example fight values · layout preview</span></div>
+                  <div class="bbDesignStage meter bbDesignPreviewMeter" aria-label="DPS tracker preview">
+                    <div class="bbMeterImageClip" aria-hidden="true"><img class="bb-meter-user-fill" alt="" hidden draggable="false" /><img class="bb-meter-user-art" alt="" hidden draggable="false" /><span class="bb-meter-user-shade"></span></div>
+                    <div class="header bbDesignPreviewHeaderRow" aria-hidden="true">
+                    <section class="bb-character-card is-unselected" aria-label="BB-AION DPS preview">
+                      <img class="bb-card-user-art" alt="" aria-hidden="true" hidden />
+                      <svg class="bb-card-art" viewBox="0 0 230 117" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" fill="none"><circle cx="163" cy="59" r="52" stroke="currentColor" opacity=".27"/><circle cx="163" cy="59" r="43" stroke="currentColor" opacity=".2" stroke-dasharray="2 5"/><path d="M163 3v112M104 59h119M125 21l74 74m0-74-74 74" stroke="currentColor" opacity=".18"/><path d="M163 14l21 30 25-8-12 25 15 34-28-15-21 25-21-25-28 15 15-34-12-25 25 8z" fill="#192d31" stroke="#709985" stroke-width="1"/><path d="M163 28l16 30 28-14-22 26 9 14-18-7-13 17-13-17-18 7 9-14-22-26 28 14z" fill="#263e35" stroke="#9eaa82" stroke-width="1.15"/></svg>
+                      <img class="bb-card-class-art" alt="" aria-hidden="true" hidden />
+                      <div class="bb-card-body"><div class="bb-card-emblem" aria-hidden="true"><img src="/src/assets/bb-aion-logo.png" alt="" /></div><div class="bb-card-identity"><span class="bb-card-name bbDesignPreviewName" data-i18n="bbDesign.recognizingCharacter">Character is being recognized</span><span class="bb-card-meta bbDesignPreviewMeta" data-i18n="bbDesign.waitingForConnection">Server and region are being detected. Waiting for connection.</span></div></div>
+                      <div class="bb-card-stats"><div class="pingDisplay"><i data-lucide="wifi" class="pingIcon"></i><span class="pingText">31ms</span></div></div>
+                    </section>
+                      <div class="bossIcon"><img src="/src/assets/bb-aion-logo.png" alt="" /></div>
+                      <div class="bossNames"><span class="bossName" data-i18n="bbDesign.previewBoss">Preview boss</span></div>
+                      <div class="headerBtns"><span class="headerBtn"><i data-lucide="message-square-text"></i></span><span class="headerBtn"><i data-lucide="scroll-text"></i></span><span class="headerBtn"><i data-lucide="rotate-ccw"></i></span><span class="headerBtn"><i data-lucide="settings"></i></span></div>
                     </div>
-                    <span class="bbDesignStageTag">BB-AION · DPS</span>
+                    <div class="bossHpBar bbDesignPreviewHp" aria-hidden="true"><div class="bossHpFill" style="width:62%"></div><span class="bossHpText"><span class="bossHpPct">62%</span><span class="bossHpStag"></span><span class="bossHpAmt">6.2m / 10m</span></span></div>
+                    <div class="list hasRows barPreviewList bbDesignPreviewRows" aria-hidden="true">
+                      <div class="item isUser" style="--class-fill:#4FD1C5;--row-pos:0;--tex-x:0px"><div class="fillTrack"><div class="fill" style="width:100%"></div></div><div class="content"><span class="rank">1</span><div class="classIcon"><img src="./assets/검성.png" alt="" draggable="false" /></div><div class="name">Al4st0r</div><span class="combatPower" data-combat-power="194k">194k</span><div class="dps"><p>339k/s</p><p class="dpsContribution">42.6%</p></div></div></div>
+                      <div class="item" style="--class-fill:#9A6BFF;--row-pos:1;--tex-x:-137px"><div class="fillTrack"><div class="fill" style="width:68%"></div></div><div class="content"><span class="rank">2</span><div class="classIcon"><img src="./assets/마도성.png" alt="" draggable="false" /></div><div class="name">Azaerys</div><span class="combatPower" data-combat-power="176k">176k</span><div class="dps"><p>231k/s</p><p class="dpsContribution">29.0%</p></div></div></div>
+                      <div class="item" style="--class-fill:#5F8CFF;--row-pos:2;--tex-x:-293px"><div class="fillTrack"><div class="fill" style="width:47%"></div></div><div class="content"><span class="rank">3</span><div class="classIcon"><img src="./assets/수호성.png" alt="" draggable="false" /></div><div class="name">Player 3</div><span class="combatPower" data-combat-power="168k">168k</span><div class="dps"><p>159k/s</p><p class="dpsContribution">20.0%</p></div></div></div>
+                    </div>
+                    <div class="meterFooter" aria-hidden="true"><div class="footerInfo"><div class="battleTime"><span class="status">1:40</span><span class="tick"> / 1:59</span></div><div class="meterTotalBar">729k/s&nbsp; / &nbsp;1.71m</div></div><div class="footerBtns"><span class="footerBtn">BOSS</span><span class="footerBtn">DPS</span><span class="footerBtn">⇅</span></div></div>
                   </div>
-                  <div class="bbDesignDragHint"><i data-lucide="move" aria-hidden="true"></i><span data-i18n="bbDesign.dragHint">Drag to move the image. Use the sliders to zoom and rotate.</span></div>
+                  <div class="bbDesignDragHint"><i data-lucide="move" aria-hidden="true"></i><span data-i18n="bbDesign.dragHint">Drag anywhere on the tracker to reposition the image. Use the sliders to adjust it.</span></div>
                   <div class="bbDesignAdjustments">
-                    <div class="bbDesignAdjustRow"><span class="settingsLabel" data-i18n="bbDesign.crop">Framing</span><div class="bbDesignSegmented"><button type="button" class="isActive" data-bb-fit="cover" data-i18n="bbDesign.fill">Fill frame</button><button type="button" data-bb-fit="contain" data-i18n="bbDesign.fullImage">Show full image</button></div></div>
+                    <div class="bbDesignAdjustRow"><span class="settingsLabel" data-i18n="bbDesign.crop">Framing</span><div class="bbDesignSegmented"><button type="button" data-bb-fit="cover" data-i18n="bbDesign.fill">Fill tracker</button><button type="button" class="isActive" data-bb-fit="contain" data-i18n="bbDesign.fullImage">Show full image</button></div></div>
                     <label class="bbDesignAdjustRow"><span class="settingsLabel" data-i18n="bbDesign.zoom">Zoom</span><input class="bbDesignZoom" type="range" min="80" max="240" step="1" value="100" /><output class="bbDesignZoomValue">100%</output></label>
                     <label class="bbDesignAdjustRow"><span class="settingsLabel" data-i18n="bbDesign.rotation">Rotation</span><input class="bbDesignRotation" type="range" min="-180" max="180" step="1" value="0" /><output class="bbDesignRotationValue">0°</output></label>
                     <label class="bbDesignAdjustRow"><span class="settingsLabel" data-i18n="bbDesign.overlay">Image visibility</span><input class="bbDesignOpacity" type="range" min="15" max="100" step="1" value="74" /><output class="bbDesignOpacityValue">74%</output></label>
@@ -1062,6 +1074,7 @@
                     <button class="bbThemeChoice" type="button" data-bb-theme-choice="dimension" aria-pressed="false"><span class="bbThemeSwatch bbSwatchDimension" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeDimension">Dimensionsriss</strong><small data-i18n="bbDesign.themeDimensionNote">Versetzte Ebenen und Risskante</small></button>
                     <button class="bbThemeChoice" type="button" data-bb-theme-choice="frost" aria-pressed="false"><span class="bbThemeSwatch bbSwatchFrost" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeFrost">Ewiger Frost</strong><small data-i18n="bbDesign.themeFrostNote">Kristallkanten und Frostglas</small></button>
                     <button class="bbThemeChoice" type="button" data-bb-theme-choice="emerald" aria-pressed="false"><span class="bbThemeSwatch bbSwatchEmerald" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeEmerald">Smaragdtempel</strong><small data-i18n="bbDesign.themeEmeraldNote">Steinrahmen mit Tempelrelief</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="crimson" aria-pressed="false"><span class="bbThemeSwatch bbSwatchCrimson" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeCrimson">Karmesinrot</strong><small data-i18n="bbDesign.themeCrimsonNote">Dunkles Rot mit Leuchtkanten und Goldakzenten</small></button>
                   </div>
                 </div>
               </section>
@@ -1583,7 +1596,7 @@
     <script src="/src/js/i18n.js"></script>
     <script src="/src/js/bb-character-card-data.js"></script>
     <script src="/src/js/core.js?v=2076a"></script>
-    <script src="/src/js/bb-appearance.js?v=2"></script>
+    <script src="/src/js/bb-appearance.js?v=4"></script>
     <script src="/src/js/damageNumbersOptions.js"></script>
     <script src="/src/js/damageNumbersSettings.js"></script>
   </body>

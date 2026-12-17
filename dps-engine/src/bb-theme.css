@@ -139,6 +139,7 @@ html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter > .head
 :root[data-bb-theme="dimension"] { --bb-accent:#c2a0ff; --bb-accent-soft:rgba(158,115,255,.2); --bb-border:rgba(180,143,255,.34); --bb-panel-glow:rgba(118,62,220,.15); --bb-card-base:#171328; }
 :root[data-bb-theme="frost"] { --bb-accent:#a9d9ff; --bb-accent-soft:rgba(91,171,242,.2); --bb-border:rgba(132,196,255,.34); --bb-panel-glow:rgba(58,125,195,.15); --bb-card-base:#0c1a29; }
 :root[data-bb-theme="emerald"] { --bb-accent:#86d7a7; --bb-accent-soft:rgba(82,187,125,.2); --bb-border:rgba(116,216,153,.34); --bb-panel-glow:rgba(39,138,84,.14); --bb-card-base:#102219; }
+:root[data-bb-theme="crimson"] { --bb-accent:#ff6174; --bb-accent-soft:rgba(225,45,68,.22); --bb-border:rgba(255,98,117,.42); --bb-panel-glow:rgba(195,28,54,.2); --bb-card-base:#2a0c16; }
 
 /* The settings window has its own BB-AION identity, spacing and navigation. */
 .settingsPanel {
@@ -199,7 +200,7 @@ html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter > .head
 .settingsPanel .settingsToggleTrack { border-color:rgba(136,185,208,.25); background:rgba(4,13,22,.85); }
 .settingsPanel .settingsToggleControl input:checked + .settingsToggleTrack { border-color:var(--bb-accent); background:var(--bb-accent-soft); }
 
-/* Custom background and five local colour palettes. */
+/* Custom background and six local colour palettes. */
 .bb-character-card { border-color:var(--bb-border, #5b6146); background:radial-gradient(ellipse at 87% 45%,var(--bb-panel-glow, rgba(37,132,155,.12)),transparent 65%),linear-gradient(112deg,var(--bb-card-base,#11191c),rgba(20,29,34,.96)); }
 .bb-card-emblem { border-color:var(--bb-border, #4f745d); background:color-mix(in srgb,var(--bb-card-base,#152724) 70%,#10202a); }
 .bb-character-card.has-user-image { background:linear-gradient(100deg,rgba(7,14,22,.36),rgba(8,15,23,.18)); }
@@ -229,7 +230,7 @@ html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter > .head
 .bbDesignFileCard { display:grid; grid-template-columns:54px minmax(0,1fr) auto; align-items:center; gap:12px; min-height:72px; padding:9px 10px; border:1px solid rgba(139,183,205,.2); border-radius:11px; background:linear-gradient(110deg,rgba(15,31,45,.84),rgba(7,17,28,.86)); }
 .bbDesignThumbnail { position:relative; display:grid; place-items:center; width:54px; height:48px; overflow:hidden; border:1px solid rgba(139,183,205,.2); border-radius:7px; background:rgba(4,12,20,.8); color:#6f8796; }
 .bbDesignThumbnail svg { width:17px; height:17px; }
-.bbDesignThumbnailImage { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.bbDesignThumbnailImage { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:rgba(4,12,20,.8); }
 .bbDesignThumbnailImage[hidden] { display:none; }
 .bbDesignFileText { display:grid; gap:4px; min-width:0; }
 .bbDesignFileText strong { overflow:hidden; color:#eff6fa; font:700 11px/1.25 var(--hud-ident); text-overflow:ellipsis; white-space:nowrap; }
@@ -279,6 +280,216 @@ html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter > .head
 .bbThemeChoice.isActive { border-color:var(--bb-accent); background:linear-gradient(125deg,var(--bb-accent-soft),rgba(7,17,27,.88)); box-shadow:0 0 0 1px var(--bb-accent-soft); }
 .bbThemeChoice strong { overflow:hidden; font:750 11px/1.15 var(--hud-ident); text-overflow:ellipsis; white-space:nowrap; }
 .bbThemeChoice small { grid-column:2; color:#8198a8; font:600 8px/1.1 var(--hud-ident); letter-spacing:.03em; }
+
+/* Full-size DPS-meter preview inside Design & Image settings. The preview uses
+   the same meter elements as the live window so image framing is judged against
+   the actual card, boss bar, damage rows and footer. */
+html.settingsWindow .settingsPanel .bbDesignStage.bbDesignPreviewMeter {
+  display:block;
+  position:relative;
+  width:min(380px,100%);
+  min-width:0;
+  min-height:0;
+  height:auto;
+  margin:0 auto;
+  padding:0;
+  overflow:hidden;
+  isolation:isolate;
+  box-sizing:border-box;
+  border:1px solid var(--bb-border,rgba(131,227,242,.3));
+  border-radius:var(--rounded,10px);
+  background:linear-gradient(145deg,rgba(7,18,29,.94),rgba(5,12,20,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+  cursor:grab;
+  touch-action:none;
+}
+html.settingsWindow .settingsPanel .bbDesignStage.bbDesignPreviewMeter::before { display:none; }
+html.settingsWindow .settingsPanel .bbDesignStage.bbDesignPreviewMeter.isDragging { cursor:grabbing; }
+.bbMeterImageClip {
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  border-radius:inherit;
+  pointer-events:none;
+}
+.bb-meter-user-fill,
+.bb-meter-user-art {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-position:center;
+  pointer-events:none;
+  transform-origin:center;
+  transition:transform .1s ease,opacity .1s ease;
+}
+.bb-meter-user-fill { z-index:0; object-fit:cover; filter:blur(11px) saturate(.82) brightness(.46); transform:scale(1.08); }
+.bb-meter-user-art { z-index:1; }
+.bb-meter-user-fill[hidden] { display:none !important; }
+.bb-meter-user-art[hidden] { display:none !important; }
+.bb-meter-user-shade {
+  position:absolute;
+  inset:0;
+  z-index:2;
+  display:block;
+  background:linear-gradient(90deg,rgba(4,12,20,.39),rgba(4,12,20,.25) 58%,rgba(4,12,20,.39));
+}
+.meter.has-user-image > .header,
+.meter.has-user-image > .bossHpBar,
+.meter.has-user-image > .list,
+.meter.has-user-image > .meterFooter { position:relative; z-index:2; }
+.meter.has-user-image > .header { background:linear-gradient(100deg,rgba(9,24,36,.52),rgba(5,13,21,.42) 72%); }
+.meter.has-user-image > .bossHpBar { background-color:rgba(0,0,0,.48); }
+.meter.has-user-image > .list { background:transparent; }
+.meter.has-user-image > .meterFooter { background:linear-gradient(90deg,rgba(5,15,24,.82),rgba(8,21,32,.74)); }
+.meter.has-user-image .bb-character-card {
+  background:linear-gradient(105deg,rgba(7,14,22,.48),rgba(8,15,23,.32));
+}
+.meter.has-user-image .bb-character-card::after {
+  z-index:0;
+  background:linear-gradient(90deg,rgba(7,14,21,.78) 3%,rgba(7,14,21,.43) 58%,rgba(7,14,21,.16) 100%);
+}
+.meter.has-user-image .bb-character-card > .bb-card-body,
+.meter.has-user-image .bb-character-card > .bb-card-stats { position:relative; z-index:1; }
+.meter.has-user-image .bb-character-card > .bb-card-close { z-index:2; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter > .header {
+  display:flex !important;
+  position:relative;
+  z-index:2;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px 8px;
+  min-height:30px;
+  padding:6px 9px;
+  box-sizing:border-box;
+  border-bottom:1px solid rgba(131,227,242,.18);
+  background:linear-gradient(100deg,rgba(15,44,63,.68),rgba(8,21,34,.5) 72%);
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter > .header .bb-character-card {
+  display:block !important;
+  flex:0 0 100%;
+  order:-3;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .bb-card-user-art { display:none !important; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .header .bossIcon {
+  display:grid;
+  place-items:center;
+  flex:0 0 24px;
+  order:2;
+  width:24px;
+  height:24px;
+  border:1px solid rgba(131,227,242,.2);
+  border-radius:7px;
+  background:rgba(8,25,38,.78);
+  color:var(--bb-cyan);
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .header .bossIcon img { display:none; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .header .bossNames {
+  display:block;
+  order:1;
+  flex:1 1 0;
+  min-width:0;
+  overflow:hidden;
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .header .bossName {
+  display:block;
+  overflow:hidden;
+  color:#e7f7fb;
+  font-weight:750;
+  letter-spacing:.07em;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-shadow:0 1px 4px rgba(0,0,0,.8);
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .header .headerBtns {
+  display:flex;
+  order:3;
+  flex:0 0 auto;
+  gap:4px;
+  margin-left:auto;
+  color:#9cb7c6;
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .header .headerBtn {
+  display:grid;
+  place-items:center;
+  width:25px;
+  height:25px;
+  border:1px solid rgba(131,227,242,.17);
+  border-radius:7px;
+  background:rgba(7,22,34,.64);
+  color:#9dc5d2;
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .header .headerBtn svg { width:14px; height:14px; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter > .bossHpBar {
+  display:block !important;
+  position:relative;
+  z-index:2;
+  height:15px;
+  margin:0 9px 5px;
+  overflow:hidden;
+  border:1px solid rgba(131,227,242,.16);
+  border-radius:6px;
+  background:rgba(3,12,20,.76);
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .bossHpText {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 7px;
+  color:#effaff;
+  font-size:9px;
+  letter-spacing:.04em;
+  text-shadow:0 1px 2px rgba(0,0,0,.9);
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter > .list {
+  display:grid !important;
+  position:relative;
+  z-index:2;
+  gap:var(--meter-bar-gap,var(--hud-gap));
+  padding:6px 9px;
+  background:transparent;
+  pointer-events:none;
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter > .list .item { height:var(--hud-row-h,36px); }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter > .list .item .name { max-width:76px; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter > .list .item .dps { padding-left:8px; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter > .list .item .dps > p { font-size:13px; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter > .meterFooter {
+  display:flex !important;
+  position:relative;
+  z-index:2;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  height:24px;
+  padding:0 10px;
+  border-top:1px solid rgba(131,227,242,.15);
+  background:rgba(7,21,33,.82);
+}
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .footerInfo { display:flex; align-items:center; flex:1 1 auto; min-width:0; gap:8px; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .battleTime { display:flex; align-items:center; gap:2px; min-width:0; margin:0 auto 0 0; color:#a5bac6; font:600 9px/1 var(--hud-tech); }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .meterTotalBar { display:block; color:#a5bac6; font:600 9px/1 var(--hud-tech); white-space:nowrap; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .footerBtns { display:flex; gap:4px; }
+html.settingsWindow .settingsPanel .bbDesignPreviewMeter .footerBtn { display:grid; place-items:center; min-width:27px; height:18px; padding:0 5px; border:1px solid rgba(131,227,242,.15); border-radius:5px; background:rgba(8,23,35,.78); color:#b5c9d4; font:700 8px/1 var(--hud-ident); }
+.bbDesignStage.bbDesignPreviewMeter.has-user-image { background-color:#08111c; }
+html.settingsWindow[data-bb-theme="abyss"] .settingsPanel .bbDesignPreviewMeter { border-radius:5px; border-left:2px solid rgba(99,212,232,.62); }
+html.settingsWindow[data-bb-theme="abyss"] .settingsPanel .bbDesignPreviewMeter > .header { border-bottom-color:rgba(99,212,232,.38); background:linear-gradient(90deg,rgba(23,105,129,.2),transparent 72%); }
+html.settingsWindow[data-bb-theme="shugo"] .settingsPanel .bbDesignPreviewMeter { border:3px double rgba(237,202,125,.52); border-radius:15px; }
+html.settingsWindow[data-bb-theme="shugo"] .settingsPanel .bbDesignPreviewMeter > .header { border-bottom-color:rgba(237,202,125,.38); background:linear-gradient(90deg,rgba(114,76,29,.28),transparent 78%); }
+html.settingsWindow[data-bb-theme="dimension"] .settingsPanel .bbDesignPreviewMeter { border-radius:3px 14px 3px 14px; border-left:3px solid rgba(194,160,255,.62); }
+html.settingsWindow[data-bb-theme="dimension"] .settingsPanel .bbDesignPreviewMeter > .header { border-bottom:1px dashed rgba(194,160,255,.42); background:linear-gradient(112deg,rgba(99,55,166,.2),transparent 62%); }
+html.settingsWindow[data-bb-theme="frost"] .settingsPanel .bbDesignPreviewMeter { border-radius:10px 3px 10px 3px; border-top:2px solid rgba(169,217,255,.48); box-shadow:inset 0 1px 0 rgba(220,242,255,.18); }
+html.settingsWindow[data-bb-theme="frost"] .settingsPanel .bbDesignPreviewMeter > .header { border-bottom-color:rgba(169,217,255,.35); background:linear-gradient(105deg,rgba(71,131,177,.2),transparent 72%); }
+html.settingsWindow[data-bb-theme="emerald"] .settingsPanel .bbDesignPreviewMeter { border:3px double rgba(134,215,167,.44); border-radius:15px 5px 15px 5px; }
+html.settingsWindow[data-bb-theme="emerald"] .settingsPanel .bbDesignPreviewMeter > .header { border-bottom:2px solid rgba(134,215,167,.3); background:repeating-linear-gradient(90deg,rgba(134,215,167,.045) 0 18px,transparent 18px 22px),linear-gradient(90deg,rgba(30,104,66,.22),transparent 78%); }
 .bbThemeSwatch { position:relative; grid-row:1/3; display:flex; align-items:flex-end; gap:3px; width:46px; height:40px; padding:6px; overflow:hidden; border:1px solid rgba(190,219,232,.2); border-radius:7px; background:linear-gradient(145deg,#172e3b,#08131f); }
 .bbThemeSwatch i { display:block; width:8px; border-radius:3px 3px 1px 1px; background:var(--swatch); box-shadow:0 0 8px color-mix(in srgb,var(--swatch) 40%,transparent); }
 .bbThemeSwatch i:nth-child(1) { height:12px; }.bbThemeSwatch i:nth-child(2) { height:22px; }.bbThemeSwatch i:nth-child(3) { height:17px; }
@@ -440,6 +651,16 @@ html.settingsWindow .settingsPanel .settingsNavItem span {
 :root[data-bb-theme="emerald"] .bbSwatchEmerald { color:#86d7a7; border-radius:5px 12px 5px 12px; background:repeating-linear-gradient(90deg,#173b29 0 8px,#0d2419 8px 13px); }
 :root[data-bb-theme="emerald"] .bbSwatchLines { background:repeating-linear-gradient(0deg,rgba(134,215,167,.85) 0 1px,transparent 1px 4px); }
 
+:root[data-bb-theme="crimson"] .bb-character-card {
+  --bb-card-pattern:linear-gradient(135deg,transparent 0 43%,rgba(255,97,116,.2) 43.2% 43.8%,transparent 44% 100%),linear-gradient(45deg,transparent 0 72%,rgba(237,202,125,.14) 72.2% 72.6%,transparent 73% 100%),repeating-linear-gradient(0deg,transparent 0 20px,rgba(255,97,116,.045) 20px 21px);
+  border-radius:7px;
+  border-left-width:3px;
+  box-shadow:inset 0 0 0 1px rgba(255,97,116,.08),inset 0 -2px 0 rgba(237,202,125,.16);
+}
+:root[data-bb-theme="crimson"] .bb-card-emblem { border-radius:6px; background:linear-gradient(145deg,rgba(255,97,116,.18),rgba(22,6,11,.9)); box-shadow:inset 0 0 0 1px rgba(255,97,116,.12); }
+:root[data-bb-theme="crimson"] .bbSwatchCrimson { color:#ff6174; border-radius:5px 10px 5px 10px; background:linear-gradient(135deg,#541423 0 48%,#1b080e 49%); }
+:root[data-bb-theme="crimson"] .bbSwatchLines { background:linear-gradient(135deg,transparent 0 42%,rgba(237,202,125,.92) 43% 46%,transparent 47%),repeating-linear-gradient(0deg,rgba(255,97,116,.9) 0 1px,transparent 1px 5px); }
+
 .bbDesignStage,
 .bbDesignPreviewCard { backdrop-filter:none; }
 .bbDesignFileCard { position:relative; }
@@ -454,7 +675,7 @@ html.settingsWindow .settingsPanel .settingsNavItem span {
 .bbFightResetInfo strong { color:#e7f2f7; font:700 10px/1.2 var(--hud-ident); }
 .bbFightResetInfo small { color:#91a7b5; font:500 9px/1.4 var(--hud-ident); }
 
-/* The five choices change the meter's frame and row treatment as well as its
+/* The six choices change the meter's frame and row treatment as well as its
    accent color. All effects are static CSS, with no animated or blurred layer. */
 html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="abyss"] .meter {
   border-radius:5px;
@@ -542,6 +763,52 @@ html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme=
   border-radius:2px;
 }
 
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .meter {
+  border:1px solid rgba(255,97,116,.45);
+  border-left:3px solid #ff6174;
+  border-radius:8px;
+  background:radial-gradient(ellipse at 92% 0%,rgba(195,28,54,.24),transparent 44%),linear-gradient(145deg,#2c0c16,#16070d);
+  box-shadow:0 12px 36px rgba(0,0,0,.48),0 0 24px rgba(195,28,54,.16),inset 0 1px 0 rgba(255,224,228,.045);
+}
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .header {
+  border-bottom:1px solid rgba(255,97,116,.36);
+  background:linear-gradient(100deg,rgba(126,19,40,.44),rgba(48,10,20,.34) 74%,transparent);
+}
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .bossIcon,
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .header .headerBtns .headerBtn {
+  border-color:rgba(255,97,116,.27);
+  background:rgba(42,9,18,.82);
+  color:#ff8997;
+}
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .list .item {
+  border:1px solid rgba(255,97,116,.2);
+  border-left:2px solid rgba(255,97,116,.38);
+  border-radius:5px;
+  background:linear-gradient(100deg,rgba(68,13,27,.76),rgba(28,7,14,.82));
+}
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .list .item:hover {
+  border-color:rgba(255,125,139,.52);
+  background:linear-gradient(100deg,rgba(98,17,35,.84),rgba(35,8,17,.9));
+}
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .list .item.isUser {
+  border-color:rgba(237,202,125,.42);
+  background:linear-gradient(100deg,rgba(84,46,26,.42),rgba(37,9,18,.84));
+}
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .bossHpBar {
+  border:1px solid rgba(255,97,116,.32);
+  border-radius:4px;
+  background:repeating-linear-gradient(90deg,rgba(255,97,116,.07) 0 12px,transparent 12px 15px),rgba(16,4,9,.86);
+}
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .meterFooter {
+  border-top:1px solid rgba(255,97,116,.24);
+  background:linear-gradient(90deg,rgba(27,7,13,.96),rgba(53,10,22,.86));
+}
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme="crimson"] .footerBtns .footerBtn {
+  border-color:rgba(255,97,116,.24);
+  background:rgba(38,8,16,.88);
+  color:#e4c9cd;
+}
+
 /* BB-AION combat dashboard treatment across the meter and its tool windows.
    Keep layout and telemetry behavior in the DPS engine, while giving every
    surface the same navy, cyan, and warm-gold visual language as the desktop app. */
@@ -583,6 +850,40 @@ html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow)[data-bb-theme=
 :root[data-bb-theme="dimension"] { --metric-dps:#c2a0ff; --metric-stagger:#c2a0ff; --accent:#c2a0ff; --settings-accent:#c2a0ff; }
 :root[data-bb-theme="frost"] { --metric-dps:#a9d9ff; --metric-stagger:#a9d9ff; --accent:#a9d9ff; --settings-accent:#a9d9ff; }
 :root[data-bb-theme="emerald"] { --metric-dps:#86d7a7; --metric-stagger:#86d7a7; --accent:#86d7a7; --settings-accent:#86d7a7; }
+
+:root[data-bb-theme="crimson"] {
+  --bb-cyan:#ff6174;
+  --bb-gold:#edca7d;
+  --bb-ink:#16060b;
+  --bb-ink-raised:#2d0b16;
+  --bb-text:#fff1f3;
+  --bb-muted:#c6a0a7;
+  --hud-bg:20,5,10;
+  --hud-hairline:rgba(255,97,116,.16);
+  --hud-row-bg:rgba(62,12,25,.58);
+  --hud-name:#fff0f2;
+  --hud-num:#fff5f5;
+  --hud-sub:#d3abb1;
+  --hud-faint:#a98289;
+  --row-fill:#ed425d;
+  --dmg-fill-bg:rgba(235,67,86,.74);
+  --dps:#ff95a0;
+  --dps-text:#fff0f2;
+  --metric-dps:#ff7180;
+  --metric-stagger:#ff7180;
+  --panel-border:rgba(255,97,116,.34);
+  --panel-bg:rgba(32,8,15,.96);
+  --panel-field-bg:rgba(16,4,9,.86);
+  --title:#fff1f3;
+  --accent:#ff6174;
+  --settings-accent:#ff6174;
+  --indicator-combat:#ff6174;
+  --indicator-idle:#a98289;
+  --bb-chart-grid:color-mix(in srgb,#ff6174 20%,transparent);
+  --bb-chart-ping:#edca7d;
+  --bb-chart-lane-a:rgba(255,97,116,.045);
+  --bb-chart-lane-b:rgba(13,3,7,.28);
+}
 
 html,
 body {
@@ -1336,3 +1637,104 @@ select:focus-visible,
   .detailsPanel *,
   .settingsPanel * { scroll-behavior:auto !important; transition-duration:0.01ms !important; }
 }
+
+/* Crimson Vanguard uses BB-AION's deep metal surfaces with a complete red palette. */
+:root[data-bb-theme="crimson"] .settingsPanel,
+:root[data-bb-theme="crimson"] .detailsPanel,
+:root[data-bb-theme="crimson"] .historyPanel {
+  border-color:rgba(255,97,116,.36);
+  background:radial-gradient(ellipse at 92% 0%,rgba(195,28,54,.22),transparent 40%),linear-gradient(145deg,rgba(43,10,20,.99),rgba(16,5,10,.995));
+  box-shadow:0 20px 58px rgba(0,0,0,.56),0 0 27px rgba(158,18,41,.12),inset 0 1px 0 rgba(255,231,234,.035);
+}
+
+:root[data-bb-theme="crimson"] .settingsPanel .settingsHeader,
+:root[data-bb-theme="crimson"] .historyPanel .historyHeader,
+:root[data-bb-theme="crimson"] .detailsPanel .detailsHeader {
+  border-bottom-color:rgba(255,97,116,.24);
+  background:linear-gradient(100deg,rgba(91,14,31,.64),rgba(37,8,17,.82));
+}
+
+:root[data-bb-theme="crimson"] .settingsPanel .settingsNav {
+  border-color:rgba(255,97,116,.15);
+  background:linear-gradient(180deg,rgba(35,8,16,.91),rgba(19,5,10,.9));
+}
+:root[data-bb-theme="crimson"] .settingsPanel .settingsNavItem { color:#c3a0a6; }
+:root[data-bb-theme="crimson"] .settingsPanel .settingsNavItem:hover {
+  border-color:rgba(255,97,116,.23);
+  background:rgba(173,32,55,.16);
+}
+:root[data-bb-theme="crimson"] .settingsPanel .settingsNavItem.isActive {
+  border-color:rgba(255,97,116,.48);
+  background:linear-gradient(105deg,rgba(206,39,62,.28),rgba(68,13,28,.55));
+}
+:root[data-bb-theme="crimson"] .settingsPanel .settingsDropdownBtn,
+:root[data-bb-theme="crimson"] .settingsPanel input:not([type="checkbox"]):not([type="range"]),
+:root[data-bb-theme="crimson"] .settingsPanel select,
+:root[data-bb-theme="crimson"] .settingsPanel textarea {
+  border-color:rgba(255,97,116,.25);
+  background-color:rgba(19,5,10,.88);
+}
+:root[data-bb-theme="crimson"] .settingsPanel .settingsAction,
+:root[data-bb-theme="crimson"] .settingsPanel .settingsFooter .bbAionButton {
+  border-color:rgba(255,97,116,.26);
+  background:linear-gradient(110deg,rgba(86,15,31,.76),rgba(42,9,19,.86));
+  color:#f0dadd;
+}
+:root[data-bb-theme="crimson"] .settingsPanel .settingsFooter {
+  border-top-color:rgba(255,97,116,.2);
+  background:rgba(21,5,11,.82);
+}
+:root[data-bb-theme="crimson"] .settingsPanel .settingsHint,
+:root[data-bb-theme="crimson"] .settingsPanel .bbDesignDescription { color:#bd999f; }
+
+:root[data-bb-theme="crimson"] .detailsPanel .detailsStatsRow,
+:root[data-bb-theme="crimson"] .detailsPanel .detailsPartyList,
+:root[data-bb-theme="crimson"] .historyPanel .historyFilters,
+:root[data-bb-theme="crimson"] .historyPanel .historyFilters2 {
+  border-color:rgba(255,97,116,.16);
+  background:rgba(30,6,13,.62);
+}
+:root[data-bb-theme="crimson"] .detailsPanel .detailsPartyBar,
+:root[data-bb-theme="crimson"] .historyPanel .historyGroup {
+  border-color:rgba(255,97,116,.18);
+  background:linear-gradient(120deg,rgba(67,14,28,.72),rgba(28,7,14,.86));
+}
+:root[data-bb-theme="crimson"] .historyPanel .historyRow {
+  border-color:rgba(255,97,116,.14);
+  background:rgba(34,7,15,.72);
+}
+:root[data-bb-theme="crimson"] .historyPanel .historyRow:hover { background:rgba(95,16,34,.72); }
+:root[data-bb-theme="crimson"] .settingsPanel .settingsDropdownMenu,
+:root[data-bb-theme="crimson"] .detailsPanel .detailsSettingsMenu,
+:root[data-bb-theme="crimson"] .detailsPanel .detailsHeader .detailsDropdownMenu,
+:root[data-bb-theme="crimson"] .historyPanel .historyClassDropdownMenu {
+  border-color:rgba(255,97,116,.28);
+  background:rgba(24,5,11,.99);
+}
+
+:root[data-bb-theme="crimson"] .bbDesignStage:not(.bbDesignPreviewMeter) {
+  background:radial-gradient(circle at 50% 25%,rgba(225,45,68,.22),transparent 44%),linear-gradient(135deg,#3a101d,#1b080f 58%,#280a16);
+}
+html.settingsWindow[data-bb-theme="crimson"] .settingsPanel .bbDesignPreviewMeter {
+  border:1px solid rgba(255,97,116,.45);
+  border-left:3px solid #ff6174;
+  border-radius:8px;
+  background:radial-gradient(ellipse at 92% 0%,rgba(195,28,54,.24),transparent 44%),linear-gradient(145deg,#2c0c16,#16070d);
+}
+html.settingsWindow[data-bb-theme="crimson"] .settingsPanel .bbDesignPreviewMeter > .header {
+  border-bottom:1px solid rgba(255,97,116,.36);
+  background:linear-gradient(100deg,rgba(126,19,40,.44),rgba(48,10,20,.34) 74%,transparent);
+}
+html.settingsWindow[data-bb-theme="crimson"] .settingsPanel .bbDesignPreviewMeter > .bossHpBar {
+  border-color:rgba(255,97,116,.32);
+  background:repeating-linear-gradient(90deg,rgba(255,97,116,.07) 0 12px,transparent 12px 15px),rgba(16,4,9,.86);
+}
+html.settingsWindow[data-bb-theme="crimson"] .settingsPanel .bbDesignPreviewMeter > .list .item {
+  border-color:rgba(255,97,116,.2);
+  background:linear-gradient(100deg,rgba(68,13,27,.76),rgba(28,7,14,.82));
+}
+html.settingsWindow[data-bb-theme="crimson"] .settingsPanel .bbDesignPreviewMeter > .list .item.isUser {
+  border-color:rgba(237,202,125,.42);
+  background:linear-gradient(100deg,rgba(84,46,26,.42),rgba(37,9,18,.84));
+}
+:root[data-bb-theme="crimson"] .bbSwatchCrimson { border-color:rgba(255,134,148,.62); box-shadow:inset 0 0 0 1px rgba(237,202,125,.24); }

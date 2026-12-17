@@ -1607,6 +1607,11 @@
     "recognizingCharacter": "Charakter wird erkannt",
     "waitingForServer": "Server wird erkannt",
     "waitingForRegion": "Region wird erkannt",
-    "waitingForConnection": "Server und Region werden erkannt. Warte auf Verbindung."
+    "waitingForConnection": "Server und Region werden erkannt. Warte auf Verbindung.",
+    "previewBoss": "Vorschau-Boss",
+    "previewPlayer": "Dein Charakter",
+    "previewSample": "Beispielwerte · nur Vorschau",
+    "themeCrimson": "Karmesinrot",
+    "themeCrimsonNote": "Dunkles Rot mit Leuchtkanten und Goldakzenten"
   }
 }

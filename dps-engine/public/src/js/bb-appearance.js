@@ -4,14 +4,13 @@
   const PREFIX = "bbAion.dps.design.v1";
   const THEME_KEY = `${PREFIX}.theme`;
   const TARGET_KEY = `${PREFIX}.target`;
-  const THEMES = new Set(["abyss", "shugo", "dimension", "frost", "emerald"]);
-  const DEFAULTS = Object.freeze({ dataUrl: "", filename: "", sourceBytes: 0, fit: "cover", zoom: 1, rotation: 0, x: 0, y: 0, opacity: 74 });
+  const THEMES = new Set(["abyss", "shugo", "dimension", "frost", "emerald", "crimson"]);
+  const DEFAULTS = Object.freeze({ dataUrl: "", filename: "", sourceBytes: 0, fit: "contain", fitVersion: 3, layoutVersion: 5, zoom: 1, rotation: 0, x: 0, y: 0, opacity: 74 });
   const clamp = (value, min, max) => Math.min(max, Math.max(min, Number(value) || 0));
   const t = (key, fallback) => window.i18n?.t?.(`bbDesign.${key}`, fallback) || fallback;
   const byId = (id) => document.getElementById(id);
   const chooseButton = document.querySelector(".bbDesignChoose");
-  const stage = document.querySelector(".bbDesignStage");
-  const stageImage = document.querySelector(".bbDesignStageImage");
+  const previewMeter = document.querySelector(".bbDesignPreviewMeter");
   const thumbnail = document.querySelector(".bbDesignThumbnailImage");
   const fileName = document.querySelector(".bbDesignFileName");
   const fileSize = document.querySelector(".bbDesignFileSize");
@@ -44,14 +43,19 @@
     try {
       const value = JSON.parse(safeGet(key) || "null");
       if (!value || typeof value !== "object" || typeof value.dataUrl !== "string" || !/^data:image\/(?:webp|png|jpeg);base64,/i.test(value.dataUrl)) return { ...DEFAULTS };
+      const hasCurrentLayout = Number(value.layoutVersion) >= 5;
       return {
         ...DEFAULTS,
         ...value,
-        fit: value.fit === "contain" ? "contain" : "cover",
-        zoom: clamp(value.zoom, 0.8, 2.4),
-        rotation: clamp(value.rotation, -180, 180),
-        x: clamp(value.x, -50, 50),
-        y: clamp(value.y, -50, 50),
+        // Earlier versions cropped inside the small identity card or filled
+        // the wider tracker with a cropped image. Show the full image by default.
+        fit: hasCurrentLayout && value.fit === "cover" ? "cover" : "contain",
+        fitVersion: 3,
+        layoutVersion: 5,
+        zoom: hasCurrentLayout ? clamp(value.zoom, value.fit === "cover" ? 1 : 0.8, 2.4) : 1,
+        rotation: hasCurrentLayout ? clamp(value.rotation, -180, 180) : 0,
+        x: hasCurrentLayout ? clamp(value.x, -50, 50) : 0,
+        y: hasCurrentLayout ? clamp(value.y, -50, 50) : 0,
         opacity: clamp(value.opacity, 15, 100),
       };
     } catch { return { ...DEFAULTS }; }
@@ -73,7 +77,14 @@
     if (!image) return;
     image.style.objectFit = record.fit;
     image.style.opacity = String(record.opacity / 100);
-    image.style.transform = `translate3d(${record.x}%, ${record.y}%, 0) scale(${record.zoom}) rotate(${record.rotation}deg)`;
+    const rect = image.closest(".bbMeterImageClip")?.getBoundingClientRect?.();
+    const width = Math.max(1, Number(rect?.width) || 380);
+    const height = Math.max(1, Number(rect?.height) || 220);
+    const radians = Math.abs(Number(record.rotation) || 0) * Math.PI / 180;
+    const cos = Math.abs(Math.cos(radians));
+    const sin = Math.abs(Math.sin(radians));
+    const rotationCover = record.fit === "cover" ? Math.max(cos + (height / width) * sin, cos + (width / height) * sin) : 1;
+    image.style.transform = `translate3d(${record.x}%, ${record.y}%, 0) scale(${record.zoom * rotationCover}) rotate(${record.rotation}deg)`;
   };
   const applyTheme = () => {
     const theme = readTheme();
@@ -84,29 +95,55 @@
       button.setAttribute("aria-pressed", String(selected));
     });
   };
-  const applyRuntimeImage = () => {
-    const card = document.querySelector(".bb-character-card");
-    if (!card) return;
-    let image = card.querySelector(".bb-card-user-art");
-    if (!image) {
-      image = document.createElement("img");
-      image.className = "bb-card-user-art";
+  const applyImageToMeter = (meter, record) => {
+    if (!meter) return;
+    let clip = meter.querySelector(":scope > .bbMeterImageClip");
+    if (!clip) {
+      clip = document.createElement("div");
+      clip.className = "bbMeterImageClip";
+      clip.setAttribute("aria-hidden", "true");
+      const image = document.createElement("img");
+      image.className = "bb-meter-user-art";
       image.alt = "";
-      image.setAttribute("aria-hidden", "true");
       image.draggable = false;
-      card.prepend(image);
+      const fill = document.createElement("img");
+      fill.className = "bb-meter-user-fill";
+      fill.alt = "";
+      fill.setAttribute("aria-hidden", "true");
+      fill.draggable = false;
+      fill.hidden = true;
+      const shade = document.createElement("span");
+      shade.className = "bb-meter-user-shade";
+      clip.append(fill, image, shade);
+      meter.prepend(clip);
     }
-    const record = runtimeRecord();
+    const image = clip.querySelector(".bb-meter-user-art");
+    const fill = clip.querySelector(".bb-meter-user-fill");
+    if (!image) return;
     if (!record.dataUrl) {
       image.hidden = true;
       image.removeAttribute("src");
-      card.classList.remove("has-user-image");
+      if (fill) { fill.hidden = true; fill.removeAttribute("src"); }
+      meter.classList.remove("has-user-image");
+      meter.querySelector(".bb-character-card")?.classList.remove("has-user-image");
+      meter.classList.remove("hasImage");
       return;
     }
     if (image.src !== record.dataUrl) image.src = record.dataUrl;
+    if (fill) {
+      if (fill.src !== record.dataUrl) fill.src = record.dataUrl;
+      fill.hidden = false;
+      fill.style.opacity = String(record.opacity / 100);
+    }
     image.hidden = false;
     applyTransform(image, record);
-    card.classList.add("has-user-image");
+    meter.classList.add("has-user-image");
+    meter.classList.add("hasImage");
+    meter.querySelector(".bb-character-card")?.classList.add("has-user-image");
+  };
+  const applyRuntimeImage = () => {
+    const meter = [...document.querySelectorAll(".meter")].find((item) => !item.classList.contains("bbDesignPreviewMeter"));
+    if (meter) applyImageToMeter(meter, runtimeRecord());
   };
   const setStatus = (key, fallback, isError = false) => {
     if (!status) return;
@@ -133,7 +170,11 @@
     if (thumbnail) {
       thumbnail.hidden = !record.dataUrl;
       if (record.dataUrl && thumbnail.src !== record.dataUrl) thumbnail.src = record.dataUrl;
-      if (record.dataUrl) applyTransform(thumbnail, record);
+      if (record.dataUrl) {
+        thumbnail.style.objectFit = "contain";
+        thumbnail.style.opacity = "1";
+        thumbnail.style.transform = "none";
+      }
       if (!record.dataUrl) thumbnail.removeAttribute("src");
     }
     const removeButton = document.querySelector(".bbDesignRemove");
@@ -143,17 +184,11 @@
   };
   const updatePreviewIdentity = () => {
     const name = currentCharacter();
+    previewMeter?.querySelector(".bb-character-card")?.classList.toggle("is-unselected", !name);
+    const playerName = previewMeter?.querySelector(".bbDesignPreviewRows .item.isUser .name");
+    if (playerName) playerName.textContent = name || t("previewPlayer", "Your character");
     const app = window.dpsApp || window._dpsApp;
-    const connectedServer = Number(app?.USER_SERVER) > 0;
-    const nameEl = document.querySelector(".bbDesignPreviewName");
-    const metaEl = document.querySelector(".bbDesignPreviewMeta");
-    const stateEl = document.querySelector(".bbDesignPreviewState");
-    if (nameEl) nameEl.textContent = name || t("recognizingCharacter", "Character is being recognized");
-    if (metaEl) metaEl.textContent = connectedServer
-      ? t("waitingForRegion", "Detecting region")
-      : t("waitingForConnection", "Server and region are being detected. Waiting for connection.");
-    if (stateEl) stateEl.textContent = name ? t("selected", "CHARACTER SELECTED") : t("waiting", "WAITING FOR CHARACTER");
-    document.querySelector(".bbDesignPreviewCard")?.classList.toggle("isUnselected", !name);
+    app?.updateBbCharacterCard?.();
   };
   const renderEditor = (readStored = true) => {
     syncScope();
@@ -161,15 +196,12 @@
       editingStorageKey = activeKey();
       editingRecord = readRecord(editingStorageKey);
     }
-    if (stageImage) {
-      stageImage.hidden = !editingRecord.dataUrl;
-      if (editingRecord.dataUrl && stageImage.src !== editingRecord.dataUrl) stageImage.src = editingRecord.dataUrl;
-      if (!editingRecord.dataUrl) stageImage.removeAttribute("src");
-      applyTransform(stageImage, editingRecord);
-    }
-    stage?.classList.toggle("hasImage", !!editingRecord.dataUrl);
+    applyImageToMeter(previewMeter, editingRecord);
     showFileDetails(editingRecord);
-    if (zoomInput) zoomInput.value = String(Math.round(editingRecord.zoom * 100));
+    if (zoomInput) {
+      zoomInput.min = editingRecord.fit === "cover" ? "100" : "80";
+      zoomInput.value = String(Math.max(Number(zoomInput.min), Math.round(editingRecord.zoom * 100)));
+    }
     if (rotationInput) rotationInput.value = String(Math.round(editingRecord.rotation));
     if (opacityInput) opacityInput.value = String(Math.round(editingRecord.opacity));
     document.querySelector(".bbDesignZoomValue")?.replaceChildren(`${Math.round(editingRecord.zoom * 100)}%`);
@@ -295,44 +327,64 @@
     if (field === "zoom") editingRecord.zoom = Number(input.value) / 100;
     const value = field === "zoom" ? editingRecord.zoom * 100 : editingRecord[field];
     if (output) output.textContent = formatter(value);
-    applyTransform(stageImage, editingRecord);
+    applyTransform(previewMeter?.querySelector(".bb-meter-user-art"), editingRecord);
+    if (field === "opacity") {
+      const fill = previewMeter?.querySelector(".bb-meter-user-fill");
+      if (fill) fill.style.opacity = String(editingRecord.opacity / 100);
+    }
     schedulePersist();
   });
   onRange(zoomInput, "zoom", document.querySelector(".bbDesignZoomValue"), (value) => `${Math.round(value)}%`);
   onRange(rotationInput, "rotation", document.querySelector(".bbDesignRotationValue"), (value) => `${Math.round(value)}°`);
   onRange(opacityInput, "opacity", document.querySelector(".bbDesignOpacityValue"), (value) => `${Math.round(value)}%`);
   fitButtons.forEach((button) => button.addEventListener("click", () => {
-    editingRecord.fit = button.dataset.bbFit === "contain" ? "contain" : "cover";
+    const nextFit = button.dataset.bbFit === "cover" ? "cover" : "contain";
+    if (nextFit !== editingRecord.fit) {
+      editingRecord.fit = nextFit;
+      editingRecord.zoom = 1;
+      editingRecord.x = 0;
+      editingRecord.y = 0;
+      if (nextFit === "contain") editingRecord.rotation = 0;
+    }
+    editingRecord.fitVersion = 3;
+    editingRecord.layoutVersion = 5;
     renderEditor(false);
     schedulePersist();
   }));
   document.querySelector(".bbDesignResetCrop")?.addEventListener("click", () => {
-    editingRecord = { ...editingRecord, fit: "cover", zoom: 1, rotation: 0, x: 0, y: 0, opacity: 74 };
+    editingRecord = { ...editingRecord, fit: "contain", fitVersion: 3, layoutVersion: 5, zoom: 1, rotation: 0, x: 0, y: 0, opacity: 74 };
     renderEditor(false);
     schedulePersist();
   });
-  stage?.addEventListener("pointerdown", (event) => {
-    if (!editingRecord.dataUrl || event.button !== 0) return;
+  previewMeter?.addEventListener("pointerdown", (event) => {
+    if (!editingRecord.dataUrl || event.button !== 0 || event.target.closest("button, input, select")) return;
     drag = { startX: event.clientX, startY: event.clientY, x: editingRecord.x, y: editingRecord.y };
-    stage.setPointerCapture?.(event.pointerId);
-    stage.classList.add("isDragging");
+    previewMeter.setPointerCapture?.(event.pointerId);
+    previewMeter.classList.add("isDragging");
   });
-  stage?.addEventListener("pointermove", (event) => {
+  previewMeter?.addEventListener("pointermove", (event) => {
     if (!drag) return;
-    const rect = stage.getBoundingClientRect();
+    const rect = previewMeter.getBoundingClientRect();
     editingRecord.x = clamp(drag.x + ((event.clientX - drag.startX) / Math.max(1, rect.width)) * 100, -50, 50);
     editingRecord.y = clamp(drag.y + ((event.clientY - drag.startY) / Math.max(1, rect.height)) * 100, -50, 50);
-    applyTransform(stageImage, editingRecord);
+    applyTransform(previewMeter.querySelector(".bb-meter-user-art"), editingRecord);
     schedulePersist();
   });
   const endDrag = () => {
     if (!drag) return;
     drag = null;
-    stage?.classList.remove("isDragging");
+    previewMeter?.classList.remove("isDragging");
     persistEditing();
   };
-  stage?.addEventListener("pointerup", endDrag);
-  stage?.addEventListener("pointercancel", endDrag);
+  previewMeter?.addEventListener("pointerup", endDrag);
+  previewMeter?.addEventListener("pointercancel", endDrag);
+  if (previewMeter && typeof window.ResizeObserver === "function") {
+    const previewResizeObserver = new window.ResizeObserver(() => {
+      const image = previewMeter.querySelector(".bb-meter-user-art");
+      if (image && !image.hidden) applyTransform(image, editingRecord);
+    });
+    previewResizeObserver.observe(previewMeter);
+  }
   const onCharacterChanged = () => {
     if (targetSelect?.value === "character" && editingStorageKey) {
       clearTimeout(saveTimer);

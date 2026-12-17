@@ -1604,6 +1604,11 @@
     "recognizingCharacter": "Se está detectando el personaje",
     "waitingForServer": "Detectando servidor",
     "waitingForRegion": "Detectando región",
-    "waitingForConnection": "Detectando servidor y región. Esperando conexión."
+    "waitingForConnection": "Detectando servidor y región. Esperando conexión.",
+    "previewBoss": "Jefe de vista previa",
+    "previewPlayer": "Tu personaje",
+    "previewSample": "Valores de ejemplo · solo vista previa",
+    "themeCrimson": "Vanguardia carmesí",
+    "themeCrimsonNote": "Paneles rojo oscuro, acentos escarlata y detalles dorados"
   }
 }

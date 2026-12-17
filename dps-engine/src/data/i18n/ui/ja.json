@@ -1604,6 +1604,11 @@
     "recognizingCharacter": "キャラクターを検出しています",
     "waitingForServer": "サーバーを検出しています",
     "waitingForRegion": "地域を検出しています",
-    "waitingForConnection": "サーバーと地域を検出しています。接続を待っています。"
+    "waitingForConnection": "サーバーと地域を検出しています。接続を待っています。",
+    "previewBoss": "プレビュー用ボス",
+    "previewPlayer": "あなたのキャラクター",
+    "previewSample": "サンプル値 · プレビュー専用",
+    "themeCrimson": "深紅の先鋒",
+    "themeCrimsonNote": "深い赤のパネル、緋色の光彩と控えめな金色"
   }
 }

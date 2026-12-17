@@ -1604,6 +1604,11 @@
     "recognizingCharacter": "Karakter algılanıyor",
     "waitingForServer": "Sunucu algılanıyor",
     "waitingForRegion": "Bölge algılanıyor",
-    "waitingForConnection": "Sunucu ve bölge algılanıyor. Bağlantı bekleniyor."
+    "waitingForConnection": "Sunucu ve bölge algılanıyor. Bağlantı bekleniyor.",
+    "previewBoss": "Önizleme patronu",
+    "previewPlayer": "Karakteriniz",
+    "previewSample": "Örnek değerler · yalnızca önizleme",
+    "themeCrimson": "Kızıl Öncü",
+    "themeCrimsonNote": "Koyu kırmızı paneller, parlak kızıl vurgular ve altın ayrıntılar"
   }
 }
