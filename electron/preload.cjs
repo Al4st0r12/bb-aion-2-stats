@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   loadObsSource: function() { return ipcRenderer.invoke("obs:load"); },
   configureObsSource: function(settings) { return ipcRenderer.invoke("obs:configure", settings); },
   copyObsUrl: function(profileId) { return ipcRenderer.invoke("obs:copy-url", profileId); },
+  copyObsDpsUrl: function() { return ipcRenderer.invoke("obs:copy-dps-url"); },
   saveNotifications: function(settings) { return ipcRenderer.invoke("notifications:save", settings); },
   loadNotificationDisplays: function() { return ipcRenderer.invoke("notifications:get-displays"); },
   chooseNotificationSound: function(eventId) { return ipcRenderer.invoke("notifications:choose-sound", eventId || ""); },

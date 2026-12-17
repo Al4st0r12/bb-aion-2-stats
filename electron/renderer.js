@@ -527,9 +527,14 @@ function renderObsSource(state) {
 
   const url = obsSourceState?.url || "http://127.0.0.1:48921/overlay";
   document.getElementById("obs-source-url").value = url;
+  document.getElementById("obs-dps-source-url").value = obsSourceState?.dpsUrl || "http://127.0.0.1:48921/dps";
   const width = Number(obsSourceState?.width || settings?.overlay?.width || 400);
   const height = Number(obsSourceState?.height || settings?.overlay?.height || 172);
   document.getElementById("obs-source-size").textContent = t(language, "OBS-Browser-Quelle auf {width} × {height} px einstellen.", { width: width, height: height });
+  const dpsWidth = Number(obsSourceState?.dpsWidth || 480);
+  const dpsHeight = Number(obsSourceState?.dpsHeight || 420);
+  document.getElementById("obs-dps-source-size").textContent = t(language, "DPS-Browser-Quelle auf {width} × {height} px einstellen.", { width: dpsWidth, height: dpsHeight });
+  document.getElementById("obs-dps-copy-button").disabled = obsSourceState?.running !== true;
 
   const status = document.getElementById("obs-source-status");
   const button = document.getElementById("obs-enable-button");
@@ -558,6 +563,7 @@ function renderObsSource(state) {
 }
 
 function renderObsPreview(reload = false) {
+  renderObsDpsPreview(reload);
   const preview = document.getElementById("obs-preview");
   const visible = Boolean(document.getElementById("settings-dialog").open && obsSourceState?.running);
   preview.hidden = !visible;
@@ -577,6 +583,33 @@ function renderObsPreview(reload = false) {
   frame.width = obsSourceState.width;
   frame.height = obsSourceState.height;
   if (reload || frame.src !== obsSourceState.url) frame.src = obsSourceState.url;
+}
+
+function renderObsDpsPreview(reload = false) {
+  const preview = document.getElementById("obs-dps-preview");
+  const enabled = obsSourceState?.display?.dpsMeter !== false;
+  const visible = Boolean(document.getElementById("settings-dialog").open && obsSourceState?.running && enabled);
+  preview.hidden = !visible;
+  const hint = document.getElementById("obs-dps-preview-hint");
+  hint.hidden = visible;
+  if (!visible) {
+    preview.replaceChildren();
+    hint.textContent = t(language, enabled
+      ? "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen."
+      : "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.");
+    return;
+  }
+  let frame = preview.querySelector("iframe");
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+    frame.tabIndex = -1;
+    preview.append(frame);
+  }
+  frame.title = t(language, "DPS-Meter OBS-Live-Vorschau");
+  frame.width = obsSourceState?.dpsWidth || 460;
+  frame.height = obsSourceState?.dpsHeight || 260;
+  if (reload || frame.src !== obsSourceState.dpsUrl) frame.src = obsSourceState.dpsUrl || "http://127.0.0.1:48921/dps";
 }
 
 async function loadObsSourceSettings() {
@@ -2086,6 +2119,15 @@ document.getElementById("obs-copy-button").addEventListener("click", async funct
     setNotice(t(language, "OBS-URL kopiert."), "success");
   } else {
     setNotice(t(language, result?.error || "OBS-URL konnte nicht kopiert werden."), "error");
+  }
+});
+document.getElementById("obs-dps-copy-button").addEventListener("click", async function() {
+  const result = await api.copyObsDpsUrl();
+  if (result?.ok) {
+    document.getElementById("obs-dps-source-url").value = result.url;
+    setNotice(t(language, "DPS-OBS-URL kopiert."), "success");
+  } else {
+    setNotice(t(language, result?.error || "DPS-OBS-URL konnte nicht kopiert werden."), "error");
   }
 });
 document.getElementById("settings-close-button").addEventListener("click", function() { document.getElementById("settings-dialog").close(); });

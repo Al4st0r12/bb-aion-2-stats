@@ -297,13 +297,16 @@
       </section>
       <section class="settings-group obs-settings-group">
         <h3>OBS Browser-Quelle</h3>
-        <p class="settings-hint">Das Kompaktfenster als transparente Browser-Quelle für OBS bereitstellen.</p>
+        <p class="settings-hint">Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.</p>
         <label for="obs-profile-select">Profil für OBS</label>
         <select id="obs-profile-select"></select>
         <label for="obs-source-url">Lokale Browser-URL</label>
         <div class="obs-url-row"><input id="obs-source-url" type="text" readonly spellcheck="false"><button id="obs-copy-button" class="secondary-button" type="button">URL kopieren</button></div>
+        <label for="obs-dps-source-url">DPS-Meter Browser-URL</label>
+        <div class="obs-url-row"><input id="obs-dps-source-url" type="text" readonly spellcheck="false"><button id="obs-dps-copy-button" class="secondary-button" type="button">DPS-URL kopieren</button></div>
         <div class="obs-source-actions"><button id="obs-enable-button" class="secondary-button" type="button">OBS-Quelle aktivieren</button><span id="obs-source-status" class="obs-source-status" data-state="disabled">OBS-Quelle ist ausgeschaltet.</span></div>
         <p id="obs-source-size" class="settings-hint">OBS-Browser-Quelle auf 400 × 172 px einstellen.</p>
+        <p id="obs-dps-source-size" class="settings-hint">DPS-Browser-Quelle auf 460 × 260 px einstellen.</p>
         <fieldset id="obs-visibility-options" class="obs-visibility-options" disabled>
           <legend>In OBS anzeigen</legend>
           <label><input type="checkbox" data-obs-display="avatar" checked>Profilbild</label>
@@ -312,11 +315,15 @@
           <label><input type="checkbox" data-obs-display="shugo" checked>Shugo</label>
           <label><input type="checkbox" data-obs-display="invasion" checked>Dimensionsüberfall</label>
           <label><input type="checkbox" data-obs-display="abyss" checked>Abyss-Korridor</label>
+          <label><input type="checkbox" data-obs-display="dpsMeter" checked>DPS-Meter-Quelle aktivieren</label>
         </fieldset>
         <h4 class="obs-preview-title">Live-Vorschau in Originalgröße</h4>
         <p id="obs-preview-hint" class="settings-hint">Aktiviere die OBS-Quelle, um die Live-Vorschau zu sehen.</p>
         <div id="obs-preview" class="obs-preview" hidden></div>
-        <p class="settings-hint">In OBS unter „Quellen“ eine Browser-Quelle anlegen und die URL einfügen. Die Quelle läuft nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.</p>
+        <h4 class="obs-preview-title">DPS-Meter · Live-Vorschau</h4>
+        <p id="obs-dps-preview-hint" class="settings-hint">Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.</p>
+        <div id="obs-dps-preview" class="obs-preview obs-dps-preview" hidden></div>
+        <p class="settings-hint">Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.</p>
       </section>
       <section class="settings-group">
         <h3>Event-Benachrichtigungen</h3>

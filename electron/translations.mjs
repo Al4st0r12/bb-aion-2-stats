@@ -5038,5 +5038,20 @@ export const translations = {
     "{count} KARTE": "{count}枚",
     "{count} KARTEN": "{count}枚",
     "Arkana": "アルカナ"
+  },
+  "de": {
+    "Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.": "Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.",
+    "Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.": "Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.",
+    "DPS-Meter Browser-URL": "DPS-Meter Browser-URL",
+    "DPS-URL kopieren": "DPS-URL kopieren",
+    "DPS-Meter-Quelle aktivieren": "DPS-Meter-Quelle aktivieren",
+    "DPS-Meter · Live-Vorschau": "DPS-Meter · Live-Vorschau",
+    "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.": "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.",
+    "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.": "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.",
+    "DPS-Browser-Quelle auf {width} × {height} px einstellen.": "DPS-Browser-Quelle auf {width} × {height} px einstellen.",
+    "DPS-Meter OBS-Live-Vorschau": "DPS-Meter OBS-Live-Vorschau",
+    "DPS-OBS-URL kopiert.": "DPS-OBS-URL kopiert.",
+    "DPS-OBS-URL konnte nicht kopiert werden.": "DPS-OBS-URL konnte nicht kopiert werden.",
+    "Bitte zuerst die OBS-Browser-Quelle aktivieren.": "Bitte zuerst die OBS-Browser-Quelle aktivieren."
   }
 };

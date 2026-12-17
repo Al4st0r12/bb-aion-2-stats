@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 2.0.2 – Kompakte DPS-OBS-Quelle mit Tracker-Design
+
+- DPS-Meter-OBS-Quelle auf ein kompaktes rechteckiges Format von 460 × 260 px verkleinert.
+- Die Quelle zeigt die aktive Kennzahl und Sortierung des allgemeinen Trackers, das eingestellte Spielerlimit, den eigenen Charakter, Klassen-Icons, Kampfkraft oder Item-Level sowie freigeschaltete Zusatzwerte.
+- Aktuelles BB-AION-Design einschließlich Farbwelt und eigenem Hintergrundbild übernommen. Bildausschnitt, Zoom, Drehung und Deckkraft werden ebenfalls auf die OBS-Quelle angewendet.
+- Hintergrundbilder werden nur bei einer Änderung über den lokalen OBS-Server aktualisiert. Die OBS-Quelle bleibt lokal auf demselben PC.
+- README, Änderungsprotokoll und Versionsangaben auf 2.0.2 aktualisiert.
+
 ## 2.0.1 – Karmesinrot-Design und Bildvorschau
 
 - Eigenständiges, durchgehend rot gestaltetes Karmesinrot-Theme im BB-AION-Stil ergänzt. Rote Akzente, dunkle burgunderrote Flächen und dezente Goldkanten ziehen sich durch DPS-Anzeige, Einstellungsmenü, Kampfverlauf, Detailansichten und Vorschau.

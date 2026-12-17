@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BB-AION 2 Stats · DPS · OBS</title>
+  <link rel="stylesheet" href="/typography.css">
+  <link rel="stylesheet" href="/obs-dps.css">
+  <link rel="stylesheet" href="/compact-typography.css">
+  <script type="module" src="/obs-dps.js"></script>
+</head>
+<body>
+  <main class="dps-card" id="dps-card" data-bb-theme="abyss" aria-label="BB-AION DPS-Meter">
+    <div class="dps-image-layer" aria-hidden="true"><img class="dps-image-fill" alt=""><img class="dps-image-art" alt=""><span class="dps-image-shade"></span></div>
+    <header class="dps-heading">
+      <div class="brand-mark"><img src="/assets/brand/logo.png" alt=""></div>
+      <div class="dps-title"><span class="eyebrow">BB-AION · DPS-TRACKER</span><strong id="dps-target">Warte auf DPS-Meter</strong></div>
+      <div class="fight-time"><span id="dps-status">BEREIT</span><strong id="dps-time">00:00</strong></div>
+    </header>
+    <section class="boss-section">
+      <div class="boss-caption"><span id="dps-total">GESAMTSCHADEN · —</span><span id="dps-hp-caption">BOSS-LEBEN</span></div>
+      <div class="boss-track"><div id="dps-boss-hp" class="boss-fill"></div><span id="dps-boss-hp-label">—</span></div>
+      <div id="dps-stagger-row" class="stagger-row" hidden><span>TAUMELN</span><div class="stagger-track"><div id="dps-stagger-fill"></div></div><strong id="dps-stagger-label"></strong></div>
+    </section>
+    <section class="players" aria-label="Spieler-Schaden">
+      <div class="players-heading"><span id="players-heading">SPIELER</span><span id="metric-heading">DPS / SEK.</span></div>
+      <div id="dps-rows" class="dps-rows" aria-live="polite"></div>
+      <div id="dps-empty" class="dps-empty">Warte auf einen laufenden Kampf …</div>
+    </section>
+    <footer><span id="dps-footer-left">LOKALE OBS-QUELLE</span><span id="dps-updated">LIVE · LOKAL</span></footer>
+    <aside id="dps-message" class="dps-message" hidden></aside>
+  </main>
+</body>
+</html>

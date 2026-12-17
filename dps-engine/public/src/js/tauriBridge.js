@@ -169,6 +169,11 @@
   let settingsCache = {};
   let settingsLoaded = false;
   let cachedDpsJson = null;      // latest DPS snapshot as JSON string
+  let latestObsDpsPayload = null;
+  let obsDpsPublishingEnabled = false;
+  let lastObsDpsPublishAt = 0;
+  let lastObsDpsAppearanceJson = "";
+  let obsDpsAppearanceTimer = 0;
   let cachedPing = null;
   let cachedCaptureStatus = null;
   let cachedDetailsContext = null;
@@ -280,6 +285,7 @@
   // and draw it now rather than at the meter's next 100 ms poll.
   if (viewMode !== "settings") listen("dps-update", (event) => {
     cachedDpsJson = JSON.stringify(event.payload);
+    if (viewMode === "main") publishObsDpsSnapshot(event.payload);
     window._dpsApp?.fetchDps?.();
     // NOTE: do NOT pre-fetch get_details_context here. It clones the full combat
     // aggregate and runs O(targets×actors×skills) work; firing it every 500ms
@@ -293,7 +299,172 @@
   if (viewMode !== "settings") {
     invoke("get_dps_snapshot").then((dps) => {
       if (cachedDpsJson == null) cachedDpsJson = JSON.stringify(dps);
+      if (viewMode === "main") {
+        latestObsDpsPayload = dps;
+        publishObsDpsSnapshot(dps, true);
+      }
     }).catch(() => {});
+  }
+
+  const OBS_DPS_CONFIG_URL = "http://127.0.0.1:48921/api/dps-config";
+  const OBS_DPS_PUBLISH_URL = "http://127.0.0.1:48921/api/dps-publish";
+  const OBS_DPS_APPEARANCE_URL = "http://127.0.0.1:48921/api/dps-appearance";
+  function shapeObsDpsSnapshot(raw) {
+    if (!raw || typeof raw !== "object" || !raw.map || typeof raw.map !== "object") return null;
+    const localId = raw.localPlayerId == null ? "" : String(raw.localPlayerId);
+    const app = window._dpsApp || window.dpsApp || {};
+    const allowedMetrics = ["dps", "totalDamage", "damageReceived", "hps", "totalHeal", "stagger"];
+    const metric = allowedMetrics.includes(app.displayMode) ? app.displayMode : "dps";
+    let extras = Array.isArray(app.extraMetrics) ? app.extraMetrics : [];
+    if (!extras.length) {
+      try { extras = JSON.parse(localStorage.getItem("dpsMeter.extraMetrics") || "[]"); } catch { extras = []; }
+    }
+    const rows = Object.entries(raw.map).map(([id, player]) => {
+      if (!player || typeof player !== "object") return null;
+      const name = String(player.nickname || "").trim() || "#" + id;
+      return {
+        id: String(id), name, job: String(player.job || ""),
+        dps: Number(player.dps) || 0, amount: Number(player.amount) || 0,
+        damageReceived: Number(player.damageReceived) || 0, hps: Number(player.hps) || 0,
+        healAmount: Number(player.healAmount) || 0, stagger: Number(player.stagger) || 0,
+        combatPower: Number(player.combatPower) || 0,
+        gearScore: Number(player.gearScore) || 0, deaths: Number(player.deaths) || 0,
+        isLocalPlayer: id === localId, isOthers: player.isOthers === true
+      };
+    }).filter(Boolean).sort((a, b) => b.dps - a.dps).slice(0, 40);
+    const battleTimeMs = Number(raw.battleTime) || 0;
+    const partyDamage = rows.reduce((sum, player) => sum + player.amount, 0);
+    return {
+      targetName: String(raw.targetName || ""),
+      battleTimeMs: battleTimeMs,
+      targetIsBoss: raw.targetIsBoss === true,
+      targetMaxHp: Number(raw.targetMaxHp) || 0,
+      targetCurrentHp: Number(raw.targetCurrentHp ?? -1),
+      targetTotalDamage: Number(raw.targetTotalDamage) || 0,
+      targetStaggerPct: Number(raw.targetStaggerPct ?? -1),
+      totalDps: battleTimeMs > 0 ? partyDamage / battleTimeMs * 1000 : 0,
+      metric: metric,
+      extras: extras.filter((value) => allowedMetrics.includes(value) && value !== metric).slice(0, 5),
+      partyStat: ["combatPower", "gearScore", "both", "off"].includes(app.partyStat) ? app.partyStat : "combatPower",
+      playerLimit: Math.min(30, Math.max(1, Number(app.playerLimit) || 10)),
+      pinMeToTop: app.pinMeToTop === true,
+      sortAsc: app.listSortDirection === "asc",
+      showRank: app.showRank !== false,
+      showTotalDps: app.showTotalDps !== false,
+      showDeaths: app.showDeaths === true,
+      showDpsSuffix: app.showDpsSuffix !== false,
+      roundDps: app.roundDps !== false,
+      statColours: app.statColours !== false,
+      namesBold: app.mainPlayerNamesBold !== false,
+      dpsBold: app.mainPlayerDpsBold !== false,
+      rows
+    };
+  }
+
+  function currentObsDpsAppearance() {
+    const root = document.documentElement;
+    const rootStyle = getComputedStyle(root);
+    const meter = [...document.querySelectorAll(".meter")].find((item) => !item.classList.contains("bbDesignPreviewMeter"));
+    const art = meter?.querySelector(".bb-meter-user-art");
+    const src = art && !art.hidden && String(art.src || "").startsWith("data:image/webp;base64,") ? art.src : "";
+    const firstFont = meter ? getComputedStyle(meter).fontFamily.split(",")[0].trim().replace(/[\"']/g, "") : "";
+    const allowedFonts = ["Inter", "Segoe UI", "Arial", "Pretendard"];
+    const color = (name, fallback = "") => rootStyle.getPropertyValue(name).trim() || fallback;
+    return {
+      bbTheme: root.dataset.bbTheme || "abyss",
+      font: allowedFonts.includes(firstFont) ? firstFont : "Segoe UI",
+      colors: {
+        accent: color("--accent", color("--bb-accent", "#83e3f2")),
+        accentSoft: color("--bb-accent-soft", "rgba(66,192,218,.22)"),
+        border: color("--bb-border", "rgba(99,212,232,.33)"),
+        panelGlow: color("--bb-panel-glow", "rgba(25,145,176,.12)"),
+        cardBase: color("--bb-card-base", "#091b27"),
+        metricDps: color("--metric-dps", color("--accent", "#83e3f2")),
+        metricTotalDamage: color("--metric-totalDamage", "#edca7d"),
+        metricDamageReceived: color("--metric-damageReceived", "#ff9e99"),
+        metricHps: color("--metric-hps", "#9fe9b6"),
+        gold: color("--bb-gold", "#edca7d"),
+        cyan: color("--bb-cyan", color("--accent", "#83e3f2"))
+      },
+      image: src ? {
+        dataUrl: src,
+        fit: art.style.objectFit === "cover" ? "cover" : "contain",
+        transform: art.style.transform || "translate3d(0%, 0%, 0) scale(1) rotate(0deg)",
+        opacity: Number(art.style.opacity) || 0.74
+      } : null
+    };
+  }
+
+  async function publishObsDpsAppearance(force = false) {
+    if (!obsDpsPublishingEnabled || viewMode !== "main") return;
+    try {
+      const appearance = currentObsDpsAppearance();
+      const serialized = JSON.stringify(appearance);
+      if (!force && serialized === lastObsDpsAppearanceJson) return;
+      const response = await fetch(OBS_DPS_APPEARANCE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: serialized,
+        cache: "no-store"
+      });
+      if (response.ok) lastObsDpsAppearanceJson = serialized;
+    } catch {}
+  }
+
+  function scheduleObsDpsAppearancePublish() {
+    if (viewMode !== "main") return;
+    clearTimeout(obsDpsAppearanceTimer);
+    obsDpsAppearanceTimer = setTimeout(() => { void publishObsDpsAppearance(); }, 180);
+  }
+
+  if (viewMode === "main") {
+    window.addEventListener("storage", (event) => {
+      if (!event.key || event.key === "dpsMeter.theme" || event.key.startsWith("bbAion.dps.design.v1") || event.key.startsWith("dpsMeter.")) scheduleObsDpsAppearancePublish();
+    });
+    window.addEventListener("bbAionCharacterChanged", scheduleObsDpsAppearancePublish);
+    const appearanceObserver = new MutationObserver(scheduleObsDpsAppearancePublish);
+    appearanceObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-bb-theme", "style"] });
+  }
+
+  async function publishObsDpsSnapshot(raw, force = false) {
+    latestObsDpsPayload = raw;
+    if (!obsDpsPublishingEnabled || viewMode !== "main") return;
+    const now = Date.now();
+    if (!force && now - lastObsDpsPublishAt < 500) return;
+    const snapshot = shapeObsDpsSnapshot(raw);
+    if (!snapshot) return;
+    lastObsDpsPublishAt = now;
+    try {
+      await fetch(OBS_DPS_PUBLISH_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(snapshot),
+        cache: "no-store"
+      });
+    } catch {}
+  }
+  async function refreshObsDpsPublishing() {
+    if (viewMode !== "main") return;
+    try {
+      const response = await fetch(OBS_DPS_CONFIG_URL, { cache: "no-store" });
+      if (!response.ok) throw new Error("OBS DPS source unavailable");
+      const config = await response.json();
+      const wasEnabled = obsDpsPublishingEnabled;
+      obsDpsPublishingEnabled = config?.enabled === true;
+      if (obsDpsPublishingEnabled && !wasEnabled) {
+        lastObsDpsAppearanceJson = "";
+        void publishObsDpsAppearance(true);
+        setTimeout(() => { void publishObsDpsAppearance(true); }, 900);
+        if (latestObsDpsPayload) void publishObsDpsSnapshot(latestObsDpsPayload, true);
+        else invoke("get_dps_snapshot").then((dps) => publishObsDpsSnapshot(dps, true)).catch(() => {});
+      }
+    } catch {
+      obsDpsPublishingEnabled = false;
+    }
+  }
+  if (viewMode === "main") {
+    void refreshObsDpsPublishing();
+    setInterval(refreshObsDpsPublishing, 5_000);
   }
 
   if (viewMode !== "settings") listen("odyle-energy", (event) => {

@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails und klassenbezogenen Seelenbindungsempfehlungen, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v2.0.1**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.1/BB-AION-2-Stats-Setup-2.0.1.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v2.0.2**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.2/BB-AION-2-Stats-Setup-2.0.2.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -49,6 +49,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Dashboard in den Einstellungen kompakter darstellen, Ausrüstung oder Eventbereich ausblenden und die Reihenfolge von Profil und Events anpassen
 - Für jedes Profil ein kleines, verschiebbares und in der Größe anpassbares Kompaktfenster öffnen
 - Das Charakterfenster als transparente OBS-Browser-Quelle mit Profilwerten und Eventtimern verwenden
+- Eine separate DPS-Meter-OBS-Quelle im kompakten Rechteckformat verwenden. Sie übernimmt Kennzahl, Sortierung, Spielerlimit, Klassen-Icons und BB-AION-Design des Trackers.
 - In den OBS-Einstellungen die aktive Quelle in Originalgröße ansehen und Profilbild, Name und Server, Werte sowie Eventtimer unabhängig schalten
 - Deckkraft und Größe einstellen; Positionen werden gespeichert
 - Shugo-Festival, Dimensionsüberfall und Abyss-Korridor mit eigenen Icons und sichtbaren Countdowns im Kompaktfenster anzeigen
@@ -66,7 +67,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 2.0.1](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.1/BB-AION-2-Stats-Setup-2.0.1.exe) herunterladen.
+1. Den [Installer der Version 2.0.2](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.2/BB-AION-2-Stats-Setup-2.0.2.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
@@ -80,6 +81,14 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 4. Die in den Einstellungen angezeigte Breite und Höhe in den Browser-Quelleneigenschaften eintragen. Der Seitenhintergrund ist transparent; die sichtbare Karte bleibt auch dann auf diese Größe begrenzt, wenn die OBS-Leinwand größer ist. Damit auch der rote Auswahlrahmen in OBS genau passt, müssen die Quelleneigenschaften dieselben Maße haben.
 
 Die Quelle stellt Kampfkraft, Item-Level, Profilbild und Shugo-, Dimensionsüberfall- und Abyss-Countdowns dar. Sie läuft über einen lokalen Webserver auf `127.0.0.1` und ist nur auf demselben PC erreichbar. Sie wird nicht über das Internet oder Netzwerk freigegeben. Die URL bleibt gleich; wechselst du das ausgewählte OBS-Profil in den App-Einstellungen, aktualisiert sich dieselbe Browser-Quelle automatisch.
+
+### DPS-Meter als eigene OBS-Quelle
+
+1. In **Einstellungen → OBS Browser-Quelle** die DPS-Meter-Quelle einschalten und die **DPS-Meter Browser-URL** kopieren.
+2. In OBS unter **Quellen → + → Browser** eine separate Browser-Quelle anlegen und diese URL einfügen.
+3. Die Breite und Höhe auf **460 × 260 px** einstellen.
+
+Die DPS-Quelle zeigt den laufenden Kampf und übernimmt die im allgemeinen Tracker ausgewählte Kennzahl, Sortierung, Spielerbegrenzung und BB-AION-Farbwelt. Ein selbst gewähltes Hintergrundbild wird samt Ausschnitt, Zoom, Drehung und Deckkraft synchronisiert. Die Charakter- und DPS-Meter-Quelle sind zwei getrennte OBS-Quellen. Beide arbeiten lokal, während BB-AION 2 Stats geöffnet ist oder im Infobereich weiterläuft.
 
 Das Programm benötigt weder das Stream Deck noch das Elgato Plugin. Windows kann beim Installer auf einen nicht signierten Herausgeber hinweisen, da für dieses Open-Source-Projekt derzeit kein Code-Signing-Zertifikat verwendet wird.
 

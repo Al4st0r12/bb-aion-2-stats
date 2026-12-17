@@ -9,7 +9,7 @@ import { lookupCharacter, lookupEquipmentDetails } from "../build/aion2-api.js";
 import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
 import { normalizeLanguage, profileLanguage, t } from "./i18n.mjs";
-import { cleanObsDisplay, createObsServer, OBS_HOST, OBS_PORT, obsBrowserUrl } from "./obs-server.mjs";
+import { cleanObsDisplay, createObsServer, OBS_DPS_HEIGHT, OBS_DPS_WIDTH, OBS_HOST, OBS_PORT, obsBrowserUrl, obsDpsBrowserUrl } from "./obs-server.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { autoUpdater } = electronUpdater;
@@ -361,9 +361,12 @@ function currentObsState(settings) {
     profileId: profileId,
     display: settings.obs.display,
     url: obsBrowserUrl(),
+    dpsUrl: obsDpsBrowserUrl(),
     port: OBS_PORT,
     width: settings.overlay.width,
-    height: settings.overlay.height
+    height: settings.overlay.height,
+    dpsWidth: OBS_DPS_WIDTH,
+    dpsHeight: OBS_DPS_HEIGHT
   };
 }
 
@@ -996,6 +999,14 @@ ipcMain.handle("obs:copy-url", async function(event, profileId) {
   const entry = getEntry(settings, String(profileId || settings.obs.profileId || ""));
   if (!entry) return { ok: false, error: "Bitte zuerst ein gültiges Profil auswählen." };
   const url = obsBrowserUrl();
+  clipboard.writeText(url);
+  return { ok: true, url: url };
+});
+ipcMain.handle("obs:copy-dps-url", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return { ok: false, error: "OBS-URL kann nicht kopiert werden." };
+  const settings = await readSettings();
+  if (settings.obs?.enabled !== true) return { ok: false, error: "Bitte zuerst die OBS-Browser-Quelle aktivieren." };
+  const url = obsDpsBrowserUrl();
   clipboard.writeText(url);
   return { ok: true, url: url };
 });
