@@ -301,9 +301,9 @@
         <label for="obs-profile-select">Profil für OBS</label>
         <select id="obs-profile-select"></select>
         <label for="obs-source-url">Lokale Browser-URL</label>
-        <div class="obs-url-row"><input id="obs-source-url" type="text" readonly spellcheck="false"><button id="obs-copy-button" class="secondary-button" type="button">URL kopieren</button></div>
+        <div class="obs-url-row"><input id="obs-source-url" type="password" readonly autocomplete="off" spellcheck="false"><button type="button" class="secondary-button reveal-url">Anzeigen</button><button id="obs-copy-button" class="secondary-button" type="button">URL kopieren</button></div>
         <label for="obs-dps-source-url">DPS-Meter Browser-URL</label>
-        <div class="obs-url-row"><input id="obs-dps-source-url" type="text" readonly spellcheck="false"><button id="obs-dps-copy-button" class="secondary-button" type="button">DPS-URL kopieren</button></div>
+        <div class="obs-url-row"><input id="obs-dps-source-url" type="password" readonly autocomplete="off" spellcheck="false"><button type="button" class="secondary-button reveal-url">Anzeigen</button><button id="obs-dps-copy-button" class="secondary-button" type="button">DPS-URL kopieren</button></div>
         <div class="obs-source-actions"><button id="obs-enable-button" class="secondary-button" type="button">OBS-Quelle aktivieren</button><span id="obs-source-status" class="obs-source-status" data-state="disabled">OBS-Quelle ist ausgeschaltet.</span></div>
         <p id="obs-source-size" class="settings-hint">OBS-Browser-Quelle auf 400 × 172 px einstellen.</p>
         <p id="obs-dps-source-size" class="settings-hint">DPS-Browser-Quelle auf 460 × 260 px einstellen.</p>
@@ -348,7 +348,8 @@
       </section>
       <section class="settings-group popup-settings-group">
         <h3>Event-Popup</h3>
-        <label for="popup-position">Position<select id="popup-position"><option value="top-right">Oben rechts</option><option value="top-left">Oben links</option><option value="bottom-right">Unten rechts</option><option value="bottom-left">Unten links</option><option value="top-center">Oben mittig</option></select></label>
+        <label for="popup-position">Position<select id="popup-position"><option value="top-right">Oben rechts</option><option value="top-left">Oben links</option><option value="bottom-right">Unten rechts</option><option value="bottom-left">Unten links</option><option value="top-center">Oben mittig</option><option value="custom">Frei platzieren</option><option value="meter">Im DPS-Meter</option></select></label>
+        <div id="popup-map"><span id="popup-marker">✥ Event</span></div>
         <label for="popup-display">Bildschirm<select id="popup-display"><option value="cursor">Bildschirm mit Mauszeiger</option><option value="primary">Hauptbildschirm</option></select></label>
         <label for="popup-scale">Größe <output id="popup-scale-value">100 %</output><input id="popup-scale" class="range-input" type="range" min="75" max="140" value="100"></label>
         <label for="popup-duration">Anzeigedauer<select id="popup-duration"><option value="4">4 Sekunden</option><option value="6" selected>6 Sekunden</option><option value="8">8 Sekunden</option><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option></select></label>

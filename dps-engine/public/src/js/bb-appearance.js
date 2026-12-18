@@ -1,6 +1,15 @@
 (() => {
   "use strict";
 
+  const seconds = document.getElementById("bbResetSeconds");
+  if (seconds) {
+    const sync = () => seconds.value = localStorage.getItem("bbResetSeconds") || "90";
+    sync();
+    seconds.onchange = () => {
+      if (seconds.value && seconds.validity.valid) localStorage.setItem("bbResetSeconds", seconds.value);
+      sync();
+    };
+  }
   const PREFIX = "bbAion.dps.design.v1";
   const THEME_KEY = `${PREFIX}.theme`;
   const TARGET_KEY = `${PREFIX}.target`;
@@ -235,7 +244,13 @@
       if (persistEditing()) setStatus("imageSaved", "Design saved locally.");
     }, 350);
   };
+  const previewAnchor = document.createComment("image editor preview");
+  previewMeter?.before(previewAnchor);
   const setTab = (name) => {
+    if (previewMeter) {
+      if (name === "themes") document.querySelector(".bbThemeGrid")?.before(previewMeter);
+      else previewAnchor.after(previewMeter);
+    }
     tabs.forEach((button) => {
       const selected = button.dataset.bbDesignTab === name;
       button.classList.toggle("isActive", selected);
@@ -257,7 +272,7 @@
     if (chooseButton) chooseButton.disabled = true;
     let bitmap;
     try {
-      bitmap = await createImageBitmap(file);
+      bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
       const scale = Math.min(1, 1280 / bitmap.width, 720 / bitmap.height);
       const canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(bitmap.width * scale));
@@ -270,8 +285,9 @@
       let dataUrl = canvas.toDataURL("image/webp", 0.8);
       if (dataUrl.length > 1_800_000) dataUrl = canvas.toDataURL("image/webp", 0.66);
       if (dataUrl.length > 2_500_000) throw new Error("compressed image exceeds local storage limit");
+      const previous = editingRecord;
       editingRecord = { ...DEFAULTS, dataUrl, filename: file.name.slice(0, 120), sourceBytes: file.size };
-      if (!persistEditing()) return;
+      if (!persistEditing()) { editingRecord = previous; return; }
       setStatus("imageSaved", "Image saved locally.");
     } catch (error) {
       console.warn("Could not load DPS background image", error);
@@ -281,6 +297,21 @@
       if (chooseButton) chooseButton.disabled = false;
     }
   };
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = "image/png,image/jpeg,image/webp";
+  picker.onchange = () => { void loadFile(picker.files[0]); picker.value = ""; };
+  const section = document.querySelector("#settingsSection-bbDesign");
+  if (chooseButton) {
+    const hint = document.createElement("kbd");
+    hint.textContent = "Ctrl + V";
+    hint.style.cssText = "display:block;font:10px system-ui;opacity:.8";
+    chooseButton.append(hint);
+  }
+  section?.addEventListener("paste", e => {
+    const file = e.clipboardData?.files[0];
+    if (file && !chooseButton.disabled) { e.preventDefault(); void loadFile(file); }
+  });
   chooseButton?.addEventListener("click", async () => {
     if (chooseButton.disabled) return;
     setStatus("", "");
@@ -298,6 +329,7 @@
       await loadFile(new File([bytes], selected.fileName, { type: selected.mimeType }));
     } catch (error) {
       console.warn("Could not open the native background image picker", error);
+      picker.click();
       setStatus("imageFailed", String(error?.message || error || "Could not open the image picker."), true);
     } finally {
       chooseButton.disabled = false;
@@ -357,6 +389,7 @@
     schedulePersist();
   });
   previewMeter?.addEventListener("pointerdown", (event) => {
+    if (previewMeter.closest('[data-bb-design-pane="themes"]')) return;
     if (!editingRecord.dataUrl || event.button !== 0 || event.target.closest("button, input, select")) return;
     drag = { startX: event.clientX, startY: event.clientY, x: editingRecord.x, y: editingRecord.y };
     previewMeter.setPointerCapture?.(event.pointerId);

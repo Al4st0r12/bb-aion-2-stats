@@ -463,6 +463,37 @@
     }
   }
   if (viewMode === "main") {
+    let lastNotice = "", readingNotice = false;
+    setInterval(async () => {
+      if (readingNotice) return;
+      readingNotice = true;
+      try {
+        const raw = await invoke("bb_event_notice");
+        if (!raw || raw === lastNotice) return;
+        lastNotice = raw;
+        const data = JSON.parse(raw);
+        const ms = Math.min(15000, data.until - Date.now());
+        if (!(ms > 0)) return;
+        const host = document.querySelector(".meter:not(.bbDesignPreviewMeter) .bb-character-card");
+        if (!host) return;
+        host.querySelector(".bbEventNotice")?.remove();
+        const card = document.createElement("div");
+        card.className = "bbEventNotice";
+        card.setAttribute("role", "status");
+        const title = document.createElement("strong");
+        const body = document.createElement("span");
+        title.textContent = data.title;
+        body.textContent = data.body;
+        card.append(title, body);
+        host.append(card);
+        const edge = Math.min(.25, 190 / ms);
+        const frames = matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? [{opacity:1},{opacity:1}]
+          : [{transform:"translateY(105%)"},{transform:"translateY(0)",offset:edge},
+             {transform:"translateY(0)",offset:1-edge},{transform:"translateY(105%)"}];
+        card.animate(frames,{duration:ms}).finished.then(()=>card.remove(),()=>card.remove());
+      } catch {} finally { readingNotice = false; }
+    }, 1000);
     void refreshObsDpsPublishing();
     setInterval(refreshObsDpsPublishing, 5_000);
   }

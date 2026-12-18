@@ -247,7 +247,7 @@ function cleanClockTime(value, fallback) {
 
 function cleanNotifications(input) {
   const allowedSounds = new Set(["bell", "crystal", "deep", "off", "custom"]);
-  const allowedPositions = new Set(["top-right", "top-left", "bottom-right", "bottom-left", "top-center"]);
+  const allowedPositions = new Set(["top-right", "top-left", "bottom-right", "bottom-left", "top-center", "custom", "meter"]);
   const file = String(input?.customSoundFile || "");
   const eventSounds = {};
   for (const id of ["shugo", "invasion", "abyss"]) {
@@ -270,6 +270,8 @@ function cleanNotifications(input) {
     },
     eventSounds: eventSounds,
     doNotDisturb: input?.doNotDisturb === true,
+    popupX: Math.max(0, Math.min(1, Number(input?.popupX) || 0)),
+    popupY: Math.max(0, Math.min(1, Number(input?.popupY) || 0)),
     popupPosition: allowedPositions.has(input?.popupPosition) ? input.popupPosition : "top-right",
     popupDisplay: requestedDisplay === "cursor" || requestedDisplay === "primary" || /^\d{1,20}$/.test(requestedDisplay) ? requestedDisplay : "cursor",
     popupScale: Number.isFinite(scale) ? Math.min(140, Math.max(75, Math.round(scale))) : 100,
@@ -802,10 +804,10 @@ function showNextEventPopup() {
   const width = Math.round(352 * scale);
   const height = Math.round(108 * scale);
   const margin = 18;
-  const x = popupSettings.popupPosition.endsWith("left") ? workArea.x + margin
+  const x = popupSettings.popupPosition === "custom" ? workArea.x + Math.round((workArea.width-width)*popupSettings.popupX) : popupSettings.popupPosition.endsWith("left") ? workArea.x + margin
     : popupSettings.popupPosition === "top-center" ? workArea.x + Math.round((workArea.width - width) / 2)
       : workArea.x + workArea.width - width - margin;
-  const y = popupSettings.popupPosition.startsWith("bottom") ? workArea.y + workArea.height - height - margin : workArea.y + margin;
+  const y = popupSettings.popupPosition === "custom" ? workArea.y + Math.round((workArea.height-height)*popupSettings.popupY) : popupSettings.popupPosition.startsWith("bottom") ? workArea.y + workArea.height - height - margin : workArea.y + margin;
   const popup = new BrowserWindow({
     width, height,
     x: Math.max(workArea.x, Math.min(x, workArea.x + workArea.width - width)),
@@ -827,11 +829,24 @@ function showNextEventPopup() {
     eventPopup = null;
     showNextEventPopup();
   });
-  void popup.loadFile(join(here, "event-popup.html")).then(function() {
+  void popup.loadFile(join(here, "event-popup.html")).then(async function() {
     if (popup.isDestroyed() || appIsQuitting) return;
     popup.webContents.setZoomFactor(scale);
     safeSend(popup, "events:alert", alert);
-    popup.showInactive();
+    let embedded = false;
+    if (popupSettings.popupPosition === "meter") {
+      try {
+        if ((await getDpsMeterStatus()).running) {
+          const path = join(app.getPath("temp"), "bb-aion-event-203.json");
+          const temp = path + "." + randomUUID();
+          await writeFile(temp, JSON.stringify({ title: alert.title, body: alert.body || alert.kicker, until: Date.now() + popupSettings.popupDuration * 1000 }), {flag:"wx"});
+          await rename(temp, path);
+          embedded = true;
+        }
+      } catch { /* Keep the normal desktop alert available. */ }
+    }
+    if (popup.isDestroyed()) return;
+    if (!embedded) popup.showInactive();
     dismissTimer = setTimeout(function() {
       if (!popup.isDestroyed()) popup.close();
     }, popupSettings.popupDuration * 1000);

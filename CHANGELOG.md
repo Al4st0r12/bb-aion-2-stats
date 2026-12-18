@@ -1,5 +1,92 @@
 # Änderungsprotokoll
 
+## 2.0.3 – Tracker-Designs, Eventmeldungen und OBS-Schutz
+
+- Ziehe Eventmeldungen in der Vorschau an die gewünschte Position oder lass sie im DPS-Meter einfahren. Sie übernehmen das aktive Theme.
+- Sechs Designs mit eigener Vorschau. Das Klassenlogo steht rechts, die farbigen Symbole bleiben in den Spielerzeilen. Hintergrundbilder lassen sich mit Strg + V einfügen.
+- Die automatische Kampfbereinigung ist von 1 bis 86.400 Sekunden einstellbar. Standard sind 90 Sekunden.
+- Beide OBS-Links sind verdeckt und lassen sich für 15 Sekunden einblenden. Die deutsche Sprachauswahl wurde korrigiert und weitere Übersetzungen wurden ergänzt.
+
+<details>
+<summary>English</summary>
+
+- Drag alerts into position in the preview or let them slide into the DPS meter using its active theme.
+- Preview six designs. The class emblem appears on the right, and player rows keep their colored icons. Paste backgrounds with Ctrl + V.
+- Set combat cleanup to 1–86,400 seconds of inactivity. The default is 90 seconds.
+- Both OBS links are hidden and can be revealed for 15 seconds. Fixed German language selection and added translations.
+
+</details>
+
+<details>
+<summary>Français</summary>
+
+- Déplacez les alertes dans l’aperçu ou affichez-les dans le compteur DPS avec le thème actif.
+- Six thèmes à prévisualiser. L’emblème de classe apparaît à droite et les icônes des joueurs restent colorées. Collez un arrière-plan avec Ctrl + V.
+- Réglez la réinitialisation après 1 à 86 400 secondes d’inactivité. La valeur par défaut est de 90 secondes.
+- Les deux liens OBS sont masqués et peuvent être affichés pendant 15 secondes. La sélection de l’allemand a été corrigée et des traductions ont été ajoutées.
+
+</details>
+
+<details>
+<summary>Español</summary>
+
+- Arrastra los avisos en la vista previa o muéstralos en el medidor DPS con el tema activo.
+- Previsualiza seis diseños. El emblema de clase aparece a la derecha y los iconos de los jugadores conservan sus colores. Pega fondos con Ctrl + V.
+- Ajusta el reinicio automático entre 1 y 86.400 segundos de inactividad. El valor predeterminado es de 90 segundos.
+- Ambos enlaces de OBS están ocultos y se pueden mostrar durante 15 segundos. Se corrigió la selección del alemán y se añadieron traducciones.
+
+</details>
+
+<details>
+<summary>Italiano</summary>
+
+- Trascina gli avvisi nell’anteprima oppure visualizzali nel misuratore DPS con il tema attivo.
+- Sei temi con anteprima. L’emblema della classe appare a destra e le icone dei giocatori restano colorate. Incolla gli sfondi con Ctrl + V.
+- Imposta il ripristino automatico dopo 1–86.400 secondi di inattività. Il valore predefinito è 90 secondi.
+- Entrambi i link OBS sono nascosti e si possono mostrare per 15 secondi. Corretta la selezione del tedesco e aggiunte nuove traduzioni.
+
+</details>
+
+<details>
+<summary>Polski</summary>
+
+- Przeciągnij powiadomienia w podglądzie lub wyświetlaj je w mierniku DPS z aktywnym motywem.
+- Sześć motywów z podglądem. Emblemat klasy jest po prawej stronie, a ikony graczy zachowują kolory. Wklej tło za pomocą Ctrl + V.
+- Ustaw automatyczne zerowanie po 1–86 400 sekundach bezczynności. Domyślnie jest to 90 sekund.
+- Oba linki OBS są ukryte i można je pokazać na 15 sekund. Poprawiono wybór języka niemieckiego i dodano tłumaczenia.
+
+</details>
+
+<details>
+<summary>Português (Brasil)</summary>
+
+- Arraste os avisos na prévia ou exiba-os no medidor de DPS com o tema ativo.
+- Seis temas com prévia. O emblema da classe fica à direita e os ícones dos jogadores mantêm as cores. Cole imagens de fundo com Ctrl + V.
+- Ajuste a limpeza automática para 1 a 86.400 segundos de inatividade. O padrão é 90 segundos.
+- Os dois links do OBS ficam ocultos e podem ser exibidos por 15 segundos. A seleção do alemão foi corrigida e novas traduções foram adicionadas.
+
+</details>
+
+<details>
+<summary>한국어</summary>
+
+- 미리보기에서 알림을 원하는 위치로 드래그하거나 DPS 미터 안에 현재 테마로 표시할 수 있습니다.
+- 테마 6종을 미리 볼 수 있습니다. 직업 문양은 오른쪽에 표시되며 플레이어별 아이콘은 기존 색상을 유지합니다. Ctrl + V로 배경 이미지를 붙여 넣으세요.
+- 마지막 전투 활동 후 자동 초기화 시간을 1~86,400초로 설정할 수 있습니다. 기본값은 90초입니다.
+- 두 OBS 링크는 기본적으로 숨겨지며 15초간 표시할 수 있습니다. 독일어 선택 오류를 수정하고 번역을 추가했습니다.
+
+</details>
+
+<details>
+<summary>日本語</summary>
+
+- プレビューで通知をドラッグして配置するか、DPSメーター内に現在のテーマで表示できます。
+- 6種類のテーマをプレビューできます。クラスの紋章は右側に表示され、プレイヤーごとのアイコンは従来の色を維持します。Ctrl + Vで背景画像を貼り付けられます。
+- 最後の戦闘操作から自動リセットまでの時間を1～86,400秒に設定できます。初期値は90秒です。
+- OBSのリンクは両方とも非表示で、15秒間だけ表示できます。ドイツ語選択時の不具合を修正し、翻訳を追加しました。
+
+</details>
+
 ## 2.0.2 – Kompakte DPS-OBS-Quelle mit Tracker-Design
 
 - DPS-Meter-OBS-Quelle auf ein kompaktes rechteckiges Format von 460 × 260 px verkleinert.

@@ -4050,6 +4050,16 @@ struct SelectedBackgroundImage {
 }
 
 #[tauri::command]
+fn bb_event_notice() -> Option<String> {
+    use std::io::Read;
+    let path = std::env::temp_dir().join("bb-aion-event-203.json");
+    if !path.is_file() || path.is_symlink() { return None; }
+    let mut text = String::new();
+    std::fs::File::open(path).ok()?.take(4096).read_to_string(&mut text).ok()?;
+    Some(text)
+}
+
+#[tauri::command]
 async fn choose_background_image(
     webview_window: tauri::WebviewWindow,
     title: Option<String>,
@@ -5843,6 +5853,7 @@ pub fn run() {
             capture_screenshot,
             default_screenshot_folder,
             choose_screenshot_folder,
+            bb_event_notice,
             choose_background_image,
             start_drag,
             start_tool_drag,

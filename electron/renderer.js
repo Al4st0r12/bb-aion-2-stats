@@ -2006,6 +2006,8 @@ function currentNotificationPrefs() {
       abyss: document.getElementById("notify-sound-abyss").value
     },
     doNotDisturb: document.getElementById("notify-dnd").checked,
+    popupX: Number(document.getElementById("popup-map").dataset.x),
+    popupY: Number(document.getElementById("popup-map").dataset.y),
     popupPosition: document.getElementById("popup-position").value,
     popupDisplay: document.getElementById("popup-display").value,
     popupScale: Number(document.getElementById("popup-scale").value),
@@ -2064,6 +2066,7 @@ function fillNotificationSettings(prefs) {
   document.getElementById("notify-sound-abyss").value = eventSounds.abyss || "inherit";
   document.getElementById("notify-dnd").checked = prefs.doNotDisturb === true;
   document.getElementById("popup-position").value = prefs.popupPosition || "top-right";
+  placeMarker(prefs.popupX ?? .5, prefs.popupY ?? .5);
   document.getElementById("popup-scale").value = String(prefs.popupScale || 100);
   document.getElementById("popup-scale-value").textContent = String(prefs.popupScale || 100) + " %";
   document.getElementById("popup-duration").value = String(prefs.popupDuration || 6);
@@ -2841,3 +2844,51 @@ async function initialize() {
   if (!settings.tutorialCompleted) showTutorial();
 }
 void initialize();
+
+function placeMarker(x,y) {
+  const map = document.getElementById("popup-map");
+  const marker = document.getElementById("popup-marker");
+  const mode = document.getElementById("popup-position").value;
+  map.hidden = mode === "meter";
+  if (mode !== "custom" && !map.hidden) {
+    x = mode.endsWith("left") ? 0 : mode.endsWith("right") ? 1 : .5;
+    y = mode.startsWith("bottom") ? 1 : 0;
+  }
+  map.dataset.x = x;
+  map.dataset.y = y;
+  marker.style.left = x*100+"%";
+  marker.style.top = y*100+"%";
+  marker.style.transform = "translate("+(-100*x)+"%,"+(-100*y)+"%)";
+}
+{
+  const mode = document.getElementById("popup-position");
+  const map = document.getElementById("popup-map");
+  mode.addEventListener("change",()=>placeMarker(+map.dataset.x,+map.dataset.y));
+  function drag(e) {
+    const rect = map.getBoundingClientRect();
+    const marker = map.firstElementChild;
+    const clamp = n => Math.max(0,Math.min(1,n));
+    mode.value = "custom";
+    placeMarker(clamp((e.clientX-rect.left-marker.offsetWidth/2)/(rect.width-marker.offsetWidth)),
+      clamp((e.clientY-rect.top-marker.offsetHeight/2)/(rect.height-marker.offsetHeight)));
+  }
+  map.onpointerdown = e => { map.setPointerCapture(e.pointerId); drag(e); };
+  map.onpointermove = e => { if(map.hasPointerCapture(e.pointerId)) drag(e); };
+  for (const button of document.querySelectorAll(".reveal-url")) {
+    const input = button.previousElementSibling;
+    let timer;
+    function mask() {
+      clearTimeout(timer);
+      input.type = "password";
+      button.textContent = "Anzeigen";
+    }
+    button.onclick = () => {
+      if(input.type === "text") return mask();
+      input.type = "text";
+      button.textContent = "Verbergen";
+      timer = setTimeout(mask,15000);
+    };
+    document.getElementById("settings-dialog").addEventListener("close",mask);
+    window.addEventListener("blur",mask);
+  }
+}

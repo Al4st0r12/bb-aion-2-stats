@@ -26,7 +26,7 @@ test("BB-AION design page includes local image, crop, drag, zoom and rotate cont
   assert.match(html, /tauriBridge\.js\?v=202c1/);
   assert.match(html, /bb-appearance\.js\?v=4/);
   assert.match(appRust, /async fn choose_background_image[\s\S]*?pick_image\([\s\S]*?image\/webp/);
-  assert.match(appearance, /createImageBitmap\(file\)/);
+  assert.match(appearance, /createImageBitmap\(file, \{ imageOrientation: "from-image" \}\)/);
   assert.match(appearance, /toDataURL\("image\/webp", 0\.8\)/);
   assert.match(appearance, /1280 \/ bitmap\.width/);
   assert.match(appearance, /bbAion\.dps\.design\.v1/);

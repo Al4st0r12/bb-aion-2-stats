@@ -470,3 +470,8 @@ body.dashboard-compact .intro-row { margin-bottom: 12px; }
 .dps-meter-toggle-button[aria-pressed="true"] b{color:#ffaaa3}
 .dps-meter-toggle-button:disabled{opacity:.62;cursor:progress}
 @media(max-width:850px){.intro-row{align-items:stretch;flex-direction:column;gap:12px}.dps-meter-dashboard{min-width:0;width:100%}}
+
+.obs-url-row{grid-template-columns:minmax(0,1fr) auto auto}
+.obs-url-row input[type=password]{filter:blur(4px)}
+#popup-map{position:relative;grid-column:1/-1;width:100%;max-width:360px;aspect-ratio:16/9;justify-self:center;background:radial-gradient(ellipse at top,#16374b,#07121e);border:1px solid #396175;border-radius:8px;touch-action:none;user-select:none;cursor:move}
+#popup-marker{position:absolute;background:#0c2434;border:1px solid #65dee9;border-radius:5px;padding:6px 12px;color:#a6f6ff;font-size:12px}

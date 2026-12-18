@@ -37,13 +37,24 @@ const createBattleTimeUI = ({
     autoResetTimer = null;
   };
 
-  const scheduleAutoReset = (now) => {
+  let activityAt = 0;
+  if (autoResetMs > 0) {
+    const refresh = () => {
+      autoResetMs = Math.min(86400, Math.max(1, Math.round(Number(localStorage.getItem("bbResetSeconds")) || 90))) * 1000;
+      clearAutoReset();
+      if (fightObserved) scheduleAutoReset();
+    };
+    refresh();
+    window.addEventListener("storage", e => { if (e.key === "bbResetSeconds") refresh(); });
+  }
+  const scheduleAutoReset = () => {
     if (!fightObserved || !(autoResetMs > 0) || typeof onAutoReset !== "function" || autoResetTimer !== null) return;
-    const elapsed = Math.max(0, Number(now) - lastChangedAt);
+    const elapsed = Math.max(0, performance.now() - activityAt);
     const delay = Math.max(0, autoResetMs - elapsed) + 250;
     autoResetTimer = setTimeout(() => {
       autoResetTimer = null;
-      if (!fightObserved || currentState === "state-fighting" || currentState === "state-grace") return;
+      if (!fightObserved) return;
+      if (performance.now() - activityAt < autoResetMs) return scheduleAutoReset();
       fightObserved = false;
       try { onAutoReset(); } catch (error) { console.warn("Automatic DPS reset failed", error); }
     }, delay);
@@ -65,7 +76,7 @@ const createBattleTimeUI = ({
     currentState = next;
     if (next === "state-fighting") {
       fightObserved = true;
-      clearAutoReset();
+      scheduleAutoReset();
     } else if ((next === "state-ended" || next === "state-idle") && Number.isFinite(Number(now))) {
       scheduleAutoReset(Number(now));
     }
@@ -127,6 +138,11 @@ const createBattleTimeUI = ({
 
     const bt = Number(battleTimeMs);
     if (!Number.isFinite(bt)) return;
+    if (bt !== lastBattleTimeMs && autoResetMs > 0) {
+      activityAt = performance.now();
+      fightObserved = true;
+      scheduleAutoReset();
+    }
     if (capMs > 0 && bt >= capMs) {
       lastBattleTimeMs = bt;
       lastChangedAt = now;

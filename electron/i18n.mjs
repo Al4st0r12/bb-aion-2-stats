@@ -840,6 +840,256 @@ export function apiLocale(language) {
 }
 
 const dictionaries = { en: english, ...translations };
+const settingsLabels = {
+  "en": {
+    "Anzeigen": "Show",
+    "Verbergen": "Hide",
+    "Frei platzieren": "Custom position",
+    "Im DPS-Meter": "In DPS meter"
+  },
+  "fr": {
+    "Anzeigen": "Afficher",
+    "Verbergen": "Masquer",
+    "Frei platzieren": "Position libre",
+    "Im DPS-Meter": "Dans le compteur DPS",
+    "Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.": "Deux sources OBS transparentes pour le profil et le DPS.",
+    "DPS-Meter Browser-URL": "URL du compteur DPS",
+    "DPS-URL kopieren": "Copier l’URL DPS",
+    "DPS-Meter-Quelle aktivieren": "Activer la source DPS",
+    "DPS-Meter · Live-Vorschau": "DPS · Aperçu en direct",
+    "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.": "Activez OBS et démarrez le compteur DPS pour voir l’aperçu.",
+    "Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.": "Ajoutez chaque URL comme source navigateur dans OBS. Gardez BB-AION ouvert ou réduit dans la zone de notification.",
+    "DPS-Browser-Quelle auf {width} × {height} px einstellen.": "DPS · {width} × {height} px",
+    "DPS-Meter OBS-Live-Vorschau": "DPS · Aperçu en direct"
+  },
+  "es": {
+    "Anzeigen": "Mostrar",
+    "Verbergen": "Ocultar",
+    "Frei platzieren": "Posición libre",
+    "Im DPS-Meter": "En el medidor DPS",
+    "Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.": "Dos fuentes transparentes de OBS para el perfil y el DPS.",
+    "DPS-Meter Browser-URL": "URL del medidor DPS",
+    "DPS-URL kopieren": "Copiar URL DPS",
+    "DPS-Meter-Quelle aktivieren": "Activar fuente DPS",
+    "DPS-Meter · Live-Vorschau": "DPS · Vista previa",
+    "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.": "Activa la fuente OBS e inicia el medidor DPS para ver la vista previa.",
+    "Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.": "Añade cada URL como fuente de navegador en OBS. Mantén BB-AION abierto o en la bandeja del sistema.",
+    "DPS-Browser-Quelle auf {width} × {height} px einstellen.": "DPS · {width} × {height} px",
+    "DPS-Meter OBS-Live-Vorschau": "DPS · Vista previa"
+  },
+  "it": {
+    "Anzeigen": "Mostra",
+    "Verbergen": "Nascondi",
+    "Frei platzieren": "Posizione libera",
+    "Im DPS-Meter": "Nel misuratore DPS",
+    "Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.": "Due sorgenti OBS trasparenti per profilo e DPS.",
+    "DPS-Meter Browser-URL": "URL misuratore DPS",
+    "DPS-URL kopieren": "Copia URL DPS",
+    "DPS-Meter-Quelle aktivieren": "Attiva sorgente DPS",
+    "DPS-Meter · Live-Vorschau": "DPS · Anteprima",
+    "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.": "Attiva la sorgente OBS e avvia il misuratore DPS per vedere l’anteprima.",
+    "Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.": "Aggiungi ogni URL come sorgente browser in OBS. Lascia BB-AION aperto o nell’area di notifica.",
+    "DPS-Browser-Quelle auf {width} × {height} px einstellen.": "DPS · {width} × {height} px",
+    "DPS-Meter OBS-Live-Vorschau": "DPS · Anteprima"
+  },
+  "pl": {
+    "Anzeigen": "Pokaż",
+    "Verbergen": "Ukryj",
+    "Frei platzieren": "Dowolna pozycja",
+    "Im DPS-Meter": "W mierniku DPS",
+    "Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.": "Dwa przezroczyste źródła OBS dla profilu i DPS.",
+    "DPS-Meter Browser-URL": "Adres miernika DPS",
+    "DPS-URL kopieren": "Kopiuj adres DPS",
+    "DPS-Meter-Quelle aktivieren": "Włącz źródło DPS",
+    "DPS-Meter · Live-Vorschau": "DPS · Podgląd",
+    "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.": "Włącz źródło OBS i uruchom miernik DPS, aby zobaczyć podgląd.",
+    "Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.": "Dodaj każdy adres jako źródło przeglądarki w OBS. Pozostaw BB-AION otwarty lub w zasobniku.",
+    "DPS-Browser-Quelle auf {width} × {height} px einstellen.": "DPS · {width} × {height} px",
+    "DPS-Meter OBS-Live-Vorschau": "DPS · Podgląd"
+  },
+  "pt-BR": {
+    "Anzeigen": "Mostrar",
+    "Verbergen": "Ocultar",
+    "Frei platzieren": "Posição livre",
+    "Im DPS-Meter": "No medidor de DPS",
+    "Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.": "Duas fontes transparentes do OBS para perfil e DPS.",
+    "DPS-Meter Browser-URL": "URL do medidor DPS",
+    "DPS-URL kopieren": "Copiar URL DPS",
+    "DPS-Meter-Quelle aktivieren": "Ativar fonte DPS",
+    "DPS-Meter · Live-Vorschau": "DPS · Prévia",
+    "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.": "Ative a fonte OBS e inicie o medidor DPS para ver a prévia.",
+    "Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.": "Adicione cada URL como fonte de navegador no OBS. Mantenha BB-AION aberto ou na área de notificação.",
+    "DPS-Browser-Quelle auf {width} × {height} px einstellen.": "DPS · {width} × {height} px",
+    "DPS-Meter OBS-Live-Vorschau": "DPS · Prévia"
+  },
+  "ko": {
+    "Anzeigen": "표시",
+    "Verbergen": "숨기기",
+    "Frei platzieren": "자유 배치",
+    "Im DPS-Meter": "DPS 미터에 표시",
+    "Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.": "프로필과 DPS를 별도의 투명 OBS 소스로 표시합니다.",
+    "DPS-Meter Browser-URL": "DPS 미터 URL",
+    "DPS-URL kopieren": "DPS URL 복사",
+    "DPS-Meter-Quelle aktivieren": "DPS 소스 활성화",
+    "DPS-Meter · Live-Vorschau": "DPS · 실시간 미리보기",
+    "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.": "OBS 소스를 켜고 DPS 미터를 시작하세요.",
+    "Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.": "각 URL을 OBS 브라우저 소스로 추가하세요. BB-AION을 열어 두거나 트레이에서 실행하세요.",
+    "DPS-Browser-Quelle auf {width} × {height} px einstellen.": "DPS · {width} × {height} px",
+    "DPS-Meter OBS-Live-Vorschau": "DPS · 실시간 미리보기"
+  },
+  "ja": {
+    "Anzeigen": "表示",
+    "Verbergen": "隠す",
+    "Frei platzieren": "自由配置",
+    "Im DPS-Meter": "DPSメーター内",
+    "Profilfenster und DPS-Meter als getrennte transparente Browser-Quellen für OBS bereitstellen.": "プロフィールとDPSを個別の透明なOBSソースとして表示します。",
+    "DPS-Meter Browser-URL": "DPSメーターURL",
+    "DPS-URL kopieren": "DPS URLをコピー",
+    "DPS-Meter-Quelle aktivieren": "DPSソースを有効化",
+    "DPS-Meter · Live-Vorschau": "DPS · プレビュー",
+    "Aktiviere die OBS-Quelle und starte den DPS-Meter, um die Vorschau zu sehen.": "OBSソースを有効にしてDPSメーターを起動してください。",
+    "Für Profilfenster und DPS-Meter in OBS jeweils eine Browser-Quelle anlegen und die passende URL einfügen. Beide Quellen laufen nur lokal auf diesem PC. BB-AION 2 Stats muss geöffnet sein oder im Infobereich weiterlaufen.": "各URLをOBSのブラウザソースとして追加してください。BB-AIONは開いたままかトレイで実行してください。",
+    "DPS-Browser-Quelle auf {width} × {height} px einstellen.": "DPS · {width} × {height} px",
+    "DPS-Meter OBS-Live-Vorschau": "DPS · プレビュー"
+  }
+};
+for (const [lang, labels] of Object.entries(settingsLabels)) Object.assign(dictionaries[lang], labels);
+const meterLabels = {
+  "fr": {
+    "DPS-Meter": "Compteur DPS",
+    "DPS-Meter starten": "Démarrer le compteur",
+    "DPS-Meter stoppen": "Arrêter le compteur",
+    "DPS-Meter läuft.": "Compteur actif.",
+    "DPS-Meter ist ausgeschaltet.": "Compteur arrêté.",
+    "Status wird geprüft …": "Vérification…",
+    "DPS-OBS-URL kopiert.": "URL DPS copiée.",
+    "DPS-OBS-URL konnte nicht kopiert werden.": "Échec de la copie.",
+    "Bitte zuerst die OBS-Browser-Quelle aktivieren.": "Activez la source OBS.",
+    "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.": "Source DPS désactivée dans OBS.",
+    "AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten oder Stoppen nach Administratorrechten.": "Les combats restent sur ce PC. Windows demande les droits administrateur au démarrage et à l’arrêt.",
+    "KLASSENEMPFEHLUNG": "CONSEIL DE CLASSE",
+    "ⓘ Hilfe": "ⓘ Aide",
+    "VORHANDEN": "PRÉSENT",
+    "TEILWEISE": "PARTIEL",
+    "FEHLT": "ABSENT",
+    "KEINE DATEN": "AUCUNE DONNÉE"
+  },
+  "es": {
+    "DPS-Meter": "Medidor DPS",
+    "DPS-Meter starten": "Iniciar medidor",
+    "DPS-Meter stoppen": "Detener medidor",
+    "DPS-Meter läuft.": "Medidor activo.",
+    "DPS-Meter ist ausgeschaltet.": "Medidor apagado.",
+    "Status wird geprüft …": "Comprobando…",
+    "DPS-OBS-URL kopiert.": "URL DPS copiada.",
+    "DPS-OBS-URL konnte nicht kopiert werden.": "Error al copiar.",
+    "Bitte zuerst die OBS-Browser-Quelle aktivieren.": "Activa la fuente OBS.",
+    "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.": "Fuente DPS desactivada en OBS.",
+    "AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten oder Stoppen nach Administratorrechten.": "Los datos de combate permanecen en el PC. Windows pide permisos de administrador al iniciar y detener.",
+    "KLASSENEMPFEHLUNG": "RECOMENDACIÓN DE CLASE",
+    "ⓘ Hilfe": "ⓘ Ayuda",
+    "VORHANDEN": "PRESENTE",
+    "TEILWEISE": "PARCIAL",
+    "FEHLT": "FALTA",
+    "KEINE DATEN": "SIN DATOS"
+  },
+  "it": {
+    "DPS-Meter": "Misuratore DPS",
+    "DPS-Meter starten": "Avvia misuratore",
+    "DPS-Meter stoppen": "Ferma misuratore",
+    "DPS-Meter läuft.": "Misuratore attivo.",
+    "DPS-Meter ist ausgeschaltet.": "Misuratore spento.",
+    "Status wird geprüft …": "Verifica…",
+    "DPS-OBS-URL kopiert.": "URL DPS copiato.",
+    "DPS-OBS-URL konnte nicht kopiert werden.": "Copia non riuscita.",
+    "Bitte zuerst die OBS-Browser-Quelle aktivieren.": "Attiva la sorgente OBS.",
+    "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.": "Sorgente DPS disattivata in OBS.",
+    "AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten oder Stoppen nach Administratorrechten.": "I dati di combattimento restano sul PC. Windows richiede i privilegi di amministratore per avvio e arresto.",
+    "KLASSENEMPFEHLUNG": "CONSIGLIO DI CLASSE",
+    "ⓘ Hilfe": "ⓘ Aiuto",
+    "VORHANDEN": "PRESENTE",
+    "TEILWEISE": "PARZIALE",
+    "FEHLT": "MANCANTE",
+    "KEINE DATEN": "NESSUN DATO"
+  },
+  "pl": {
+    "DPS-Meter": "Miernik DPS",
+    "DPS-Meter starten": "Uruchom miernik",
+    "DPS-Meter stoppen": "Zatrzymaj miernik",
+    "DPS-Meter läuft.": "Miernik działa.",
+    "DPS-Meter ist ausgeschaltet.": "Miernik wyłączony.",
+    "Status wird geprüft …": "Sprawdzanie…",
+    "DPS-OBS-URL kopiert.": "Skopiowano adres DPS.",
+    "DPS-OBS-URL konnte nicht kopiert werden.": "Nie można skopiować adresu.",
+    "Bitte zuerst die OBS-Browser-Quelle aktivieren.": "Włącz źródło OBS.",
+    "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.": "Źródło DPS wyłączone w OBS.",
+    "AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten oder Stoppen nach Administratorrechten.": "Dane walk pozostają na komputerze. Windows wymaga uprawnień administratora przy uruchamianiu i zatrzymywaniu.",
+    "KLASSENEMPFEHLUNG": "ZALECENIA KLASY",
+    "ⓘ Hilfe": "ⓘ Pomoc",
+    "VORHANDEN": "OBECNE",
+    "TEILWEISE": "CZĘŚCIOWO",
+    "FEHLT": "BRAK",
+    "KEINE DATEN": "BRAK DANYCH"
+  },
+  "pt-BR": {
+    "DPS-Meter": "Medidor DPS",
+    "DPS-Meter starten": "Iniciar medidor",
+    "DPS-Meter stoppen": "Parar medidor",
+    "DPS-Meter läuft.": "Medidor ativo.",
+    "DPS-Meter ist ausgeschaltet.": "Medidor desligado.",
+    "Status wird geprüft …": "Verificando…",
+    "DPS-OBS-URL kopiert.": "URL DPS copiada.",
+    "DPS-OBS-URL konnte nicht kopiert werden.": "Falha ao copiar.",
+    "Bitte zuerst die OBS-Browser-Quelle aktivieren.": "Ative a fonte OBS.",
+    "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.": "Fonte DPS desativada no OBS.",
+    "AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten oder Stoppen nach Administratorrechten.": "Os dados de combate ficam no PC. O Windows solicita privilégios de administrador ao iniciar e parar.",
+    "KLASSENEMPFEHLUNG": "RECOMENDAÇÃO DE CLASSE",
+    "ⓘ Hilfe": "ⓘ Ajuda",
+    "VORHANDEN": "PRESENTE",
+    "TEILWEISE": "PARCIAL",
+    "FEHLT": "AUSENTE",
+    "KEINE DATEN": "SEM DADOS"
+  },
+  "ko": {
+    "DPS-Meter": "DPS 미터",
+    "DPS-Meter starten": "DPS 미터 시작",
+    "DPS-Meter stoppen": "DPS 미터 중지",
+    "DPS-Meter läuft.": "실행 중",
+    "DPS-Meter ist ausgeschaltet.": "꺼짐",
+    "Status wird geprüft …": "확인 중…",
+    "DPS-OBS-URL kopiert.": "DPS URL 복사 완료",
+    "DPS-OBS-URL konnte nicht kopiert werden.": "복사 실패",
+    "Bitte zuerst die OBS-Browser-Quelle aktivieren.": "OBS 소스를 켜세요.",
+    "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.": "OBS에서 DPS 소스가 꺼져 있습니다.",
+    "AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten oder Stoppen nach Administratorrechten.": "전투 데이터는 PC에 저장됩니다. 시작 및 종료 시 Windows 관리자 권한이 필요합니다.",
+    "KLASSENEMPFEHLUNG": "직업 추천",
+    "ⓘ Hilfe": "ⓘ 도움말",
+    "VORHANDEN": "보유",
+    "TEILWEISE": "일부",
+    "FEHLT": "없음",
+    "KEINE DATEN": "데이터 없음"
+  },
+  "ja": {
+    "DPS-Meter": "DPSメーター",
+    "DPS-Meter starten": "計測開始",
+    "DPS-Meter stoppen": "計測停止",
+    "DPS-Meter läuft.": "起動中",
+    "DPS-Meter ist ausgeschaltet.": "停止中",
+    "Status wird geprüft …": "確認中…",
+    "DPS-OBS-URL kopiert.": "DPS URLをコピーしました。",
+    "DPS-OBS-URL konnte nicht kopiert werden.": "コピーできませんでした。",
+    "Bitte zuerst die OBS-Browser-Quelle aktivieren.": "OBSソースを有効にしてください。",
+    "Die DPS-Meter-Quelle ist in den OBS-Einstellungen ausgeschaltet.": "OBSのDPSソースが無効です。",
+    "AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten oder Stoppen nach Administratorrechten.": "戦闘データはPC内に保存されます。起動と停止にはWindowsの管理者権限が必要です。",
+    "KLASSENEMPFEHLUNG": "クラス推奨",
+    "ⓘ Hilfe": "ⓘ ヘルプ",
+    "VORHANDEN": "あり",
+    "TEILWEISE": "一部",
+    "FEHLT": "なし",
+    "KEINE DATEN": "データなし"
+  }
+};
+for (const [lang, labels] of Object.entries(meterLabels)) Object.assign(dictionaries[lang], labels);
 const templateKeys = [...new Set(Object.values(dictionaries).flatMap(Object.keys))]
   .filter(source => source.includes("{"))
   .sort((left, right) => right.length - left.length);
@@ -858,7 +1108,9 @@ function fillTemplate(text, values) {
 }
 
 export function t(language, germanText, values = {}) {
-  const dictionary = dictionaries[normalizeLanguage(language)];
+  const lang = normalizeLanguage(language);
+  if (lang === "de") return fillTemplate(germanText, values);
+  const dictionary = dictionaries[lang];
   const getTranslation = source => (Object.hasOwn(dictionary ?? {}, source) ? dictionary[source] : null)
     ?? (dictionary && Object.hasOwn(english, source) ? english[source] : null);
   const exact = getTranslation(germanText);
