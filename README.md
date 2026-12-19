@@ -1,6 +1,10 @@
 # BB-Aion 2 Stats
 
-Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails und klassenbezogenen Seelenbindungsempfehlungen, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
+BB-Aion 2 Stats zeigt dir unter Windows deine Charakterwerte, Ausrüstung, Seelenbindungsempfehlungen und Event-Timer. Mit dem optionalen DPS-Meter kannst du im Spiel den Gruppenschaden, die OD-Energie und bei unterstützten Bossen die Zeit bis zum Enrage verfolgen.
+
+**Für das DPS-Meter musst du [Npcap](https://npcap.com/#download) separat installieren.** Für Profile, Ausrüstung und Event-Timer reicht die Windows-App. Ein Stream Deck brauchst du für keine dieser Funktionen.
+
+[Zur Schritt-für-Schritt-Anleitung](#installation)
 
 [**Windows-Installer herunterladen · v2.0.5**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.5/BB-AION-2-Stats-Setup-2.0.5.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
@@ -70,11 +74,43 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 2.0.5](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.5/BB-AION-2-Stats-Setup-2.0.5.exe) herunterladen.
-2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
-3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
-4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
-5. Über das Fenster-Symbol beim Profil das Kompaktfenster öffnen. Es lässt sich verschieben, in der Größe ändern und über das Zahnrad einstellen.
+### 1. Windows-App installieren
+
+1. Lade den [Windows-Installer für BB-Aion 2 Stats 2.0.5](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.5/BB-AION-2-Stats-Setup-2.0.5.exe) herunter. Der Link startet den Download direkt. Du brauchst weder ein GitHub-Konto noch Programmierwerkzeuge.
+2. Öffne im Ordner **Downloads** die Datei **BB-AION-2-Stats-Setup-2.0.5.exe**. Windows kann einen unbekannten Herausgeber anzeigen, da der Installer unsigniert ist. Prüfe vor dem Fortfahren, ob die Datei aus dem oben verlinkten GitHub-Release stammt.
+3. Wähle den Installationsordner oder übernimm den Vorschlag. Schließe die Installation ab und öffne **BB-AION 2 Stats** über das Startmenü.
+
+### 2. Dein erstes Profil laden
+
+1. Gib den Charakternamen ein, wähle die Region und trage den Server ein, damit die App gleichnamige Charaktere unterscheiden kann.
+2. Klicke auf **Profil laden**. Sobald das öffentliche Profil verfügbar ist, siehst du Kampfkraft, Item-Level und Ausrüstung.
+3. Über das Fenstersymbol neben dem gespeicherten Profil öffnest du das Kompaktfenster. Am Zahnrad stellst du Größe und Deckkraft ein.
+
+Wenn du nur Profile und Event-Timer nutzen möchtest, bist du fertig.
+
+### 3. Npcap für das DPS-Meter einrichten
+
+Das DPS-Meter benötigt den Windows-Treiber Npcap, um den Netzwerkverkehr von AION 2 lokal auszuwerten. Wenn Npcap bereits funktioniert, kannst du direkt zu Schritt 4 gehen.
+
+1. Öffne den [offiziellen Downloadbereich von Npcap](https://npcap.com/#download).
+2. Wähle **Npcap … installer** für Windows. Die Versionsnummer kann sich ändern. Das separat angebotene SDK ist für Entwickler gedacht.
+3. Öffne die heruntergeladene Npcap-EXE, bestätige die Windows-Abfrage für die Treiberinstallation und folge dem Installationsassistenten. Starte Windows neu, falls der Installer dich dazu auffordert.
+
+### 4. Die erste Messung starten
+
+1. Klicke auf dem Hauptbildschirm von BB-Aion 2 Stats auf **DPS-Meter starten**. Der Tracker öffnet sich in einem eigenen Fenster.
+2. Melde dich in AION 2 mit deinem Charakter an. Falls du schon im Spiel bist und der Tracker noch wartet, wechsle das Gebiet oder melde dich erneut mit dem Charakter an.
+3. Prüfe den Namen und Server im Tracker. Sobald das Spiel die OD-Energie übermittelt, erscheint sie unter dem Servernamen. Ein abgedunkelter Wert ist der zuletzt gespeicherte Stand.
+4. Greife einen Gegner an. Im Tracker sollten jetzt Spieler und Schadenswerte erscheinen.
+
+<details>
+<summary>Was tun, wenn die Anzeige leer bleibt?</summary>
+
+- **Npcap fehlt** – Prüfe unter Windows in **Einstellungen → Apps → Installierte Apps**, ob Npcap aufgeführt ist. Starte das DPS-Meter nach der Installation neu.
+- **Das Profil ist geladen, aber der Tracker wartet** – Das Dashboard nutzt öffentliche Profildaten. Der Tracker erkennt den aktiven Charakter separat im Spiel. Starte ihn vor der Charakterauswahl.
+- **Nur die OD-Energie fehlt** – Klicke unten im Tracker auf die Kampfzeit und prüfe, ob die Energieanzeige eingeschaltet ist. Warte anschließend auf eine Änderung der Energie oder melde dich erneut im Spiel an.
+
+</details>
 
 ## OBS-Browser-Quelle
 
