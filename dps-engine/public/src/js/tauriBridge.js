@@ -1951,7 +1951,7 @@
     }
     const space = spaceRightBelow();
     invoke("resize_window", {
-      width: Math.min(space.w, 2000), height: Math.min(space.h, 1200), scale,
+      width: Math.max(Number(window.innerWidth) || 0, Math.min(Number(space.w) || 3016, 3016)), height: window.innerHeight, scale,
       preserveAnchor: false, playerResize: true,
     }).catch(() => {});
   };
@@ -1972,6 +1972,7 @@
     if (resizeActive) {
       resizeActive = false;
       lastSizeKey = "";
+      requestAnimationFrame(updateWindowSize);
     }
   };
   document.addEventListener("mousedown", (e) => {

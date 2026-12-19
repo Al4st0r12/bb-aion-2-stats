@@ -40,12 +40,15 @@ const createBattleTimeUI = ({
   let activityAt = 0;
   if (autoResetMs > 0) {
     const refresh = () => {
-      autoResetMs = Math.min(86400, Math.max(1, Math.round(Number(localStorage.getItem("bbResetSeconds")) || 90))) * 1000;
+      const savedSeconds = typeof localStorage !== "undefined" ? localStorage.getItem("bbResetSeconds") : null;
+      if (savedSeconds !== null && savedSeconds !== "") {
+        autoResetMs = Math.min(86400, Math.max(1, Math.round(Number(savedSeconds) || 90))) * 1000;
+      }
       clearAutoReset();
       if (fightObserved) scheduleAutoReset();
     };
     refresh();
-    window.addEventListener("storage", e => { if (e.key === "bbResetSeconds") refresh(); });
+    window.addEventListener?.("storage", e => { if (e.key === "bbResetSeconds") refresh(); });
   }
   const scheduleAutoReset = () => {
     if (!fightObserved || !(autoResetMs > 0) || typeof onAutoReset !== "function" || autoResetTimer !== null) return;

@@ -13,7 +13,10 @@ const makeUi = () => {
     contains: (name) => classes.has(name),
   };
   const document = { body: { classList } };
-  const context = { console, document, window: { __A2_VIEW__: "main" }, setTimeout, clearTimeout };
+  const context = {
+    console, document, window: { __A2_VIEW__: "main", addEventListener() {} },
+    localStorage: { getItem: () => null }, performance: { now: () => Date.now() }, setTimeout, clearTimeout,
+  };
   vm.createContext(context);
   vm.runInContext(`${source}\nglobalThis.makeBattleTime = createBattleTimeUI;`, context);
   const rootEl = { classList, querySelector: () => null };

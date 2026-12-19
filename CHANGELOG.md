@@ -1,5 +1,92 @@
 # Änderungsprotokoll
 
+## 2.0.4 – Boss-Enrage-Anzeige und breiteres DPS-Meter
+
+- Zeigt bei unterstützten Bossen Enrage-Countdown, geschätzte Restzeit bis zum Sieg und Zeitpuffer. Die Anzeige nutzt bekannte Boss- und Schwierigkeits-IDs. Unbekannte Zeiten werden nicht geschätzt.
+- Die Siegzeit-Schätzung wertet den beobachteten Boss-HP-Verlauf aus. Warnfarben zeigen an, ob der geschätzte Sieg vor, nahe oder nach dem Enrage liegt.
+- Die Bossanzeige ist in der Vorschau der Theme-Auswahl sichtbar und folgt dem aktiven Theme.
+- Das DPS-Meter lässt sich breiter ziehen, ohne rechts über den verfügbaren Bildschirmbereich hinauszuragen.
+
+<details>
+<summary>English</summary>
+
+- Supported bosses show an enrage countdown, estimated time to defeat, and remaining time buffer. Data is matched by known boss and difficulty IDs. Unknown timers are left unspecified.
+- The estimated clear time uses observed boss HP changes. Warning colors indicate whether the estimated defeat is before, near, or after enrage.
+- The boss panel is previewed in the theme selector and follows the active theme.
+- The DPS meter can be resized wider while staying within the available screen area.
+
+</details>
+
+<details>
+<summary>Français</summary>
+
+- Pour les boss pris en charge, affiche le compte à rebours avant l’enrage, le temps estimé avant la victoire et la marge restante. Les données correspondent aux identifiants connus du boss et de la difficulté. Aucun délai n’est inventé pour les boss inconnus.
+- L’estimation de victoire utilise l’évolution observée des PV du boss. Les couleurs indiquent si la victoire estimée est prévue avant, près ou après l’enrage.
+- Le panneau du boss apparaît dans l’aperçu des thèmes et suit le thème actif.
+- Le compteur DPS peut être élargi tout en restant dans la zone disponible de l’écran.
+
+</details>
+
+<details>
+<summary>Español</summary>
+
+- En los jefes compatibles, muestra la cuenta atrás para el enrage, el tiempo estimado para derrotarlo y el margen restante. Los datos se vinculan mediante los identificadores conocidos del jefe y la dificultad. No se inventan tiempos para jefes desconocidos.
+- La estimación de victoria utiliza los cambios observados en la vida del jefe. Los colores indican si la derrota estimada será antes, cerca o después del enrage.
+- El panel del jefe aparece en la vista previa de temas y sigue el tema activo.
+- El medidor DPS se puede ensanchar sin salir del espacio disponible en pantalla.
+
+</details>
+
+<details>
+<summary>Italiano</summary>
+
+- Per i boss supportati mostra il conto alla rovescia all’enrage, il tempo stimato per sconfiggerli e il margine residuo. I dati corrispondono agli ID noti di boss e difficoltà. Per i boss sconosciuti non vengono inventati timer.
+- La stima della vittoria usa le variazioni osservate degli HP del boss. I colori indicano se la vittoria stimata arriverà prima, vicino o dopo l’enrage.
+- Il pannello del boss è visibile nell’anteprima dei temi e segue il tema attivo.
+- Il misuratore DPS può essere allargato restando nell’area disponibile dello schermo.
+
+</details>
+
+<details>
+<summary>Polski</summary>
+
+- Przy obsługiwanych bossach wyświetla odliczanie do enrage, szacowany czas pokonania oraz pozostały zapas czasu. Dane są dopasowywane według znanych identyfikatorów bossa i poziomu trudności. Nieznane czasy nie są zgadywane.
+- Szacowany czas pokonania wykorzystuje zaobserwowane zmiany HP bossa. Kolory ostrzeżeń wskazują, czy przewidywane zwycięstwo nastąpi przed enrage, blisko niego czy po nim.
+- Panel bossa jest widoczny w podglądzie motywów i dopasowuje się do aktywnego motywu.
+- Miernik DPS można poszerzyć, pozostając w granicach dostępnego obszaru ekranu.
+
+</details>
+
+<details>
+<summary>Português (Brasil)</summary>
+
+- Para chefes compatíveis, mostra a contagem regressiva para o enrage, o tempo estimado para derrotá-lo e a margem restante. Os dados usam os IDs conhecidos do chefe e da dificuldade. Tempos desconhecidos não são estimados.
+- A estimativa de vitória usa as mudanças observadas nos PV do chefe. As cores indicam se a derrota estimada ocorrerá antes, perto ou depois do enrage.
+- O painel do chefe aparece na prévia dos temas e acompanha o tema ativo.
+- O medidor de DPS pode ser ampliado sem ultrapassar a área disponível da tela.
+
+</details>
+
+<details>
+<summary>한국어</summary>
+
+- 지원되는 보스의 광폭화 카운트다운, 예상 처치 시간, 남은 시간 여유를 표시합니다. 알려진 보스 및 난이도 ID를 기준으로 데이터를 연결하며, 알 수 없는 타이머는 임의로 추정하지 않습니다.
+- 예상 처치 시간은 관측된 보스 HP 변화를 이용합니다. 경고 색상으로 예상 처치가 광폭화 전, 임박 시점, 또는 이후인지 확인할 수 있습니다.
+- 보스 패널이 테마 선택 미리보기에 표시되며 현재 테마를 따릅니다.
+- DPS 미터를 넓혀도 사용 가능한 화면 영역을 벗어나지 않습니다.
+
+</details>
+
+<details>
+<summary>日本語</summary>
+
+- 対応ボスの激怒までのカウントダウン、討伐予想時間、残り時間の余裕を表示します。既知のボスIDと難易度IDで照合し、不明なタイマーは推測しません。
+- 討伐予想時間は、観測したボスHPの変化から算出します。色で激怒前、直前、または激怒後の討伐予測を示します。
+- ボスパネルはテーマ選択のプレビューに表示され、現在のテーマに合わせて変化します。
+- DPSメーターを横に広げても、画面の表示可能な範囲内に収まります。
+
+</details>
+
 ## 2.0.3 – Tracker-Designs, Eventmeldungen und OBS-Schutz
 
 - Ziehe Eventmeldungen in der Vorschau an die gewünschte Position oder lass sie im DPS-Meter einfahren. Sie übernehmen das aktive Theme.

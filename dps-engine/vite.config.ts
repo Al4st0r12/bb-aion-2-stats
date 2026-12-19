@@ -44,6 +44,9 @@ function freshPublic(): string | null {
     });
     files = visit(join(root, "public"));
   }
+  if (!files.includes("public/src/js/bb-enrage.js")) {
+    throw new Error("Missing required tracker script public/src/js/bb-enrage.js in build inputs");
+  }
   const out = join(root, ".public-build");
   rmSync(out, { recursive: true, force: true });
   for (const file of files) {

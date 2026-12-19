@@ -486,6 +486,13 @@ class DpsApp {
     this._lastMeterWindowTitle = "";
     this.syncMeterWindowTitle(this.elBossName.textContent);
     this.elBossHpBar = document.querySelector(".bossHpBar");
+    const stats = this.elBossHpBar;
+    if (stats && (!window.A2_VIEW || window.A2_VIEW === "main")) {
+      this.bbRageEl = document.createElement("span");
+      this.bbRageEl.className = "bbRage";
+      this.bbRageEl.hidden = true;
+      stats.after(this.bbRageEl);
+    }
     this.elBossHpFill = document.querySelector(".bossHpFill");
     this.elBossHpText = document.querySelector(".bossHpText");
     this.battleTimeRoot = document.querySelector(".battleTime");
@@ -1136,6 +1143,8 @@ class DpsApp {
 
     this._battleTimeVisible = false;
     this._lastBattleTimeMs = null;
+    if (this.bbRageEl) this.bbRageEl.hidden = true;
+    this.bbRageEstimator?.reset();
     this.battleTime?.reset?.();
     this.battleTime?.setVisible?.(false);
     this.ttk?.reset?.();
@@ -1915,6 +1924,7 @@ class DpsApp {
       this.elBossName.classList.toggle("isAllTargets", targetMode === "allTargets");
     }
     this.guarded("boss HP bar", () => this.updateBossHpBar(targetMaxHp, targetTotalDamage, targetCurrentHp, targetStaggerPct));
+    this.guarded("rage", () => bbUpdateRage(this,targetIsBoss,targetId,targetMobCode,dungeonId,battleTimeMs,targetMaxHp,targetCurrentHp,targetTotalDamage));
     this.guarded("time to kill", () => this.updateTtk(targetIsBoss, targetId, battleTimeMs, targetMaxHp, targetTotalDamage, targetCurrentHp));
     if (
       nextTargetLabel !== this._lastRenderedTargetLabel ||
@@ -7194,6 +7204,8 @@ class DpsApp {
     // for the last one's tail.
     this._lastBattleTimeMs = null;
     this._battleTimeVisible = false;
+    if (this.bbRageEl) this.bbRageEl.hidden = true;
+    this.bbRageEstimator?.reset();
     this.battleTime?.reset?.();
     this.meterUI?.onResetMeterUi?.();
     this.renderCurrentRows();
@@ -8559,13 +8571,18 @@ class DpsApp {
     // as tall as its rows (a saved height, dpsMeter.meterMinHeight, left an
     // empty box under them and is no longer applied).
     const px = (v) => Math.round(parseFloat(v));
+    const fitWidth = width => {
+      const s = window.screen;
+      const available = (s.availLeft || 0) + s.availWidth - window.screenX - 18;
+      return Math.round(Math.max(minWidth, Math.min(3000, available || 3000, width)));
+    };
     const saveSize = () => {
       const width = px(this.meterEl.style.width);
       if (width >= minWidth && width <= 3000) this.safeSetSetting(this.storageKeys.meterWidth, String(width));
     };
     if (window.A2_VIEW === "main") {
       const width = px(this.safeGetSetting(this.storageKeys.meterWidth));
-      if (width >= minWidth && width <= 3000) this.meterEl.style.width = `${width}px`;
+      if (width >= minWidth && width <= 3000) this.meterEl.style.width = `${fitWidth(width)}px`;
       window.addEventListener("meter-resized", saveSize);
     }
 
@@ -8584,7 +8601,7 @@ class DpsApp {
         onMouseUp();
         return;
       }
-      const nextWidth = Math.max(minWidth, startWidth + (event.screenX - startX));
+      const nextWidth = fitWidth(startWidth + (event.screenX - startX));
       this.meterEl.style.width = `${nextWidth}px`;
       // Linux: the window grows sideways ahead of the meter (tauriBridge.js).
       window.javaBridge?.growResizeViewport?.(nextWidth + 16);

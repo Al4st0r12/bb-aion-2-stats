@@ -98,7 +98,7 @@ select:focus-visible {
 }
 
 /* Character-card presentation only; capture, metrics and combat controls are unchanged. */
-html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter { width:min(380px,calc(100vw - 12px)); min-width:0; }
+html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter { box-sizing:border-box; width:min(380px,calc(100vw - 16px)); min-width:0; }
 html.detailsWindow .bb-character-card, html.historyWindow .bb-character-card, html.settingsWindow .bb-character-card { display:none !important; }
 html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter > .header { flex-wrap:wrap; column-gap:8px; row-gap:7px; }
 html:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter > .header .bossNames { flex-basis:0; }
@@ -1838,3 +1838,31 @@ html[data-bb-theme="crimson"] .meter {
 .meter.slim .bbEventNotice { padding-block:3px 4px; font-size:11px; line-height:13px; }
 html[data-bb-theme="dimension"] .bbEventNotice strong,
 html[data-bb-theme="crimson"] .bbEventNotice strong { font-style:italic; }
+
+.meter > .bbRage[hidden] {display:none!important}
+
+.meter > .bbRage:not([hidden]) {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;z-index:1;
+  margin:4px;box-sizing:border-box;overflow:hidden;text-align:center;pointer-events:none;
+  border:1px solid var(--bb-border);border-radius:var(--row,6px);
+  background:var(--ornament,none),linear-gradient(115deg,var(--bb-accent-soft),transparent 65%),var(--bb-card-base);
+  color:var(--bb-accent);font:700 12px/18px "Segoe UI",sans-serif;--pace:var(--bb-accent);
+}
+.bbRage[data-pace="ahead"]{--pace:#86efb1!important}
+.bbRage[data-pace="close"]{--pace:#ffdd85!important}
+.bbRage[data-pace="late"]{--pace:#ff8493!important}
+.meter > .bbRage.single:not([hidden]){grid-template-columns:1fr;color:var(--pace);padding:2px}
+.bbRage > span {display:grid;align-content:center;gap:1px;padding:4px 1px;min-width:0}
+.bbRage > span + span{border-left:1px solid var(--bb-border)}
+.bbRage small{font:700 9px/12px "Segoe UI",sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.bbRage strong{font:750 17px/19px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bbRage > span:first-child strong{color:white}
+.bbRage > span:last-child{color:var(--pace);background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--pace) 19%,transparent))}
+.bbRage strong:before{font:14px "Segoe UI Symbol";margin-right:5px;color:var(--bb-accent)}
+.bbRage > span:first-child strong:before{content:"⌛";font-variant-emoji:text}
+.bbRage > span:nth-child(2) strong:before{content:"⚔"}
+.bbRage[data-pace="ahead"] > span:last-child strong:before{content:"✓";color:inherit}
+.bbRage:is([data-pace="close"],[data-pace="late"]) > span:last-child strong:before{content:"!";color:inherit}
+.meter.slim .bbRage strong{font-size:14px;line-height:16px}
+.meter.slim .bbRage > span{padding-block:2px}
+html:is([data-bb-theme="dimension"],[data-bb-theme="crimson"]) .bbRage strong{font-style:italic}

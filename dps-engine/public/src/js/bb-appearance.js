@@ -244,10 +244,16 @@
       if (persistEditing()) setStatus("imageSaved", "Design saved locally.");
     }, 350);
   };
+  const previewRage = document.createElement("span");
+  previewRage.hidden = true;
+  previewRage.className = "bbRage";
+  previewMeter?.querySelector(".bbDesignPreviewHp")?.after(previewRage);
   const previewAnchor = document.createComment("image editor preview");
   previewMeter?.before(previewAnchor);
   const setTab = (name) => {
     if (previewMeter) {
+      previewRage.hidden = name !== "themes";
+      if (!previewRage.hidden) bbDrawRage(previewRage,240,99000,165000);
       if (name === "themes") document.querySelector(".bbThemeGrid")?.before(previewMeter);
       else previewAnchor.after(previewMeter);
     }

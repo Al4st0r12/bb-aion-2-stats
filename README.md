@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails und klassenbezogenen Seelenbindungsempfehlungen, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v2.0.3**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.3/BB-AION-2-Stats-Setup-2.0.3.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v2.0.4**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.4/BB-AION-2-Stats-Setup-2.0.4.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -20,6 +20,8 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - DPS-Tracker direkt im eigenen Design anpassen: sechs eigenständige Farbwelten auswählen, darunter das komplett rot gehaltene Karmesinrot-Design, ein lokales Hintergrundbild hinzufügen und den Bildausschnitt per Ziehen, Zoom und Drehung einstellen. Bilder gelten wahlweise für alle Charaktere oder nur den ausgewählten Charakter und werden nie hochgeladen.
 - Ohne ausgewählten Charakter zeigt der Tracker einen neutralen Wartezustand statt eines fremden oder beispielhaften Charakters.
 - Nach 1 Minute 30 Sekunden ohne Kampfaktivität werden die sichtbaren Daten des letzten Kampfes geleert. Der Kampf bleibt in der lokalen Historie gespeichert.
+- Bei unterstützten Bossen Enrage-Countdown, HP-basierte Siegzeitschätzung und Zeitpuffer im DPS-Meter verfolgen. Die Anzeige wird anhand bekannter Boss- und Schwierigkeits-IDs gewählt und passt sich allen Themes an. Nicht verfügbare Timer bleiben als unbekannt gekennzeichnet.
+- Das DPS-Meter breiter ziehen, ohne dass es über den verfügbaren Bildschirmbereich hinausragt.
 
 - Mehrere Charakterprofile mit Region und optionalem Server speichern
 - Gespeicherte Profile über einen Bestätigungsdialog im BB-AION-Design statt über das native Windows-Fenster löschen
@@ -67,7 +69,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 2.0.3](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.3/BB-AION-2-Stats-Setup-2.0.3.exe) herunterladen.
+1. Den [Installer der Version 2.0.4](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.4/BB-AION-2-Stats-Setup-2.0.4.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.
