@@ -2,7 +2,7 @@
 
 Eigenständiges Desktopprogramm für Windows: Charakterwerte, aktuelle Ausrüstung mit Itemdetails und klassenbezogenen Seelenbindungsempfehlungen, öffentliche Profilbilder, Event-Zeitplan und ein anpassbares Kompaktfenster. **Dieses Programm ist unabhängig vom Elgato Stream Deck Plugin.** Stream Deck muss dafür nicht installiert sein.
 
-[**Windows-Installer herunterladen · v2.0.4**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.4/BB-AION-2-Stats-Setup-2.0.4.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v2.0.5**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.5/BB-AION-2-Stats-Setup-2.0.5.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -17,6 +17,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 ## Funktionen
 
 - Optionales DPS-Meter-Fenster im BB-AION-Design. Spielpakete und Kämpfe werden lokal verarbeitet und gespeichert. Kein Konto und keine Kampf-Uploads. Das Fenster lässt sich über die DPS-Meter-Steuerung auf dem Hauptbildschirm öffnen und startet nie automatisch mit der Windows-App.
+- OD-Energie unter dem Servernamen neben dem Ping ablesen. Der Wert in Klammern zeigt die aufgeladene Energie. Abgedunkelte Werte stammen aus dem letzten gespeicherten Stand des Charakters auf diesem Server. Über die Kampfzeit in der Fußleiste lässt sich die Anzeige ein- und ausschalten.
 - DPS-Tracker direkt im eigenen Design anpassen: sechs eigenständige Farbwelten auswählen, darunter das komplett rot gehaltene Karmesinrot-Design, ein lokales Hintergrundbild hinzufügen und den Bildausschnitt per Ziehen, Zoom und Drehung einstellen. Bilder gelten wahlweise für alle Charaktere oder nur den ausgewählten Charakter und werden nie hochgeladen.
 - Ohne ausgewählten Charakter zeigt der Tracker einen neutralen Wartezustand statt eines fremden oder beispielhaften Charakters.
 - Nach 1 Minute 30 Sekunden ohne Kampfaktivität werden die sichtbaren Daten des letzten Kampfes geleert. Der Kampf bleibt in der lokalen Historie gespeichert.
@@ -69,7 +70,7 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ## Installation
 
-1. Den [Installer der Version 2.0.4](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.4/BB-AION-2-Stats-Setup-2.0.4.exe) herunterladen.
+1. Den [Installer der Version 2.0.5](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.0.5/BB-AION-2-Stats-Setup-2.0.5.exe) herunterladen.
 2. Die heruntergeladene Datei öffnen und den Schritten des Installers folgen.
 3. BB-Aion 2 Stats über das Startmenü oder die Desktopverknüpfung öffnen.
 4. Charaktername und Region eintragen. Bei Bedarf den Server ergänzen und **Profil laden** wählen.

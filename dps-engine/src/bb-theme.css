@@ -1866,3 +1866,13 @@ html[data-bb-theme="crimson"] .bbEventNotice strong { font-style:italic; }
 .meter.slim .bbRage strong{font-size:14px;line-height:16px}
 .meter.slim .bbRage > span{padding-block:2px}
 html:is([data-bb-theme="dimension"],[data-bb-theme="crimson"]) .bbRage strong{font-style:italic}
+
+/* OD and latency share the line immediately below the server. */
+.meter .bb-card-stats .odyleDisplay.isVisible {
+  display:inline-flex; gap:5px; padding:3px 7px; color:#fff;
+  border:1px solid var(--bb-border); border-radius:var(--row,5px);
+  background:linear-gradient(110deg,var(--bb-accent-soft),transparent),var(--bb-card-base);
+  font-weight:700; font-variant-numeric:tabular-nums;
+}
+.bb-card-stats .odyleCharged:not(:empty) {margin-left:4px;color:var(--bb-accent)}
+.bb-card-stats .odyleDisplay.isRemembered {border-style:dashed;opacity:.65}

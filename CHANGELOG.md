@@ -1,5 +1,74 @@
 # Änderungsprotokoll
 
+## 2.0.5 – OD-Energie im DPS-Meter
+
+- Das DPS-Meter zeigt die OD-Energie unter dem Servernamen neben dem Ping an. Die Anzeige ist standardmäßig aktiv und passt sich allen sechs Themes an.
+- Die Werte aktualisieren sich automatisch. 495 (+20) bedeutet 495 Basisenergie und 20 aufgeladene Energie. Bis ein aktueller Wert vorliegt, erscheint der letzte gespeicherte Stand für denselben Charakter und Server abgedunkelt.
+
+<details>
+<summary>English</summary>
+
+- The DPS meter shows OD energy below the server name next to ping. It is on by default and matches all six themes.
+- Values update automatically. 495 (+20) means 495 base energy and 20 charged energy. Until live data arrives, the last saved value for the same character and server appears dimmed.
+
+</details>
+
+<details>
+<summary>Français</summary>
+
+- Le compteur DPS affiche l’énergie OD sous le nom du serveur, à côté du ping. Activé par défaut, cet affichage s’adapte aux six thèmes.
+- Les valeurs se mettent à jour automatiquement. 495 (+20) indique 495 points de base et 20 points rechargés. En attendant les données en direct, la dernière valeur enregistrée pour ce personnage sur ce serveur apparaît en grisé.
+
+</details>
+
+<details>
+<summary>Español</summary>
+
+- El medidor de DPS muestra la energía OD bajo el nombre del servidor, junto al ping. La opción está activa por defecto y se adapta a los seis temas.
+- Los valores se actualizan automáticamente. 495 (+20) indica 495 puntos de energía base y 20 de energía recargada. Hasta recibir datos en directo, se atenúa el último valor guardado para ese personaje y servidor.
+
+</details>
+
+<details>
+<summary>Italiano</summary>
+
+- Il misuratore DPS mostra l’energia OD sotto il nome del server, accanto al ping. La funzione è attiva per impostazione predefinita e si adatta a tutti e sei i temi.
+- I valori si aggiornano automaticamente. 495 (+20) indica 495 punti di energia base e 20 di energia ricaricata. In attesa dei dati in tempo reale, l’ultimo valore salvato per lo stesso personaggio e server appare attenuato.
+
+</details>
+
+<details>
+<summary>Polski</summary>
+
+- Miernik DPS pokazuje energię OD pod nazwą serwera obok pingu. Funkcja jest domyślnie włączona i pasuje do wszystkich sześciu motywów.
+- Wartości aktualizują się automatycznie. 495 (+20) oznacza 495 punktów energii podstawowej i 20 doładowanej. Do czasu odebrania bieżących danych ostatnia wartość zapisana dla tej postaci na tym serwerze jest przyciemniona.
+
+</details>
+
+<details>
+<summary>Português (Brasil)</summary>
+
+- O medidor de DPS mostra a energia OD abaixo do nome do servidor, ao lado do ping. A opção vem ativada e se adapta aos seis temas.
+- Os valores são atualizados automaticamente. 495 (+20) indica 495 pontos de energia básica e 20 de energia recarregada. Até a chegada dos dados ao vivo, o último valor salvo para o mesmo personagem e servidor aparece com brilho reduzido.
+
+</details>
+
+<details>
+<summary>한국어</summary>
+
+- DPS 미터에서 서버 이름 아래 핑 옆에 OD 에너지가 표시됩니다. 기본으로 활성화되며 6가지 테마에 모두 적용됩니다.
+- 수치는 자동으로 갱신됩니다. 495 (+20)은 기본 에너지 495와 충전 에너지 20을 뜻합니다. 실시간 데이터가 도착할 때까지 같은 서버의 해당 캐릭터에 저장된 마지막 수치가 흐리게 표시됩니다.
+
+</details>
+
+<details>
+<summary>日本語</summary>
+
+- DPSメーターのサーバー名の下、Pingの横にODエネルギーを表示します。初期設定で有効になっており、全6テーマに対応しています。
+- 数値は自動更新されます。495 (+20) は基本エネルギー495とチャージ分20を表します。最新データを受信するまでは、同じサーバーの同じキャラクターで最後に保存した値を薄く表示します。
+
+</details>
+
 ## 2.0.4 – Boss-Enrage-Anzeige und breiteres DPS-Meter
 
 - Zeigt bei unterstützten Bossen Enrage-Countdown, geschätzte Restzeit bis zum Sieg und Zeitpuffer. Die Anzeige nutzt bekannte Boss- und Schwierigkeits-IDs. Unbekannte Zeiten werden nicht geschätzt.

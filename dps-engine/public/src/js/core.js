@@ -459,7 +459,7 @@ class DpsApp {
     if (window.A2_VIEW === "settings") {
       // Opening settings must not construct or lay out the hidden combat views.
       this.showPing = this.safeGetSetting(this.storageKeys.showPing) !== "false";
-      this.showOdyle = this.safeGetSetting(this.storageKeys.showOdyle) === "true";
+      this.showOdyle = this.safeGetSetting(this.storageKeys.showOdyle) !== "false";
       this.showFpTimer = this.safeGetSetting(this.storageKeys.showFpTimer) === "true";
       this.showTtk = this.safeGetSetting(this.storageKeys.showTtk) !== "false";
       this.showTotalDps = this.safeGetSetting(this.storageKeys.showTotalDps) !== "false";
@@ -628,7 +628,7 @@ class DpsApp {
     // unless turned on in Settings. Until then, the last value seen for this
     // character, dimmed.
     this.odyleEl = document.querySelector(".odyleDisplay");
-    this.showOdyle = this.safeGetSetting(this.storageKeys.showOdyle) === "true";
+    this.showOdyle = this.safeGetSetting(this.storageKeys.showOdyle) !== "false";
     this.odyleEnergy = null;
     this.updateOdyle();
     // Flight power: how long until it is full again, off unless turned on.
@@ -8070,8 +8070,9 @@ class DpsApp {
     const el = this.odyleEl;
     if (!el) return;
     const isEnergy = (e) => typeof e?.basic === "number" && typeof e?.charged === "number";
-    const live = isEnergy(this.odyleEnergy);
+
     const remembered = this.odyleKey(this.USER_NAME, this.USER_SERVER);
+    const live = !!remembered && isEnergy(this.odyleEnergy) && this.odyleKey(this.odyleEnergy.name, this.odyleEnergy.server) === remembered;
     const shown = live ? this.odyleEnergy : remembered ? this.rememberedOdyle()[remembered] : null;
     if (!this.showOdyle || !isEnergy(shown)) {
       el.classList.remove("isVisible");

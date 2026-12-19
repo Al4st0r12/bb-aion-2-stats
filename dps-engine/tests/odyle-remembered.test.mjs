@@ -68,15 +68,15 @@ test("a restarted meter shows the character's last energy, dimmed, until the gam
 });
 
 // A login's list comes before the record naming who logged in, so the
-// backend sends it without a name: it is shown, but not kept for anyone.
-test("energy without an owner is shown but not kept, and another character's isn't shown", () => {
+// backend sends it without a name: wait for confirmation before displaying it as live.
+test("unassigned energy cannot replace confirmed values, and another character's isn't shown", () => {
   const storage = new Map();
   const first = meter(storage);
   first.app.USER_NAME = "Nullception";
   first.app.USER_SERVER = 2001;
   first.app.updateOdyle({ basic: 30, charged: 840, name: "Nullception", server: 2001 });
   first.app.updateOdyle({ basic: 12, charged: 0, name: null });
-  assert.deepEqual(first.shown(), { visible: true, remembered: false, text: "12" });
+  assert.deepEqual(first.shown(), { visible: true, remembered: true, text: "30(+840)" });
 
   const second = meter(storage);
   second.app.USER_NAME = "Nullception";
@@ -121,4 +121,17 @@ test("nothing remembered shows nothing, and the setting off hides it", () => {
   m.app.showOdyle = false;
   m.app.updateOdyle();
   assert.equal(m.shown().visible, false);
+});
+
+test("switching character in the same meter never carries over live OD", () => {
+  const m = meter(new Map());
+  m.app.USER_NAME = "A";
+  m.app.USER_SERVER = 1001;
+  m.app.updateOdyle({name:"A",server:1001,basic:495,charged:20});
+  assert.equal(m.shown().text,"495(+20)");
+  m.app.USER_NAME = "B";
+  m.app.updateOdyle();
+  assert.equal(m.shown().visible,false);
+  m.app.updateOdyle({name:"B",server:1001,basic:0,charged:0});
+  assert.deepEqual(m.shown(),{visible:true,remembered:false,text:"0"});
 });
