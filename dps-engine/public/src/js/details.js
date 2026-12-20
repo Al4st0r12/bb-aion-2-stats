@@ -205,43 +205,6 @@ const createDetailsUI = ({
 
   // Deaths in the fight: the selected players' (the fight's own details are
   // everyone's), or "-" where they aren't known (several targets together).
-  // A history fight's parse for the one player picked (Rust crate::ranks):
-  // the one saved at the fight's end, coloured as in the meter (meter.js
-  // parseView), and today's in brackets when it differs. "-" otherwise.
-  // Overall or by CP as the meter's menu has it (meter.js parsePick).
-  const shownParse = (overall, byCp, fig) =>
-    typeof parsePick === "function" && typeof parseModeSaved === "function"
-      ? parsePick(overall, byCp, parseModeSaved(), fig)
-      : overall || null;
-  const renderParseStat = (el) => {
-    el.title = "";
-    const ids = Array.isArray(selectedAttackerIds) ? selectedAttackerIds : [];
-    const actor = historyRecord && ids.length === 1 ? detailsActors.get(Number(ids[0])) : null;
-    const then = shownParse(actor?.parse, actor?.parseCp, actor?.fig);
-    const now = shownParse(actor?.parseNow, actor?.parseCpNow);
-    if (!then && !now) {
-      el.textContent = "-";
-      return;
-    }
-    const add = (parse, brackets) => {
-      const v = parseView(parse);
-      const span = document.createElement("span");
-      span.textContent = brackets ? ` (${v.text})` : v.text;
-      span.style.color = v.color;
-      span.style.fontWeight = brackets ? "400" : "700";
-      if (v.few) span.style.opacity = "0.55";
-      span.title = v.title;
-      el.appendChild(span);
-    };
-    if (then) add(then, false);
-    else el.append("-");
-    if (now && (!then || now.pct !== then.pct)) add(now, true);
-    const built = Number(then?.builtMs) || 0;
-    if (built) {
-      const date = new Date(built).toLocaleDateString();
-      el.title = i18n?.format?.("details.stats.parseAsOf", { date }, `Logs as of ${date}`) ?? `Logs as of ${date}`;
-    }
-  };
 
   const deathCount = (d) => {
     if (!Array.isArray(d?.deaths)) return "-";
@@ -365,15 +328,6 @@ const createDetailsUI = ({
       getValue: (d) => peakDps(d),
     },
     { key: "details.stats.damageReceived", fallback: "Damage Taken", getValue: (d) => damageTaken(d) },
-    // The percentile beside Damage Taken, and Parried and Blocked (each two
-    // lines, the perfect share under) side by side, so in two columns the
-    // rows of one height share a row.
-    {
-      key: "details.stats.parse",
-      fallback: "DPS percentile",
-      tip: ["details.stats.parseTip", "At the fight's end, against the logs then; today's in brackets when it differs"],
-      getValue: () => "-",
-    },
     {
       key: "details.stats.parriedTaken",
       fallback: "Parried (Perfect)",
@@ -656,10 +610,6 @@ const createDetailsUI = ({
         }
         return detailsMode === "heal" ? def.getValue(shown) : resolveStatValue(statKey, shown);
       };
-      if (statKey === "details.stats.parse") {
-        renderParseStat(slot.valueEl);
-        continue;
-      }
       if (showSplit && statKey !== "details.stats.empty") {
         const playerVal = valueOf(details, false);
         const totalVal = valueOf(lastUnfilteredDetails, true);
@@ -1033,21 +983,6 @@ const createDetailsUI = ({
       '<span class="supporterGlint"></span><span class="supporterSparkles"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></span>';
         // Beside the name, before the figure's column.
         nameEl.after(badgeEl);
-      }
-      // The DPS percentile, as on the meter's rows (meter.js parseView): the
-      // one saved at the fight's end, overall or by CP as the meter's menu has it.
-      const rowParse =
-        typeof parsePick === "function" && typeof parseModeSaved === "function"
-          ? parsePick(actorRow?.parse, actorRow?.parseCp, parseModeSaved(), actorRow?.fig)
-          : actorRow?.parse;
-      if (!actor.isOthers && rowParse && typeof parseView === "function") {
-        const pv = parseView(rowParse);
-        const parseEl = document.createElement("span");
-        parseEl.className = "parseBadge" + (pv.few ? " few" : "") + (pv.text === "100" || pv.text === "~100" ? " gold" : "") + (pv.text === "–" ? " none" : "");
-        parseEl.textContent = pv.text;
-        parseEl.title = pv.title;
-        parseEl.style.setProperty("--parse-color", pv.color);
-        contentEl.appendChild(parseEl);
       }
       contentEl.appendChild(dpsEl);
       contentEl.appendChild(dmgEl);

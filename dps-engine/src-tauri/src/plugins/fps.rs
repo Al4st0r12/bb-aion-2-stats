@@ -9,6 +9,7 @@
 //! stays so (`dpsMeter.runAsAdmin`) until turned off in Settings.
 
 use std::collections::HashSet;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 use serde_json::Value;
@@ -17,9 +18,12 @@ use crate::platform::FpsReading;
 
 /// The plugins that asked for the frame rate.
 static WATCHERS: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+/// The meter footer can also request the same local Windows frame reading.
+static METER_WATCHING: AtomicBool = AtomicBool::new(false);
 
 fn watching() -> bool {
-    WATCHERS.lock().unwrap_or_else(|p| p.into_inner()).as_ref().is_some_and(|w| !w.is_empty())
+    METER_WATCHING.load(Ordering::Relaxed)
+        || WATCHERS.lock().unwrap_or_else(|p| p.into_inner()).as_ref().is_some_and(|w| !w.is_empty())
 }
 
 /// The reading as plugins get it.
@@ -42,6 +46,19 @@ pub(super) fn poll() -> Option<FpsReading> {
         crate::platform::fps::stop();
         None
     }
+}
+
+/// Start or stop the meter's optional FPS display using the same existing local reader as plugins.
+pub fn meter_watch(on: bool) -> Value {
+    METER_WATCHING.store(on, Ordering::Relaxed);
+    reading_json(poll().unwrap_or(FpsReading::NoGame))
+}
+
+/// Stop the Windows trace cleanly when the app exits.
+pub fn stop_all() {
+    METER_WATCHING.store(false, Ordering::Relaxed);
+    WATCHERS.lock().unwrap_or_else(|p| p.into_inner()).get_or_insert_with(HashSet::new).clear();
+    crate::platform::fps::stop();
 }
 
 /// Start or stop asking for the frame rate. Answers with the reading now.
@@ -98,4 +115,17 @@ pub async fn plugin_fps_admin(app: tauri::AppHandle, window: tauri::WebviewWindo
     tokio::task::spawn_blocking(move || crate::app::restart_as_admin(&handle))
         .await
         .map_err(|e| e.to_string())?
+}
+
+
+#[cfg(test)]
+mod reading_tests {
+    use super::*;
+
+    #[test]
+    fn absent_fps_is_not_fabricated_as_zero() {
+        assert_eq!(reading_json(FpsReading::NeedsAdmin), serde_json::json!({"fps":null,"state":"needsAdmin"}));
+        assert_eq!(reading_json(FpsReading::Unsupported), serde_json::json!({"fps":null,"state":"unsupported"}));
+        assert_eq!(reading_json(FpsReading::Fps(0)), serde_json::json!({"fps":0,"state":"ok"}));
+    }
 }

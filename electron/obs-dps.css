@@ -70,3 +70,9 @@ footer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dps-card[data-bb-theme="emerald"] .dps-heading{background:repeating-linear-gradient(90deg,rgba(134,215,167,.04) 0 18px,transparent 18px 22px)}
 .dps-card[data-bb-theme="crimson"]{border-color:rgba(255,98,117,.5);border-radius:6px;box-shadow:0 6px 21px rgba(0,0,0,.35),0 0 17px rgba(195,28,54,.15),inset 0 0 17px rgba(195,28,54,.12)}
 .dps-card[data-bb-theme="crimson"] .row-bar{background:linear-gradient(90deg,rgba(225,45,68,.2),rgba(225,45,68,.025))}
+
+#dps-od:not([hidden]),#dps-rage:not([hidden]){display:flex;align-items:center;gap:4px;color:var(--accent);font-weight:700;font-size:10px;font-variant-numeric:tabular-nums}
+#dps-od img{width:14px;height:14px}
+#dps-od b,#dps-rage b{color:white}
+#dps-rage span{flex:1;background:var(--accent-soft);padding:3px;text-align:center;border-radius:4px}
+#dps-rage span:last-child b{color:var(--pace)}

@@ -17,7 +17,7 @@ const bbThemes = new Set(["abyss", "shugo", "dimension", "frost", "emerald", "cr
 const dpsAppearanceColors = ["accent", "accentSoft", "border", "panelGlow", "cardBase", "metricDps", "metricTotalDamage", "metricDamageReceived", "metricHps", "gold", "cyan"];
 
 export function cleanObsDisplay(input) {
-  const keys = ["avatar", "identity", "stats", "shugo", "invasion", "abyss", "dpsMeter"];
+  const keys = ["avatar", "identity", "stats", "shugo", "invasion", "abyss", "dpsMeter", "od", "rage"];
   return Object.fromEntries(keys.map(function(key) { return [key, input?.[key] !== false]; }));
 }
 
@@ -34,6 +34,7 @@ const staticFiles = new Map([
   ["/typography.css", ["electron", "typography.css"]],
   ["/compact-typography.css", ["electron", "compact-typography.css"]],
   ["/assets/fonts/Inter.ttf", ["assets", "fonts", "Inter.ttf"]],
+  ["/assets/aion2/odyle.png", ["assets", "aion2", "odyle.png"]],
   ["/assets/brand/logo.png", ["assets", "brand", "logo.png"]],
   ["/assets/aion2/class_icon_gladiator.png", ["assets", "aion2", "class_icon_gladiator.png"]],
   ["/assets/aion2/class_icon_templar.png", ["assets", "aion2", "class_icon_templar.png"]],
@@ -101,6 +102,17 @@ function safeNumber(value, fallback = 0) {
   return Number.isFinite(number) ? Math.min(1_000_000_000_000_000, Math.max(0, number)) : fallback;
 }
 
+function sanitizeRage(input){
+  const r=input.rage;
+  if(!r || !Number.isFinite(r.time) || r.time!==input.battleTimeMs || !(r.time>0) ||
+     !Number.isSafeInteger(r.limit) || r.limit>86400 || r.limit*1000<=r.time ||
+     input.targetIsBoss!==true || !Number.isFinite(input.targetMaxHp) || !(input.targetMaxHp>0) ||
+     !Number.isFinite(input.targetCurrentHp) || !(input.targetCurrentHp>0)) return null;
+  const estimate=Number.isFinite(r.estimate)&&r.estimate>r.time&&r.estimate<86400000?r.estimate:null;
+  return {left:Math.ceil(r.limit-r.time/1000),kill:estimate?Math.ceil((estimate-r.time)/1000):null,
+    margin:estimate?Math.floor(r.limit-estimate/1000):null};
+}
+
 export function sanitizeDpsSnapshot(input) {
   if (!input || typeof input !== "object" || !Array.isArray(input.rows)) return null;
   const metric = dpsMetrics.has(input.metric) ? input.metric : "dps";
@@ -161,7 +173,11 @@ export function sanitizeDpsSnapshot(input) {
     targetCurrentHp: Number.isFinite(Number(input.targetCurrentHp)) ? Math.round(Number(input.targetCurrentHp)) : -1,
     targetTotalDamage: Math.round(safeNumber(input.targetTotalDamage)),
     totalDps: safeNumber(input.totalDps),
-    targetStaggerPct: Number.isFinite(Number(input.targetStaggerPct)) ? Math.min(100, Math.max(0, Number(input.targetStaggerPct))) : -1,
+    showBossStagger: input.showBossStagger===true,
+    targetStaggerPct: Number.isFinite(input.targetStaggerPct) && input.targetStaggerPct>=0 ? Math.min(100,input.targetStaggerPct) : -1,
+    od: input.od?.remembered!==true && [input.od?.basic,input.od?.charged].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=4294967295)
+      ? {basic:input.od.basic,charged:input.od.charged,remembered:input.od.remembered===true}:null,
+    rage: sanitizeRage(input),
     metric: metric,
     extras: Array.isArray(input.extras) ? input.extras.filter(function(value) { return dpsMetrics.has(value) && value !== metric; }).slice(0, 5) : [],
     partyStat: ["combatPower", "gearScore", "both", "off"].includes(input.partyStat) ? input.partyStat : "combatPower",
@@ -440,7 +456,7 @@ export function createObsServer(options) {
           connected: connected,
           updatedAt: connected ? dpsSnapshotAt : null,
           appearanceRevision: dpsAppearanceRevision,
-          snapshot: connected ? dpsSnapshot : null
+          snapshot: connected && dpsSnapshot ? {...dpsSnapshot, od:settings.obs.display?.od===false?null:dpsSnapshot.od, rage:settings.obs.display?.rage===false?null:dpsSnapshot.rage} : null
         }, request.method === "HEAD");
       } catch {
         sendJson(response, 500, { error: "Could not load DPS data." }, request.method === "HEAD");

@@ -800,18 +800,23 @@ function bbDrawRage(el,limit,elapsed,estimate) {
   });
 }
 function bbUpdateRage(app,boss,id,code,dungeon,time,max,hp,damage=0) {
+  app.bbRageSnapshot=null;
   const el=app.bbRageEl;
   if (!el) return;
   const limit=bbRageLimit(code,dungeon);
-  if ((!boss && !limit) || !id || !(time>0) || hp===0) {
+  if (!limit || ["state-ended","state-idle"].includes(app.battleTime?.getState?.()) || !id || !(time>0) || hp===0) {
     el.hidden=true;
     app.bbRageEstimator?.reset();
     return;
   }
   if (hp<0 && damage>0 && max>damage) hp=max-damage;
   const estimator=app.bbRageEstimator ??= createTtkEstimator({minElapsedMs:10000});
+  if(!(max>0 && hp>0 && hp<=max)) estimator.reset();
   const estimate=limit && max>0 && hp>0 && hp<=max ? estimator.update(id,time,hp,max) : null;
   bbDrawRage(el,limit,time,estimate);
+  if(time<limit*1000 && max>0 && hp>0 && hp<=max){
+    app.bbRageSnapshot={id,code,dungeon,time,limit,estimate:estimate>time?estimate:null};
+  }
   el.hidden=false;
 }
 if(typeof module!=='undefined') module.exports={bbRageLimit,bbRageLabel,bbUpdateRage};

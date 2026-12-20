@@ -1507,6 +1507,7 @@
     "partyTotal": "파티 합계",
     "odyle": "오드 에너지",
     "ping": "핑",
+    "fps": "FPS 표시",
     "jitter": "지터: {ms} ms",
     "fpTimer": "비행력 회복 시간",
     "fpPin": "비행력을 고정 표시로",

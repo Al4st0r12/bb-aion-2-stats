@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
+  loadNews: automatic => ipcRenderer.invoke("news:load", automatic === true),
+  markNewsSeen: () => ipcRenderer.invoke("news:seen"),
   loadSettings: function() { return ipcRenderer.invoke("settings:load"); },
   saveDashboardSettings: function(settings) { return ipcRenderer.invoke("settings:save-dashboard", settings); },
   saveLanguage: function(language) { return ipcRenderer.invoke("settings:save-language", language); },

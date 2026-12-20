@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import { copyFileSync, cpSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, copyFileSync, cpSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 
@@ -15,6 +15,8 @@ const dropCjkFonts = platform === "windows";
 const CJK_FONTS = ["noto-sans-sc", "noto-sans-tc"];
 const LOCAL_ONLY_EXCLUDED_PUBLIC_FILES = new Set([
   "plugin-dock.html",
+  "src/js/pluginDock.js",
+  "src/js/pluginDock.css",
   "src/js/checkRelease.js",
   "src/js/changelog.js",
   "src/js/feedback.js",
@@ -76,6 +78,14 @@ export default defineConfig(async ({ command }) => {
         // The translations, read by the pages and (built into the app) by the
         // meter itself: data_files.rs. Shipped only here.
         cpSync(join(config.root, "src/data/i18n"), join(config.publicDir, "i18n"), { recursive: true });
+        // Keep upstream translations intact; only package active local controls.
+        const ui = join(config.publicDir, "i18n", "ui");
+        for (const file of readdirSync(ui).filter(f => f.endsWith(".json"))) {
+          const path = join(ui, file);
+          const data = JSON.parse(readFileSync(path, "utf8"));
+          const unused = /^(account|backup|backupPrompt|accountPromo|partyPromo|discordPromo|discord|changelog|feedback|support|update|updates|pluginDock|pluginUpdatePrompt|plugins|pluginsGroup|hidePins|showDockBtn|showRefreshPluginsBtn|refreshPlugins|pluginDevMode|pluginAutoUpdate|sendLogs|streamOverlay|previewUpload.*|previewDone|upload.*|parse[A-Z].*|parse|showSupporterColors.*|sharingNotice|sharing|presence)$/;
+          writeFileSync(path, JSON.stringify(data, (key, value) => unused.test(key) ? undefined : value));
+        }
       },
       // Without the CJK fonts (Windows), no links to them.
       transformIndexHtml(html) {

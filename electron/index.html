@@ -316,6 +316,8 @@
           <label><input type="checkbox" data-obs-display="invasion" checked>Dimensionsüberfall</label>
           <label><input type="checkbox" data-obs-display="abyss" checked>Abyss-Korridor</label>
           <label><input type="checkbox" data-obs-display="dpsMeter" checked>DPS-Meter-Quelle aktivieren</label>
+          <label><input type="checkbox" data-obs-display="od" checked><span id="od-label">OD-Energie</span></label>
+          <label><input type="checkbox" data-obs-display="rage" checked><span id="rage-label">Boss-Enrage</span></label>
         </fieldset>
         <h4 class="obs-preview-title">Live-Vorschau in Originalgröße</h4>
         <p id="obs-preview-hint" class="settings-hint">Aktiviere die OBS-Quelle, um die Live-Vorschau zu sehen.</p>
@@ -369,6 +371,7 @@
         <p id="update-details" class="settings-hint">Die installierte Version wird über GitHub geprüft. Du kannst die Prüfung jederzeit manuell starten.</p>
         <div id="update-progress-wrap" class="update-progress-wrap" hidden><div id="update-progress-bar" class="update-progress-bar"></div></div>
         <div class="update-actions">
+          <button id="news-open" class="secondary-button" type="button">Was ist neu?</button>
           <button id="update-check-button" class="secondary-button" type="button">Auf GitHub nach Updates prüfen</button>
           <button id="update-download-button" class="secondary-button update-download-button" type="button" hidden>Update herunterladen</button>
           <button id="update-install-button" class="secondary-button update-install-button" type="button" hidden>Neu starten und aktualisieren</button>
@@ -390,6 +393,13 @@
       </section>
     </div>
     <div class="dialog-actions"><button id="settings-save-button" class="primary-button" type="button"><span>EINSTELLUNGEN SPEICHERN</span><b>✓</b></button></div>
+  </dialog>
+  <dialog id="news-dialog" class="settings-dialog news-dialog" aria-labelledby="news-title">
+    <div class="dialog-header news-header">
+      <div><p class="section-label">BB-AION 2 STATS <span id="news-version" class="news-version"></span></p><h2 id="news-title">Was ist neu?</h2></div>
+      <button id="news-close" class="dialog-close" type="button" aria-label="Schließen" autofocus>×</button>
+    </div>
+    <div class="news-content" id="news-content"></div>
   </dialog>
   <dialog id="profile-delete-dialog" class="profile-delete-dialog" aria-labelledby="profile-delete-title" aria-describedby="profile-delete-copy profile-delete-warning-copy">
     <div class="profile-delete-content">

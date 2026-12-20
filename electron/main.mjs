@@ -9,6 +9,7 @@ import { lookupCharacter, lookupEquipmentDetails } from "../build/aion2-api.js";
 import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
 import { normalizeLanguage, profileLanguage, t } from "./i18n.mjs";
+import { notes, startNews } from "./news.mjs";
 import { cleanObsDisplay, createObsServer, OBS_DPS_HEIGHT, OBS_DPS_WIDTH, OBS_HOST, OBS_PORT, obsBrowserUrl, obsDpsBrowserUrl } from "./obs-server.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -25,7 +26,6 @@ const defaults = {
   dashboard: { compact: false, showEquipment: true, showEvents: true, order: "profile-first" },
   overlay: { opacity: 0.9, width: 400, height: 172, positions: {} },
   obs: { enabled: false, profileId: null },
-  dpsMeter: { autoStart: false },
   notifications: {
     enabled: true, shugo: true, invasion: true, abyss: true,
     reminders: { fiveMinutes: true, oneMinute: true, fifteenSeconds: true },
@@ -339,7 +339,6 @@ async function readSettings() {
     dashboard: cleanDashboard({ ...defaults.dashboard, ...(saved.dashboard || {}) }),
     overlay: cleanOverlay({ ...defaults.overlay, ...(saved.overlay || {}) }),
     obs: cleanObs(saved.obs || defaults.obs, profiles, activeProfileId),
-    dpsMeter: { autoStart: false },
     notifications: cleanNotifications({ ...defaults.notifications, ...(saved.notifications || {}) }),
     lastNotified: saved.lastNotified && typeof saved.lastNotified === "object" ? saved.lastNotified : {},
     tutorialCompleted: saved.tutorialCompleted === true
@@ -564,6 +563,38 @@ function updateTrayLanguage(language) {
     { label: t(language, "Programm beenden"), click: function() { app.quit(); } }
   ]));
 }
+
+let startupNews;
+function loadStartupNews() {
+  startupNews ??= (async () => {
+    if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_DIR) return null;
+    const origin = (await readFile(join(process.resourcesPath, "install-origin.txt"), "utf8").catch(() => "")).trim();
+    if (!origin.startsWith("@")) return null;
+    const args = { file: join(app.getPath("userData"), "release-state.json"), current: app.getVersion(), origin };
+    const state = await startNews({ ...args, show: () => false });
+    return { args, state };
+  })();
+  return startupNews;
+}
+
+ipcMain.handle("news:load", async (event, automatic) => {
+  if (event.sender !== mainWindow?.webContents) return null;
+  const startup = await loadStartupNews();
+  if (automatic === true && !startup?.state.pending) return null;
+  const { language } = await readSettings();
+  return notes(join(here, "../release-notes"), app.getVersion(), startup?.state.from, language);
+});
+
+ipcMain.handle("news:seen", async (event) => {
+  if (event.sender !== mainWindow?.webContents || !mainWindow.isVisible()) return false;
+  const startup = await loadStartupNews();
+  if (!startup?.state.pending) return false;
+  // Serialize acknowledgments if the settings button and launch trigger overlap.
+  startupNews = startNews({ ...startup.args, show: () => true })
+    .then(state => ({ args: startup.args, state }))
+    .catch(error => { startupNews = Promise.resolve(startup); throw error; });
+  return !(await startupNews).state.pending;
+});
 
 function createMainWindow() {
   mainWindow = new BrowserWindow({
@@ -1310,7 +1341,9 @@ ipcMain.handle("github:open", async function(event) {
 });
 
 app.setAppUserModelId("de.nightclubcity.bbaion2stats");
-app.whenReady().then(function() {
+if(!app.requestSingleInstanceLock())app.quit();
+else app.whenReady().then(function() {
+  app.on("second-instance",showMainWindow);
   configureAutoUpdater();
   createMainWindow();
   createTray();
@@ -1319,7 +1352,7 @@ app.whenReady().then(function() {
     try { await startObsServer(); }
     catch (error) { obsServerError = describeObsServerError(error); }
   });
-  if (app.isPackaged) setTimeout(function() { void checkForUpdates(); }, 5000);
+  if (app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR) setTimeout(function() { void checkForUpdates(); }, 5000);
   void checkEventAlerts();
   eventPollTimer = setInterval(function() { void checkEventAlerts(); }, 1000);
   app.on("activate", function() {

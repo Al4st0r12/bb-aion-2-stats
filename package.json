@@ -1,6 +1,6 @@
 {
   "name": "bb-aion-2-stats-desktop",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "private": true,
   "description": "Eigenständiges BB-AION-2-Stats-Programm für Windows",
   "type": "module",
@@ -31,6 +31,7 @@
     },
     "files": [
       "electron/**/*",
+      "release-notes/v*.md",
       "build/**/*",
       "src/event-schedule.mjs",
       "assets/**/*",
@@ -78,6 +79,7 @@
       "icon": "assets/brand/app.ico"
     },
     "nsis": {
+      "include": "installer-version.nsh",
       "oneClick": false,
       "perMachine": false,
       "runAfterFinish": false,

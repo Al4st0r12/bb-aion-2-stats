@@ -124,6 +124,22 @@ function renderRows(snapshot) {
   }
 }
 
+function renderExtras(snapshot){
+  const od=snapshot?.od, rage=snapshot?.rage;
+  const badge=document.getElementById("dps-od");
+  badge.hidden=!od;
+  badge.style.opacity=od?.remembered?".55":"1";
+  badge.querySelector("b").textContent=od?.basic??"";
+  badge.querySelector("span").textContent=od?.charged?"(+"+od.charged+")":"";
+  const panel=document.getElementById("dps-rage");
+  panel.hidden=!rage;
+  const clock=n=>[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,"0")).join(":");
+  const values=rage?[clock(rage.left),rage.kill==null?"…":clock(rage.kill),
+    rage.margin==null?"—":(rage.margin>=0?"+":"")+rage.margin+" s"]:[];
+  panel.querySelectorAll("b").forEach((el,i)=>el.textContent=values[i]??"");
+  panel.style.setProperty("--pace",rage?.margin==null?"var(--accent)":rage.margin<0?"#ff8493":rage.margin<15?"#ffdd85":"#86efb1");
+}
+
 function render(snapshot, connected) {
   const title = document.getElementById("dps-target");
   const targetName = String(snapshot?.targetName || "").trim();
@@ -149,10 +165,14 @@ function render(snapshot, connected) {
     document.getElementById("dps-boss-hp").style.width = hpPercent + "%";
     document.getElementById("dps-boss-hp-label").textContent = formatCompact(remaining) + " / " + formatCompact(maxHp) + " · " + hpPercent.toFixed(0) + "%";
   }
-  const stagger = Number(snapshot?.targetStaggerPct);
+  renderExtras(snapshot);
+  const stagger = snapshot?.showBossStagger===true && Number.isFinite(snapshot.targetStaggerPct) ? snapshot.targetStaggerPct : -1;
   const staggerRow = document.getElementById("dps-stagger-row");
   staggerRow.hidden = !(stagger >= 0);
-  if (stagger >= 0) {
+  if (stagger < 0) {
+    document.getElementById("dps-stagger-fill").style.width="";
+    document.getElementById("dps-stagger-label").textContent="";
+  } else {
     document.getElementById("dps-stagger-fill").style.width = Math.min(100, stagger) + "%";
     document.getElementById("dps-stagger-label").textContent = stagger.toFixed(0) + "%";
   }

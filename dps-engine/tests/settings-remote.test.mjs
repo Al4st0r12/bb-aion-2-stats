@@ -267,58 +267,39 @@ async function pair({ holdLanguage = null, features = null, actions = {} } = {})
 
 test("meter shortcuts default to hidden and synchronize independently across windows and restarts", async () => {
   const { main, settings, makeWindow, values, writes } = await pair();
-  const refresh = ".refreshPluginsShortcut";
   const layout = ".editLayoutShortcut";
-  assert.equal(main.nodes.get(refresh).hidden, true);
   assert.equal(main.nodes.get(layout).hidden, true);
-  for (const name of ["showRefreshPluginsBtn", "showEditLayoutBtn"]) {
+  for (const name of ["showEditLayoutBtn"]) {
     const box = settings.nodes.get(`.${name}Checkbox`);
     assert.equal(box.checked, false);
     box.checked = true;
     box.emit("change");
     await settle();
     assert.equal(values.get(`dpsMeter.${name}`), "true");
-    assert.equal(main.nodes.get(refresh).hidden, false);
-    assert.equal(main.nodes.get(layout).hidden, name === "showRefreshPluginsBtn");
+    assert.equal(main.nodes.get(layout).hidden, false);
   }
-  const box = settings.nodes.get(".showRefreshPluginsBtnCheckbox");
+  const box = settings.nodes.get(".showEditLayoutBtnCheckbox");
   box.checked = false;
   box.emit("change");
   await settle();
   const shortcutWrites = () => writes().filter(({ args }) =>
     ["dpsMeter.showRefreshPluginsBtn", "dpsMeter.showEditLayoutBtn"].includes(args.key));
-  assert.equal(shortcutWrites().length, 3);
+  assert.equal(shortcutWrites().length, 2);
   const restarted = await makeWindow("main");
-  assert.equal(restarted.nodes.get(refresh).hidden, true);
-  assert.equal(restarted.nodes.get(layout).hidden, false);
+  assert.equal(restarted.nodes.get(layout).hidden, true);
   assert.equal(settings.nodes.get(layout).hidden, true);
-  assert.equal(shortcutWrites().length, 3);
+  assert.equal(shortcutWrites().length, 2);
 });
 
 test("meter actions use their existing bridges and become available after rejected IPC", async () => {
-  let rejectRefresh;
-  let refreshCount = 0;
   let editCount = 0;
   const { main, settings, calls } = await pair({ actions: {
-    plugin_refresh: () => ++refreshCount === 1
-      ? new Promise((_resolve, reject) => { rejectRefresh = reject; }) : Promise.resolve(),
     layout_edit_start: () => {
       if (++editCount === 1) return Promise.reject("this desktop places the meter's windows itself");
       if (editCount === 2) return Promise.reject("window unavailable");
       return Promise.resolve();
     },
   } });
-  const refresh = main.nodes.get(".refreshPluginsShortcut");
-  refresh.emit("click");
-  refresh.emit("click");
-  assert.equal(refreshCount, 1);
-  assert.equal(refresh.getAttribute("aria-disabled"), "true");
-  rejectRefresh("reload failed");
-  await settle();
-  assert.equal(refresh.getAttribute("aria-disabled"), null);
-  assert.equal(refresh.title, "reload failed");
-  refresh.emit("click");
-  assert.equal(refreshCount, 2);
   assert.ok(!calls.some(({ command }) => ["plugin_catalog", "plugin_check_updates"].includes(command)));
   const edit = main.nodes.get(".editLayoutShortcut");
   edit.emit("click");
@@ -338,8 +319,7 @@ test("meter actions use their existing bridges and become available after reject
 test("shortcut visibility mutations update the lock hit regions in both locked modes", async () => {
   const { main } = await pair({ actions: { overlay_lock_supported: () => Promise.resolve(true) } });
   const lock = element("button");
-  const refresh = main.nodes.get(".refreshPluginsShortcut");
-  const layout = main.nodes.get(".editLayoutShortcut");
+  const refresh = main.nodes.get(".editLayoutShortcut");
   lock.getBoundingClientRect = () => ({ left: refresh.hidden ? 15 : 0, top: 0, width: 15, height: 15 });
   refresh.getBoundingClientRect = () => ({ left: 15, top: 0, width: 15, height: 15, right: 30, bottom: 15 });
   const { options, notify } = main.observers.get(main.header);
@@ -354,14 +334,14 @@ test("shortcut visibility mutations update the lock hit regions in both locked m
     },
   });
   main.app.lockBtn = lock;
-  main.document.querySelectorAll = () => [lock, refresh, layout];
+  main.document.querySelectorAll = () => [lock, refresh];
   main.app._overlayLocked = true;
   const rects = [];
   main.window.javaBridge.setLockButtonRect = (...args) => rects.push(args);
   main.window.javaBridge.setLockButtonRects = (parts) => rects.push(Array.from(parts, (part) => Array.from(part)));
   main.frames.length = 0;
   const toggle = (value) => {
-    main.app.applyRemoteSettingChange("dpsMeter.showRefreshPluginsBtn", value);
+    main.app.applyRemoteSettingChange("dpsMeter.showEditLayoutBtn", value);
     assert.equal(main.frames.length, 1);
     main.frames.shift()();
     return rects.pop();

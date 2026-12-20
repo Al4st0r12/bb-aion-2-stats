@@ -692,12 +692,6 @@ async fn load_fight(app: tauri::AppHandle, id: String) -> Result<FightRecord, St
                 actor.nickname = name;
             }
         }
-        // Each player's parse against today's pools, beside the one saved at
-        // the fight's end (Warcraft Logs shows both); by CP the same.
-        let (ranks, cp_ranks) = (crate::ranks::current(record.server_id), crate::ranks::current_cp(record.server_id));
-        if ranks.is_some() || cp_ranks.is_some() {
-            crate::ranks::stamp_record(&mut record, ranks.as_deref(), cp_ranks.as_deref(), true);
-        }
         Ok(record)
     }).await?
 }
@@ -1789,6 +1783,11 @@ fn reset_combat(app: tauri::AppHandle, state: tauri::State<'_, AppState>) {
 }
 
 #[tauri::command]
+fn meter_fps_watch(on: bool) -> serde_json::Value {
+    crate::plugins::fps::meter_watch(on)
+}
+
+#[tauri::command]
 fn is_admin() -> bool {
     platform::admin::is_admin()
 }
@@ -2561,160 +2560,6 @@ async fn fetch_supporter_roster(client: &reqwest::Client, etag: Option<&str>) ->
     }
 }
 
-// ── the private build ──────────────────────────────────────────────────────
-// Built without the `online` feature (`npm run build:offline`), the meter links
-// no network client and none of the code above that reaches a service: the
-// A2 Tools account and uploads, Discord activity, the stream overlay, Send Logs
-// to Dev, update checks and the updater. The pages still invoke these commands
-// by name, so each keeps its name here and says it is not in this build; the
-// pages ask `build_features` first and hide what is missing.
-
-#[cfg(not(feature = "online"))]
-const NOT_IN_THIS_BUILD: &str = "not in this build: it was built without online features";
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn backup_status() -> Result<serde_json::Value, String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn backup_now() -> Result<usize, String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn backup_restore(id: String) -> Result<usize, String> {
-    let _ = id;
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn backup_delete() -> Result<(), String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn upload_fight(fight_id: String) -> Result<serde_json::Value, String> {
-    let _ = fight_id;
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn account_status() -> Result<Option<serde_json::Value>, String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-fn account_status_cached() -> Option<Option<serde_json::Value>> {
-    None
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn account_party_names(enabled: Option<bool>) -> Result<Option<bool>, String> {
-    let _ = enabled;
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-fn discord_activity_available() -> bool {
-    false
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn account_begin_link() -> Result<serde_json::Value, String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-fn account_sign_out() {}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn send_feedback(message: String, contact: Option<String>) -> Result<serde_json::Value, String> {
-    let _ = (message, contact);
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-fn guest_status() -> serde_json::Value {
-    serde_json::json!({ "hasGuest": false })
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn guest_claim_code() -> Result<serde_json::Value, String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-fn stream_overlay_status() -> Result<serde_json::Value, String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn stream_overlay_configure(enabled: bool, port: u16) -> Result<serde_json::Value, String> {
-    let _ = (enabled, port);
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn stream_overlay_new_key() -> Result<serde_json::Value, String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-fn stream_overlay_look(look: serde_json::Value) {
-    let _ = look;
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-fn dev_logs_preview() -> Vec<serde_json::Value> {
-    Vec::new()
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn send_logs_to_dev() -> Result<serde_json::Value, String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn check_for_update(ask: Option<bool>) -> Result<serde_json::Value, String> {
-    let _ = ask;
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-async fn release_notes() -> Result<serde_json::Value, String> {
-    Err(NOT_IN_THIS_BUILD.into())
-}
-
-#[cfg(not(feature = "online"))]
-#[tauri::command]
-fn guest_stop_sharing() {}
-
-/// Which optional parts this build has. `online` is false in the private
-/// build: the pages hide the account, uploads, Streaming, Discord activity,
-/// Send Logs to Dev and the update prompt.
 /// Display hint from the active public profile already cached by the BB-AION desktop app.
 /// No IPC argument, network access, capture change, or settings write.
 #[tauri::command]
@@ -2831,7 +2676,7 @@ fn build_features() -> serde_json::Value {
         "online": cfg!(feature = "online"),
         "devSupporter": dev_supporter,
         // Parse percentiles (crate::ranks): off in releases for now.
-        "parse": crate::ranks::enabled(),
+        "parse": false,
         "meterAnchor": platform::window::meter_anchor_available(),
         "meterAnchorDefault": platform::meter_anchor::Anchor::platform_default().name(),
     })
@@ -4556,6 +4401,7 @@ pub fn run() {
                 if matches!(event, tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit) {
                     save_queued_fights(app);
                     flush_settings_before_exit(app);
+                    crate::plugins::fps::stop_all();
                 }
             })
             .build())
@@ -5609,11 +5455,6 @@ pub fn run() {
             #[cfg(feature = "online")]
             crate::pairings::spawn(app.state::<AppState>().http.clone());
 
-            // The parse pools (crate::ranks): the copy on disk at once, then
-            // the CDN's at start and every 6 hours.
-            crate::ranks::load_cached(&app.state::<AppState>().app_data_dir);
-            #[cfg(feature = "online")]
-            crate::ranks::spawn(app.state::<AppState>().http.clone(), app.state::<AppState>().app_data_dir.clone());
 
             // The PC's clock being changed under the meter: the offset to
             // real time (crate::server_clock) follows at once.
@@ -5705,16 +5546,6 @@ pub fn run() {
             get_hotkey_status,
             open_desktop_shortcuts,
             crate::plugins::plugin_list,
-            crate::plugins::plugin_set_dev_mode,
-            crate::plugins::plugin_add_folder,
-            crate::plugins::plugin_remove_folder,
-            crate::plugins::plugin_check_updates,
-            crate::plugins::plugin_refresh,
-            crate::plugins::plugin_pending_updates,
-            crate::plugins::plugin_offer_updates,
-            crate::plugins::plugin_catalog,
-            crate::plugins::plugin_install,
-            crate::plugins::plugin_uninstall,
             crate::plugins::plugin_debug_frame,
             crate::plugins::plugin_window,
             crate::plugins::plugin_window_fit,
@@ -5728,11 +5559,6 @@ pub fn run() {
             crate::plugins::plugin_hello,
             open_settings_at,
             take_settings_section,
-            crate::plugins::dock::dock_hello,
-            crate::plugins::dock::dock_close,
-            crate::plugins::dock::dock_toggle,
-            crate::plugins::dock::dock_fold,
-            crate::plugins::dock::plugin_set_docked,
             crate::plugins::set_plugin_theme,
             crate::plugins::widgets::plugin_widget_open,
             crate::plugins::widgets::plugin_widget_close,
@@ -5760,6 +5586,7 @@ pub fn run() {
             crate::plugins::widgets::layout_toggle_widget_lock,
             crate::plugins::boss_live::plugin_boss_follow,
             crate::plugins::fps::plugin_fps_watch,
+            meter_fps_watch,
             set_run_as_admin,
             crash_dumps_status,
             set_crash_dumps,
@@ -5787,26 +5614,6 @@ pub fn run() {
             load_fight,
             delete_fight,
             export_fight_json,
-            preview_share,
-            upload_fight,
-            share_status,
-            account_status,
-            account_status_cached,
-            account_party_names,
-            backup_status,
-            backup_now,
-            backup_restore,
-            backup_delete,
-            discord_activity_available,
-            stream_overlay_status,
-            stream_overlay_configure,
-            stream_overlay_new_key,
-            stream_overlay_look,
-            account_begin_link,
-            account_sign_out,
-            send_feedback,
-            guest_status,
-            guest_claim_code,
             get_settings,
             update_settings,
             get_ping,
@@ -5821,7 +5628,6 @@ pub fn run() {
             set_language,
             set_debug_logging,
             set_packet_logging,
-            send_logs_to_dev,
             get_aion2_window_title,
             debug_status,
             quit_app,
@@ -5866,13 +5672,9 @@ pub fn run() {
             set_manual_device,
             replay_file,
             test_auto_hide,
-            check_for_update,
-            release_notes,
             build_features,
             bb_overlay_profile_hint,
             bb_lookup_public_class,
-            dev_logs_preview,
-            guest_stop_sharing,
         ];
             // A plugin's window, the dock and widgets reach only the commands
             // their pages use (`plugins::allowed_from`, security audit H2).

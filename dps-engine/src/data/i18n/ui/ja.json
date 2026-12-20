@@ -1507,6 +1507,7 @@
     "partyTotal": "パーティ合計",
     "odyle": "オードエネルギー",
     "ping": "ping",
+    "fps": "FPSを表示",
     "jitter": "ジッター: {ms} ms",
     "fpTimer": "飛行力の回復時間",
     "fpPin": "飛行力をピンで表示",

@@ -1507,6 +1507,7 @@
     "partyTotal": "队伍总计",
     "odyle": "奥德能量",
     "ping": "延迟",
+    "fps": "显示 FPS",
     "jitter": "抖动：{ms} 毫秒",
     "fpTimer": "飞行力回满时间",
     "fpPin": "飞行力以钉选显示",

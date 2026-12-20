@@ -72,6 +72,14 @@ function applyUiLanguage(value) {
   historyDateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   relativeTimeFormat = new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "short" });
   applyStaticTranslations(document, language);
+  const labels = {
+    de:["Was ist neu?", "OD-Energie", "Boss-Enrage"], en:["What’s new?", "OD energy", "Boss enrage"],
+    fr:["Nouveautés", "Énergie OD", "Rage du boss"], es:["Novedades", "Energía OD", "Furia del jefe"],
+    it:["Novità", "Energia OD", "Furia del boss"], pl:["Co nowego?", "Energia OD", "Szał bossa"],
+    "pt-BR":["Novidades", "Energia OD", "Fúria do chefe"], ko:["새로운 기능", "OD 에너지", "보스 광폭화"],
+    ja:["新着情報", "ODエネルギー", "ボスの暴走"]
+  };
+  ["news-open","od-label","rage-label"].forEach((id,i)=>document.getElementById(id).textContent=(labels[language] || labels.de)[i]);
   const selector = document.getElementById("app-language");
   if (selector) selector.value = language;
 }
@@ -2775,6 +2783,58 @@ api.onLanguageChanged(function(value) {
   refreshLocaleViews();
   void api.loadUpdateState().then(renderUpdateState);
 });
+const newsDialog = document.getElementById("news-dialog");
+let pendingNews = null;
+function showNews(data) {
+  if (!data || newsDialog.open) return;
+  document.getElementById("news-title").textContent = data.title;
+  document.getElementById("news-version").textContent = "v" + data.sections[0].version;
+  const close = document.getElementById("news-close");
+  close.setAttribute("aria-label", data.close);
+  close.title = data.close;
+  const list = data.sections.map(({ version, lines }, index) => {
+    const section = document.createElement("section");
+    if (index > 0) {
+      const heading = document.createElement("h3");
+      heading.textContent = "v" + version;
+      section.append(heading);
+    }
+    const bullets = document.createElement("ul");
+    for (const line of lines) {
+      const bullet = document.createElement("li");
+      bullet.textContent = line;
+      bullets.append(bullet);
+    }
+    section.append(bullets);
+    return section;
+  });
+  document.getElementById("news-content").replaceChildren(...list);
+  newsDialog.showModal();
+  // Only record the version once the dialog has had a visible paint.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (newsDialog.open && !document.hidden) void api.markNewsSeen().catch(console.error);
+  }));
+}
+function tryPendingNews() {
+  if (!pendingNews || document.hidden || document.querySelector("dialog[open]")) return;
+  const data = pendingNews;
+  pendingNews = null;
+  showNews(data);
+}
+document.getElementById("news-close").addEventListener("click", () => newsDialog.close());
+document.getElementById("news-open").addEventListener("click", async function() {
+  try {
+    const data = await api.loadNews(false);
+    if (!data) return;
+    pendingNews = null;
+    showNews(data);
+  } catch (error) { console.error(error); }
+});
+for (const dialog of document.querySelectorAll("dialog")) dialog.addEventListener("close", tryPendingNews);
+document.addEventListener("visibilitychange", tryPendingNews);
+newsDialog.addEventListener("close", () => {
+  if (latestUpdateState) renderUpdatePrompt(latestUpdateState);
+});
 document.getElementById("update-check-button").addEventListener("click", function() {
   void api.checkForUpdates().then(renderUpdateState);
 });
@@ -2842,6 +2902,10 @@ async function initialize() {
     else void refreshProfile(false);
   }
   if (!settings.tutorialCompleted) showTutorial();
+  void api.loadNews(true).then(data => {
+    pendingNews = data;
+    tryPendingNews();
+  }).catch(console.error);
 }
 void initialize();
 

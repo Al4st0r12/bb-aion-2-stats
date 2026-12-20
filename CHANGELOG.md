@@ -1,5 +1,83 @@
 # Änderungsprotokoll
 
+## 2.0.6 – OBS-Anzeigen und FPS
+
+- „Was ist neu?“ öffnet sich nach einem Update automatisch im Stats-Board und lässt sich später in den Einstellungen erneut öffnen.
+- OD-Energie und Enrage können in OBS getrennt ein- und ausgeblendet werden. Die Taumelanzeige folgt der DPS-Meter-Einstellung und zeigt echte 0-%-Werte korrekt an.
+- Die Spiel-FPS können optional neben dem Ping angezeigt werden.
+
+<details>
+<summary>English</summary>
+
+- “What’s new?” opens in the Stats Board after an update and can be reopened from Settings.
+- OD energy and enrage can be toggled separately in OBS. Stagger follows the DPS meter setting and correctly shows actual 0% values.
+- Game FPS can optionally appear beside ping.
+
+</details>
+
+<details>
+<summary>Français</summary>
+
+- « Nouveautés » s’ouvre dans le tableau de bord après une mise à jour et peut être rouvert depuis les paramètres.
+- L’énergie OD et la rage peuvent être activées séparément dans OBS. La jauge de déséquilibre suit le réglage du compteur DPS et affiche correctement les valeurs réelles de 0 %.
+- Les FPS du jeu peuvent être affichés à côté du ping.
+
+</details>
+
+<details>
+<summary>Español</summary>
+
+- «Novedades» se abre en el panel tras una actualización y se puede volver a abrir desde Ajustes.
+- La energía OD y la furia se pueden activar por separado en OBS. El desequilibrio sigue el ajuste del medidor DPS y muestra correctamente los valores reales de 0 %.
+- Las FPS del juego se pueden mostrar junto al ping.
+
+</details>
+
+<details>
+<summary>Italiano</summary>
+
+- «Novità» si apre nel pannello dopo un aggiornamento e può essere riaperto dalle impostazioni.
+- L’energia OD e la furia si possono attivare separatamente in OBS. Lo stordimento segue l’impostazione del misuratore DPS e mostra correttamente i valori reali dello 0 %.
+- Gli FPS del gioco possono essere mostrati accanto al ping.
+
+</details>
+
+<details>
+<summary>Polski</summary>
+
+- „Co nowego?” otwiera się w panelu po aktualizacji i można to ponownie otworzyć w ustawieniach.
+- Energię OD i szał można włączać osobno w OBS. Pasek zachwiania korzysta z ustawienia miernika DPS i poprawnie pokazuje rzeczywiste wartości 0%.
+- FPS gry można wyświetlać obok pingu.
+
+</details>
+
+<details>
+<summary>Português (Brasil)</summary>
+
+- “Novidades” abre no painel após uma atualização e pode ser reaberto nas configurações.
+- A energia OD e a fúria podem ser ativadas separadamente no OBS. A barra de desequilíbrio segue a configuração do medidor DPS e mostra corretamente valores reais de 0%.
+- O FPS do jogo pode aparecer ao lado do ping.
+
+</details>
+
+<details>
+<summary>한국어</summary>
+
+- 업데이트 후 대시보드에서 ‘새로운 기능’을 표시하며 설정에서 다시 열 수 있습니다.
+- OBS에서 OD 에너지와 광폭화를 각각 켜고 끌 수 있습니다. 무력화 표시는 DPS 미터 설정을 따르며 실제 0% 값을 올바르게 표시합니다.
+- 게임 FPS를 핑 옆에 선택적으로 표시할 수 있습니다.
+
+</details>
+
+<details>
+<summary>日本語</summary>
+
+- アップデート後にダッシュボードで「新機能」を表示し、設定から再度開けます。
+- OBSでODエネルギーと暴走を個別に切り替えられます。よろけ表示はDPSメーターの設定に従い、実際の0%を正しく表示します。
+- ゲームのFPSをPingの横に表示できます。
+
+</details>
+
 ## 2.0.5 – OD-Energie im DPS-Meter
 
 - Das DPS-Meter zeigt die OD-Energie unter dem Servernamen neben dem Ping an. Die Anzeige ist standardmäßig aktiv und passt sich allen sechs Themes an.

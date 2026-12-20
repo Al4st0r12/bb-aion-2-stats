@@ -1507,6 +1507,7 @@
     "partyTotal": "Grup toplamı",
     "odyle": "Odyle enerjisi",
     "ping": "Ping",
+    "fps": "FPS'i göster",
     "jitter": "Gecikme dalgalanması: {ms} ms",
     "fpTimer": "Uçuş gücü dolum süresi",
     "fpPin": "Sabit uçuş gücü göstergesi",

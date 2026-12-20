@@ -78,7 +78,11 @@ test("built UI resources support language switching and English game-data fallba
   assert.match(window.i18n.getDungeonLabel(600001), /^Krao Cave/);
   const tr = readDictionary("ui", "tr");
   const builtTr = readFileSync(new URL("../dist/i18n/ui/tr.json", import.meta.url));
-  assert.deepEqual(builtTr, readFileSync(new URL("../src/data/i18n/ui/tr.json", import.meta.url)));
+  const packaged=JSON.parse(builtTr);
+  for(const name of ["classes","target","dungeon","bbDesign"])assert.deepEqual(packaged[name],tr[name]);
+  assert.equal(packaged.settings.account,undefined);
+  assert.equal(packaged.pluginDock,undefined);
+  assert.equal(packaged.settings.editLayoutBtn,tr.settings.editLayoutBtn);
   await window.i18n.setLanguage("tr", { persist: false });
   assert.equal(window.i18n.getLanguage(), "tr");
   assert.equal(attributes.lang, "tr");

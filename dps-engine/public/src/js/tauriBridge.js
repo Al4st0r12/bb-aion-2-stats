@@ -186,28 +186,17 @@
   let settingsReadId = 0;
   let settingsReadPromise = null;
   let settingsRevision = 0;
-  let pendingSettingsAccountResult = null;
   const settingsKeyRevisions = new Map();
   const cacheSetting = (key, value) => {
     settingsKeyRevisions.set(key, ++settingsRevision);
     settingsCache[key] = String(value);
     try { localStorage.setItem(key, String(value)); } catch {}
   };
-  const applyPendingSettingsAccountResult = () => {
-    if (pendingSettingsAccountResult === null || !window._dpsApp?.accountStateEl
-      || !window._dpsApp?.refreshAccountPanel) return false;
-    const result = pendingSettingsAccountResult;
-    pendingSettingsAccountResult = null;
-    window._dpsApp.refreshAccountPanel(result);
-    window._dpsApp.onAccountPromoResult?.(result);
-    return true;
-  };
   // Linux keeps Settings when it is closed. Shown again, it resumes; not every
   // change is broadcast as setting-changed, so the backend is read again.
   const resumeSettings = ({ resync = true } = {}) => {
     if (viewMode !== "settings" || settingsActive) return;
     settingsActive = true;
-    applyPendingSettingsAccountResult();
     startStatusPolling();
     if (resync && reusesSettings) loadSettings().then((applied) => {
       if (applied && settingsActive) window._dpsApp?.syncSettingsForm?.();
@@ -285,8 +274,8 @@
   // and draw it now rather than at the meter's next 100 ms poll.
   if (viewMode !== "settings") listen("dps-update", (event) => {
     cachedDpsJson = JSON.stringify(event.payload);
-    if (viewMode === "main") publishObsDpsSnapshot(event.payload);
     window._dpsApp?.fetchDps?.();
+    if (viewMode === "main") publishObsDpsSnapshot(event.payload);
     // NOTE: do NOT pre-fetch get_details_context here. It clones the full combat
     // aggregate and runs O(targets×actors×skills) work; firing it every 500ms
     // (even with the details panel closed) was a major source of CPU lag that
@@ -298,7 +287,8 @@
   // opened while nothing changes asks for the current one.
   if (viewMode !== "settings") {
     invoke("get_dps_snapshot").then((dps) => {
-      if (cachedDpsJson == null) cachedDpsJson = JSON.stringify(dps);
+      if (cachedDpsJson != null) return;
+      cachedDpsJson = JSON.stringify(dps);
       if (viewMode === "main") {
         latestObsDpsPayload = dps;
         publishObsDpsSnapshot(dps, true);
@@ -341,7 +331,13 @@
       targetMaxHp: Number(raw.targetMaxHp) || 0,
       targetCurrentHp: Number(raw.targetCurrentHp ?? -1),
       targetTotalDamage: Number(raw.targetTotalDamage) || 0,
-      targetStaggerPct: Number(raw.targetStaggerPct ?? -1),
+      showBossStagger: app.showBossStagger === true,
+      targetStaggerPct: Number.isFinite(raw.targetStaggerPct) ? raw.targetStaggerPct : -1,
+      od: app.bbOd ?? null,
+      rage: app.bbRageSnapshot?.id === raw.targetId && app.bbRageSnapshot?.code === raw.targetMobCode &&
+        app.bbRageSnapshot?.dungeon === (raw.dungeonId || 0) && app.bbRageSnapshot?.time === battleTimeMs &&
+        raw.targetCurrentHp !== 0 && !["state-ended","state-idle"].includes(app.battleTime?.getState?.())
+        ? app.bbRageSnapshot : null,
       totalDps: battleTimeMs > 0 ? partyDamage / battleTimeMs * 1000 : 0,
       metric: metric,
       extras: extras.filter((value) => allowedMetrics.includes(value) && value !== metric).slice(0, 5),
@@ -430,7 +426,9 @@
     latestObsDpsPayload = raw;
     if (!obsDpsPublishingEnabled || viewMode !== "main") return;
     const now = Date.now();
-    if (!force && now - lastObsDpsPublishAt < 500) return;
+    const key = [raw?.targetId,raw?.targetMobCode,raw?.targetCurrentHp===0,!!raw?.battleTime,!!window._dpsApp?.bbRageSnapshot].join("/");
+    if (!force && key===publishObsDpsSnapshot.key && now - lastObsDpsPublishAt < 500) return;
+    publishObsDpsSnapshot.key=key;
     const snapshot = shapeObsDpsSnapshot(raw);
     if (!snapshot) return;
     lastObsDpsPublishAt = now;
@@ -542,24 +540,8 @@
     window._dpsApp?.applyRemoteSettingChange?.(key, String(value));
   });
 
-  listen("account-changed", (event) => {
-    if (viewMode === "settings" && (!settingsActive || !window._dpsApp?.accountStateEl)) {
-      // A device grant finishes once. Keep its outcome while the form is
-      // hidden: account_status alone cannot distinguish pending from expired.
-      pendingSettingsAccountResult = event?.payload || null;
-      return;
-    }
-    window._dpsApp?.refreshAccountPanel?.(event?.payload);
-    window._dpsApp?.onAccountPromoResult?.(event?.payload);
-    // Signed in or out: a supporter's bar textures come or go with it.
-    window._dpsApp?.refreshSupporterStatus?.();
-  });
-
-  // Settings was asked to open while already open; check the account again
-  // behind what it shows.
   const settingsShownSubscription = listen("settings-shown", () => {
     if (viewMode === "settings") ++settingsLifecycleGeneration;
-    if (!applyPendingSettingsAccountResult()) window._dpsApp?.refreshAccountPanel?.();
     resumeSettings();
   });
   const settingsHiddenSubscription = viewMode === "settings" ? listen("settings-hidden", () => {
@@ -787,8 +769,6 @@
       return invoke("tool_window_ready", { label: String(label) }).catch(() => {});
     },
     async notifyUiReady() {
-      // A visible startup or native fallback can precede core installation.
-      if (viewMode === "settings" && settingsActive) applyPendingSettingsAccountResult();
       if (!loadsHidden) return;
       if (viewMode === "settings") {
         await settingsLifecycleReady;
@@ -905,9 +885,6 @@
     setFpPin(on) {
       invoke("fp_pin_show", { on: !!on }).catch(() => {});
     },
-    refreshPlugins() {
-      return invoke("plugin_refresh");
-    },
     // The layout editor (layout.rs): every piece unlocked to arrange. A
     // promise, refused where the desktop places the windows itself.
     editLayout() {
@@ -948,6 +925,9 @@
     // --- Ping ---
     getPingMs() {
       return cachedPing;
+    },
+    meterFpsWatch(on) {
+      return invoke("meter_fps_watch", { on: !!on });
     },
 
     // --- Connection Info ---
@@ -1021,14 +1001,6 @@
       return this.getSetting("dpsMeter.lockHotkey") || "Ctrl+Alt+L";
     },
     // No default: "" until one is set.
-    getCurrentPluginWindowsHotKey() {
-      return this.getSetting("dpsMeter.pluginWindowsHotkey") || "";
-    },
-    setPluginWindowsHotkey(mods, vk) {
-      const label = this._buildHotkeyLabel(mods, vk);
-      if (label) this.setSetting("dpsMeter.pluginWindowsHotkey", label);
-    },
-    // The layout editor's (layout.rs): no default either.
     getCurrentLayoutHotKey() {
       return this.getSetting("dpsMeter.layoutHotkey") || "";
     },
@@ -1047,19 +1019,6 @@
       this.setSetting("dpsMeter.lockHotkey", "Ctrl+Alt+L");
       this.setSetting("dpsMeter.pluginWindowsHotkey", "");
       this.setSetting("dpsMeter.layoutHotkey", "");
-    },
-    // The plugins' hotkeys (plugins/hotkeys.rs): [{ plugin, pluginName, id,
-    // label, key ("" none), default }], of the plugins that are on.
-    getPluginHotkeys() {
-      return invoke("plugin_hotkeys").catch(() => []);
-    },
-    // A plugin hotkey's key: a label, "" none, or null for its default.
-    // Resolves to the rows again.
-    setPluginHotkey(plugin, id, key) {
-      return invoke("plugin_hotkey_set", { plugin, id, key });
-    },
-    resetPluginHotkeys() {
-      return invoke("plugin_hotkeys_reset").catch(() => []);
     },
     // Each key's registration: { <key>: "ok" | "taken" | "unset", and on
     // Linux "<key>.assigned": the key the desktop gave it }. A plugin's key
@@ -1160,9 +1119,6 @@
     },
     // Sends the newest packet captures to the developer. Resolves with
     // { code, files }; rejects with a message to show as is.
-    sendLogsToDev() {
-      return invoke("send_logs_to_dev");
-    },
     // Run as administrator from now on (for the game's frame rate): on
     // restarts the meter elevated, Windows asking; resolves false when the
     // prompt was refused. Off takes effect at the next start.
@@ -1214,104 +1170,6 @@
       return invoke("load_fight", { id }).then((r) => JSON.stringify(r)).catch(() => null);
     },
 
-    // Asked by the account line and the supporter check together on every
-    // window's start: one request to the site answers both.
-    accountStatus() {
-      if (!this._accountStatus) {
-        this._accountStatus = invoke("account_status").finally(() => {
-          this._accountStatus = null;
-        });
-      }
-      return this._accountStatus;
-    },
-
-    // Fights uploaded without an account from this PC, not claimed yet:
-  // { hasGuest }. A claim code from an optional account service: { code, expiresAt, url }.
-    guestStatus() {
-      return invoke("guest_status");
-    },
-    guestClaimCode() {
-      return invoke("guest_claim_code");
-    },
-
-    // Supporter backups (backup.rs): the site's state with this PC's last
-    // backup; back up now (files); restore snapshot `id` (the meter restarts);
-    // delete the whole backup.
-    backupStatus() {
-      return invoke("backup_status");
-    },
-    backupNow() {
-      return invoke("backup_now");
-    },
-    backupRestore(id) {
-      return invoke("backup_restore", { id });
-    },
-    backupDelete() {
-      return invoke("backup_delete");
-    },
-
-  // Party naming on a compatible service: true/false, or null when this account
-    // can't use it. With `enabled`, sets it first.
-    partyNames(enabled) {
-      return invoke("account_party_names", { enabled: enabled ?? null });
-    },
-
-    discordActivityAvailable() {
-      return invoke("discord_activity_available");
-    },
-
-    // The stream overlay for OBS on another PC, as
-    // { enabled, running, port, urls, error }. Configure and New key resolve
-    // with the status after the change; configure rejects a bad port.
-    streamOverlayStatus() {
-      return invoke("stream_overlay_status");
-    },
-    streamOverlayConfigure(enabled, port) {
-      return invoke("stream_overlay_configure", { enabled: !!enabled, port: Number(port) });
-    },
-    streamOverlayNewKey() {
-      return invoke("stream_overlay_new_key");
-    },
-    // How the meter window looks now, for the stream overlay to draw the same.
-    streamOverlayLook(look) {
-      return invoke("stream_overlay_look", { look });
-    },
-
-    // The last check's answer, at once: null if none has run yet, else
-    // { who } with who null when signed out.
-    accountStatusCached() {
-      return invoke("account_status_cached").then((seen) =>
-        seen === null || seen === undefined ? null : { who: seen }
-      );
-    },
-
-    // Starts the device grant and opens the browser. Resolves with the code to
-    // show; completion arrives later on the "account-changed" event.
-    accountBeginLink() {
-      return invoke("account_begin_link");
-    },
-
-    accountSignOut() {
-      return invoke("account_sign_out").catch(() => {});
-    },
-
-    // Writes the two files an upload would send and returns a summary.
-    // Deliberately does NOT upload — see docs/PRIVACY.md and the
-    // `preview_share` command. Rejects with a message the UI shows verbatim.
-    previewShare(id) {
-      return invoke("preview_share", { fightId: id });
-    },
-
-  // Uploads the fight's Evidence Slice to an optional service and resolves with
-    // { url, visibility, duplicate }. Rejects with a message to show as is.
-    uploadFight(id) {
-      return invoke("upload_fight", { fightId: id });
-    },
-
-    // { fightId: { hasSlice, url } } for every fight that can be, or was, uploaded.
-    shareStatus() {
-      return invoke("share_status").catch(() => ({}));
-    },
 
     deleteFight(id) {
       invoke("delete_fight", { id }).catch(() => {});
@@ -1370,29 +1228,6 @@
     },
 
     // --- Fetch ---
-    fetchUrlAsync(url, callbackId) {
-      // checkRelease.js registers a callback via window._fetchUrlCallback(id, raw)
-      if (window.a2Build?.online === false) {
-        if (callbackId && typeof window._fetchUrlCallback === "function") {
-          window._fetchUrlCallback(callbackId, JSON.stringify({ error: "not in this build" }));
-        }
-        return;
-      }
-      // Add cache-buster and no-cache headers to avoid stale CDN responses
-      const bustUrl = url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now();
-      fetch(bustUrl, { cache: "no-store" })
-        .then((r) => r.text())
-        .then((text) => {
-          if (callbackId && typeof window._fetchUrlCallback === "function") {
-            window._fetchUrlCallback(callbackId, text);
-          }
-        })
-        .catch(() => {
-          if (callbackId && typeof window._fetchUrlCallback === "function") {
-            window._fetchUrlCallback(callbackId, JSON.stringify({ error: "fetch failed" }));
-          }
-        });
-    },
 
     // --- Admin ---
     isAdmin() {
@@ -1424,7 +1259,6 @@
   // A repeat without a show in between is ignored.
   if (viewMode === "settings") window.addEventListener("settings-hidden", () => {
     ++settingsLifecycleGeneration;
-    window._dpsApp?.invalidateStreamOverlaySettings?.();
     if (settingsActive === false) return;
     settingsActive = false;
     clearInterval(statusTimer);

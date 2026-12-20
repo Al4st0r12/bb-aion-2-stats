@@ -1596,8 +1596,8 @@ body:not(.noStatColours) .metricMenu:not(.targetMenu) .metricMenuItem.isShown .m
 :is(.meter, .barPreviewPanel).slim .list .item .dps > p { font-size: 12.5px; }
 :is(.meter, .barPreviewPanel).slim .list .item .dps .dpsContribution { font-size: 9px; min-width: 28px; }
 .meter.slim .meterFooter { height: 19px; padding: 0 19px 0 8px; }
-.meter.slim .pingDisplay { font-size: 10px; }
-.meter.slim .pingDisplay .pingIcon { width: 11px; height: 11px; }
+.meter.slim .pingDisplay, .meter.slim .fpsDisplay { font-size: 10px; }
+.meter.slim .pingDisplay .pingIcon, .meter.slim .fpsDisplay .fpsIcon { width: 11px; height: 11px; }
 .meter.slim .battleTime .tick { font-size: 10px; }
 .meter.slim .battleTime .analysisStatus { font-size: 10px; }
 .meter.slim .meterTotalBar { font-size: 9.5px; }
@@ -3701,7 +3701,8 @@ html.supporterFlair .supporterLetter {
 .meter.slim .odyleDisplay .odyleIcon { width: 12px; height: 12px; }
 
 /* Ping display — sits below the meter, outside the meter viewport */
-.pingDisplay {
+.pingDisplay,
+.fpsDisplay {
   display: none;
   margin: 0;
   padding: 0;
@@ -3720,10 +3721,12 @@ html.supporterFlair .supporterLetter {
   align-items: center;
   gap: 4px;
 }
-.pingDisplay.isVisible {
+.pingDisplay.isVisible,
+.fpsDisplay.isVisible {
   display: flex;
 }
-.pingDisplay .pingIcon {
+.pingDisplay .pingIcon,
+.fpsDisplay .fpsIcon {
   width: 13px;
   height: 13px;
   flex-shrink: 0;

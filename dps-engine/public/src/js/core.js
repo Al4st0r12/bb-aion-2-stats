@@ -75,8 +75,6 @@ const SETTING_CHOICES = {
   clearOnZone: { allowed: ["instance", "any", "never"], fallback: "instance" },
   // Seconds without combat before the meter hides; "0" is off (app.rs, #106).
   hideOutOfCombat: { allowed: ["0", "10", "20", "30", "60", "120"], fallback: "0" },
-  // The number after the level in the Discord activity (presence.rs).
-  discordStat: { allowed: ["combatPower", "gearScore", "off"], fallback: "off" },
   // A pattern over the meter's bars: a supporter's perk (applyBarTexture).
   // The Settings window's own colours (styles.css, data-settings-theme):
   // "meter" keeps the meter theme's accent.
@@ -112,6 +110,7 @@ const FOOTER_DISPLAYS = [
   ["showFpPin", "footerMenu.fpPin", "Flight power as a pin"],
   ["fpDetailed", "footerMenu.fpDetailed", "Detailed flight timer"],
   ["showPing", "footerMenu.ping", "Ping"],
+  ["showFps", "footerMenu.fps", "FPS"],
 ];
 
 // The target mode menu, in the button's old cycle order: mode, the label the
@@ -124,7 +123,6 @@ const TARGET_MENU_MODES = [
 ];
 
 const METER_SHORTCUTS = {
-  "dpsMeter.showRefreshPluginsBtn": [".showRefreshPluginsBtnCheckbox", ".refreshPluginsShortcut"],
   "dpsMeter.showEditLayoutBtn": [".showEditLayoutBtnCheckbox", ".editLayoutShortcut"],
 };
 
@@ -132,7 +130,6 @@ const METER_SHORTCUTS = {
 // the control that applies them. See DpsApp.applyRemoteSettingChange().
 const REMOTE_APPLIED_SETTING_CONTROLS = {
   "dpsMeter.roundDps": ".roundDpsCheckbox",
-  "dpsMeter.parseAnim": ".parseAnimCheckbox",
   "dpsMeter.showDpsSuffix": ".showDpsSuffixCheckbox",
   "dpsMeter.pinMeToTop": ".pinMeToTopCheckbox",
   "dpsMeter.mainPlayerNamesBold": ".playerNamesBoldCheckbox",
@@ -144,9 +141,6 @@ const REMOTE_APPLIED_SETTING_CONTROLS = {
   "dpsMeter.showSuspendBtn": ".showSuspendBtnCheckbox",
   "dpsMeter.showLockBtn": ".showLockBtnCheckbox",
   "dpsMeter.lockKeepButtons": ".lockKeepButtonsCheckbox",
-  "dpsMeter.showDockBtn": ".showDockBtnCheckbox",
-  // Set from the main window by the account offer.
-  "dpsMeter.autoUpload": ".autoUploadCheckbox",
 };
 
 class DpsApp {
@@ -207,6 +201,7 @@ class DpsApp {
       showSupporterColors: "dpsMeter.showSupporterColors",
       mainPlayerDpsBold: "dpsMeter.mainPlayerDpsBold",
       showPing: "dpsMeter.showPing",
+      showFps: "dpsMeter.showFps",
       showOdyle: "dpsMeter.showOdyle",
       odyleLast: "dpsMeter.odyleLast",
       showFpTimer: "dpsMeter.showFpTimer",
@@ -235,26 +230,15 @@ class DpsApp {
       autoHideMeter: "dpsMeter.autoHideMeter",
       hideWhenGameClosed: "dpsMeter.hideWhenGameClosed",
       hideForGameMenus: "dpsMeter.hideForGameMenus",
-      backupAuto: "dpsMeter.backupAuto",
-      backupSlices: "dpsMeter.backupSlices",
       closeWithGame: "dpsMeter.closeWithGame",
-      pluginWindowsHidePins: "dpsMeter.pluginWindowsHidePins",
       hideWhenSolo: "dpsMeter.hideWhenSolo",
       hideOutOfCombat: "dpsMeter.hideOutOfCombat",
       globalHotkeys: "dpsMeter.globalHotkeys",
       bossLogs: "dpsMeter.bossLogsEnabled",
       saveRawPackets: "dpsMeter.saveRawPackets",
-      autoUpload: "dpsMeter.autoUpload",
-      guestUpload: "dpsMeter.guestUpload",
       sharingAsked: "dpsMeter.sharingAsked",
       lastSeenVersion: "dpsMeter.lastSeenVersion",
-      discordActivity: "dpsMeter.discordActivity",
-      discordStat: "dpsMeter.discordStat",
-      discordPromoShown: "dpsMeter.discordPromoShown",
       partyPresence: "dpsMeter.partyPresence",
-      partyPromoShown: "dpsMeter.partyPromoShown",
-      accountPromoShown: "dpsMeter.accountPromoShown",
-      guestPromoShown: "dpsMeter.guestPromoShown",
       windowOpacity: "dpsMeter.windowOpacity",
       meterWidth: "dpsMeter.meterWidth",
       meterMinHeight: "dpsMeter.meterMinHeight",
@@ -265,7 +249,6 @@ class DpsApp {
       showSuspendBtn: "dpsMeter.showSuspendBtn",
       showLockBtn: "dpsMeter.showLockBtn",
       lockKeepButtons: "dpsMeter.lockKeepButtons",
-      showDockBtn: "dpsMeter.showDockBtn",
       overlayLocked: "dpsMeter.overlayLocked",
     };
 
@@ -459,6 +442,7 @@ class DpsApp {
     if (window.A2_VIEW === "settings") {
       // Opening settings must not construct or lay out the hidden combat views.
       this.showPing = this.safeGetSetting(this.storageKeys.showPing) !== "false";
+      this.showFps = this.safeGetSetting(this.storageKeys.showFps) === "true";
       this.showOdyle = this.safeGetSetting(this.storageKeys.showOdyle) !== "false";
       this.showFpTimer = this.safeGetSetting(this.storageKeys.showFpTimer) === "true";
       this.showTtk = this.safeGetSetting(this.storageKeys.showTtk) !== "false";
@@ -474,8 +458,6 @@ class DpsApp {
         this.settingsSelections.language = lang;
         this.initializeSettingsDropdowns();
         this.refreshConnectionInfo();
-        this.updateSupportPrimaryAction(lang);
-        this.updateSupportQrImage(this.supportPrimaryButton?.dataset.support || "afdian");
       });
       return;
     }
@@ -505,7 +487,6 @@ class DpsApp {
     this.suspendBtn = document.querySelector(".suspendBtn");
     this.updatesBtn = document.querySelector(".updatesBtn");
     this.lockBtn = document.querySelector(".lockBtn");
-    this.dockBtn = document.querySelector(".dockBtn");
     this.headerBtns = document.querySelector(".headerBtns");
     this.targetModeBtn = document.querySelector(".footerBtns .targetModeBtn");
     this.collapseBtn = document.querySelector(".collapseBtn");
@@ -623,6 +604,12 @@ class DpsApp {
 
     this.pingEl = document.querySelector(".pingDisplay");
     this.showPing = this.safeGetSetting(this.storageKeys.showPing) !== "false";
+    this.fpsEl = document.querySelector(".fpsDisplay");
+    this.showFps = this.safeGetSetting(this.storageKeys.showFps) === "true";
+    this._fpsGeneration = 0;
+    this._fpsBusy = false;
+    this._fpsRequested = false;
+    if ((!window.A2_VIEW || window.A2_VIEW === "main") && this.showFps) this.startFpsTracking();
     // Odyle energy, pushed by the backend ("odyle-energy") once the game has
     // sent it: at login, after a server transfer, and when it changes. Off
     // unless turned on in Settings. Until then, the last value seen for this
@@ -788,21 +775,9 @@ class DpsApp {
       }
       this.refreshConnectionInfo();
       this.refreshBossLabel();
-      this.updateSupportVisibility(lang);
-      this.updateSupportPrimaryAction(lang);
-      this.updateSupportQrImage(this.supportPrimaryButton?.dataset.support || "afdian");
     });
-    // Settings, Details and History run this same bundle; only the overlay
-    // checks, or every Settings open would ask again.
-    // Not in the private build, which checks for nothing (build_features).
-    if (window.A2_VIEW === "main") {
-      Promise.resolve(window.a2BuildReady).then((build) => {
-        if (build?.online !== false) this.setupUpdatesButton();
-      });
-    }
     this.setupConsoleDebugging();
     this.bindNativeHotkeyBridge();
-    this.startStreamLookSync();
 
     try {
       const extras = JSON.parse(this.safeGetStorage(this.storageKeys.extraMetrics) || "[]");
@@ -868,63 +843,6 @@ class DpsApp {
       this.startWindowTitlePolling();
       this.fetchDps();
     }
-  }
-
-  // The green button in the title: shown while a meter update or plugin
-  // updates are waiting, in place of a window popping up over the game at
-  // start. A click asks about each, as those windows did.
-  setupUpdatesButton() {
-    const btn = this.updatesBtn;
-    if (!btn) return;
-    const invoke = window.__TAURI__?.core?.invoke;
-    const found = { meter: null, plugins: [] };
-    const render = () => {
-      const lines = [];
-      if (found.meter) {
-        lines.push(window.i18n?.format?.("header.updates.meter", { version: found.meter }, `BB-AION 2 Stats DPS ${found.meter} is available`)
-          ?? `BB-AION 2 Stats DPS ${found.meter} is available`);
-      }
-      if (found.plugins.length) {
-        const list = found.plugins.map((u) => `${u.name} ${u.to}`).join(", ");
-        lines.push(window.i18n?.format?.("header.updates.plugins", { list }, `Plugin updates: ${list}`)
-          ?? `Plugin updates: ${list}`);
-      }
-      btn.hidden = !lines.length;
-      const tip = lines.join("\n");
-      btn.title = tip;
-      btn.setAttribute("aria-label", tip);
-    };
-    window.ReleaseChecker?.start?.((latest) => {
-      found.meter = latest;
-      render();
-    });
-    const takePlugins = (list) => {
-      found.plugins = Array.isArray(list) ? list : [];
-      render();
-    };
-    window.__TAURI__?.event?.listen?.("plugin-updates", (e) => takePlugins(e.payload));
-    invoke?.("plugin_pending_updates").then(takePlugins).catch(() => {});
-    this.i18n?.onChange?.(render);
-    let busy = false;
-    btn.addEventListener("click", async () => {
-      if (busy) return;
-      busy = true;
-      try {
-        if (found.meter) {
-          // Installing closes the meter; declined, the button stays.
-          if (await window.ReleaseChecker?.offer?.()) found.meter = null;
-        }
-        if (found.plugins.length) {
-          await invoke?.("plugin_offer_updates");
-          found.plugins = [];
-        }
-      } catch (e) {
-        console.error("[BB-AION] Update offer failed:", e);
-      } finally {
-        busy = false;
-        render();
-      }
-    });
   }
 
   bindNativeHotkeyBridge() {
@@ -1143,6 +1061,7 @@ class DpsApp {
 
     this._battleTimeVisible = false;
     this._lastBattleTimeMs = null;
+    this.bbRageSnapshot = null;
     if (this.bbRageEl) this.bbRageEl.hidden = true;
     this.bbRageEstimator?.reset();
     this.battleTime?.reset?.();
@@ -1644,6 +1563,10 @@ class DpsApp {
       this._lastPanelRenderAt = 0;
     }
     const raw = window.dpsData?.getDpsData?.();
+    if (!raw || ["state-ended","state-idle"].includes(this.battleTime?.getState?.())) {
+      this.bbRageSnapshot=null;
+      if(this.bbRageEl)this.bbRageEl.hidden=true;
+    }
     // globalThis.uiDebug?.log?.("getBattleDetail", raw);
 
     // 값이 없으면 타이머 숨김
@@ -2042,7 +1965,7 @@ class DpsApp {
     const targetCurrentHp = Number.isFinite(Number(payload?.targetCurrentHp))
       ? Number(payload.targetCurrentHp)
       : -1;
-    const targetStaggerPct = Number.isFinite(Number(payload?.targetStaggerPct)) ? Number(payload.targetStaggerPct) : -1;
+    const targetStaggerPct = Number.isFinite(payload?.targetStaggerPct) && payload.targetStaggerPct >= 0 ? Math.min(payload.targetStaggerPct,100) : -1;
     const targetIsBoss = payload?.targetIsBoss === true;
     const trainLimitReached = payload?.trainLimitReached === true;
     const targetMobCode = Math.trunc(Number(payload?.targetMobCode)) || 0;
@@ -2977,10 +2900,6 @@ class DpsApp {
     this.lockBtn?.addEventListener("click", () => {
       this._setOverlayLocked(!this._overlayLocked);
     });
-    // The plugin dock, opened or closed as by its own ×.
-    this.dockBtn?.addEventListener("click", () => {
-      window.__TAURI__?.core?.invoke?.("dock_toggle").catch((e) => console.warn("dock_toggle", e));
-    });
     this.bindTargetMenu();
     this.bindMetricMenu();
     this.bindFooterMenu();
@@ -3135,264 +3054,6 @@ class DpsApp {
     }, 1500);
   }
 
-  setAccountState(text) {
-    if (!this.accountStateEl) return;
-    this.accountStateEl.textContent = text;
-    // A short state stays on one line beside its button; a long one (an
-    // error saying why sign-in failed) wraps rather than being cut off.
-    this.accountStateEl.title = text || "";
-    this.accountStateEl.classList.toggle("isLong", String(text || "").length > 40);
-  }
-
-  // Reflects whatever the backend reports. Called on open, after sign-out, and
-  // from the "account-changed" event the device-grant poll emits when the
-  // player approves or declines in the browser.
-  async refreshAccountPanel(result) {
-    if (!this.accountStateEl) return;
-    const request = this._accountPanelRequest = (this._accountPanelRequest || 0) + 1;
-    const current = () => request === this._accountPanelRequest;
-    // Signed in: the fights this PC uploaded as a guest became theirs.
-    if (result && result.connected && Number(result.claimed) > 0) {
-      this._claimedNote = window.i18n?.format?.(
-        "settings.account.claimed", { count: Number(result.claimed) },
-        `${Number(result.claimed)} fights uploaded from this PC are now yours.`
-      );
-    }
-    if (result && result.connected === false && result.error) {
-      const msg = String(result.error);
-      this.setAccountState(
-        window.i18n?.format?.("settings.account.failed", { error: msg }, `Sign-in failed: ${msg}`)
-      );
-      if (this.accountCodeBox) this.accountCodeBox.style.display = "none";
-      if (this.accountConnectBtn) this.accountConnectBtn.disabled = false;
-      return;
-    }
-
-    // The last known answer first, so the panel is right the moment it opens;
-    // the server's can take seconds, and nothing else waits on it.
-    if (!result) {
-      try {
-        const seen = await window.javaBridge?.accountStatusCached?.();
-        if (!current()) return;
-        if (seen) this.paintAccount(seen.who);
-      } catch {}
-    }
-    if (!current()) return;
-
-    let who = null;
-    try {
-      who = await window.javaBridge?.accountStatus?.();
-    } catch (err) {
-      if (!current()) return;
-      // A token is stored but could not be checked (keyring locked, server
-      // down): say why, and do not ask for a new sign-in.
-      this.paintAccountUnavailable(typeof err === "string" ? err : err?.message || String(err));
-      return;
-    }
-    if (current()) this.paintAccount(who);
-  }
-
-  paintAccountUnavailable(message) {
-    if (this.accountCodeBox?.style.display === "block") return;
-    if (this.accountConnectBtn) this.accountConnectBtn.style.display = "none";
-    if (this.accountSignOutBtn) this.accountSignOutBtn.style.display = "";
-    this.setAccountState(message);
-  }
-
-  paintAccount(who) {
-    const signedIn = !!who;
-    // A sign-in waiting for approval in the browser keeps its code and its
-    // "waiting" line; its outcome arrives on "account-changed".
-    if (!signedIn && this.accountCodeBox?.style.display === "block") return;
-    if (this.accountCodeBox && signedIn) this.accountCodeBox.style.display = "none";
-    if (this.accountConnectBtn) {
-      this.accountConnectBtn.disabled = false;
-      this.accountConnectBtn.style.display = signedIn ? "none" : "";
-    }
-    if (this.accountSignOutBtn) {
-      this.accountSignOutBtn.style.display = signedIn ? "" : "none";
-    }
-
-    this.paintGuest(signedIn);
-    if (!signedIn) {
-      this.setAccountState(window.i18n?.t?.("settings.account.signedOut", "Not signed in"));
-      this.setSupporter(false);
-      return;
-    }
-    const name = who.displayName || who.display_name || "";
-    let label = window.i18n?.format?.(
-      "settings.account.signedIn",
-      { name },
-      `Signed in as ${name}`
-    );
-    if (who.supporter) {
-      label += " · " + window.i18n?.t?.("settings.account.supporter", "Supporter");
-    }
-    this.setSupporter(who.supporter);
-    if (this._claimedNote) label += " · " + this._claimedNote;
-    this.setAccountState(label);
-  }
-
-  // Supporter backups (backup.rs). Everyone sees what a donation ($5 a year)
-  // gets; a supporter (or one lapsed, read-only) gets the controls, the
-  // account's snapshots and this PC's last backup.
-  paintBackup(signedIn) {
-    const t = (key, fallback, vars) =>
-      (vars ? window.i18n?.format?.(key, vars, fallback) : window.i18n?.t?.(key, fallback)) || fallback;
-    const status = document.querySelector(".backupStatus");
-    const nowBtn = document.querySelector(".backupNowBtn");
-    const supportBtn = document.querySelector(".backupSupportBtn");
-    const promo = document.querySelector(".backupPromo");
-    const restoreRow = document.querySelector(".backupRestoreRow");
-    const select = document.querySelector(".backupSnapshotSelect");
-    const show = (mode) => {
-      const supporter = mode === "active";
-      for (const el of document.querySelectorAll(".backupSupporterOnly")) el.style.display = supporter ? "" : "none";
-      if (nowBtn) nowBtn.style.display = supporter ? "" : "none";
-      if (supportBtn) supportBtn.style.display = supporter ? "none" : "";
-      if (promo) promo.style.display = supporter ? "none" : "";
-      if (restoreRow) restoreRow.style.display = mode === "active" || mode === "read_only" ? "" : "none";
-    };
-    if (status) status.textContent = "";
-    show("none");
-    if (!signedIn) return;
-    const seq = (this._backupSeq = (this._backupSeq || 0) + 1);
-    window.javaBridge?.backupStatus?.().then((b) => {
-      if (seq !== this._backupSeq || !b) return;
-      show(b.mode);
-      const mb = (n) => (Number(n || 0) / (1024 * 1024)).toFixed(Number(n || 0) > 100 * 1024 * 1024 ? 0 : 1);
-      const lines = [];
-      const last = b.local?.lastBackupMs;
-      if (b.mode === "active" || b.mode === "read_only") {
-        const when = last ? new Date(last).toLocaleString() : "";
-        const files = b.local?.lastFiles || 0;
-        lines.push(
-          last
-            ? t("settings.backup.last", `Last backup: ${when} (${files} files)`, { when, files })
-            : t("settings.backup.never", "Not backed up from this PC yet.")
-        );
-        const used = mb(b.used_bytes);
-        const quota = mb(b.quota_bytes);
-        lines.push(t("settings.backup.used", `${used} of ${quota} MB used`, { used, quota }));
-      }
-      if (b.mode === "read_only") {
-        lines.push(t("settings.backup.readOnly", "Your supporter status has ended: you can still restore, but no new backups are made."));
-      }
-      if (b.local?.lastError && b.mode === "active") lines.push(b.local.lastError);
-      if (status) status.textContent = lines.join(" · ");
-      if (select) {
-        select.replaceChildren(
-          ...(b.snapshots || []).map((s) => {
-            const o = document.createElement("option");
-            o.value = s.id;
-            o.textContent = `${new Date(s.created_at).toLocaleString()} · ${s.files} · ${mb(s.bytes)} MB`;
-            return o;
-          })
-        );
-        const none = !select.options.length;
-        document.querySelector(".backupRestoreBtn")?.toggleAttribute("disabled", none);
-        document.querySelector(".backupDeleteBtn")?.toggleAttribute("disabled", none);
-      }
-    }).catch((err) => {
-      if (seq !== this._backupSeq) return;
-      if (status) status.textContent = typeof err === "string" ? err : err?.message || "";
-    });
-  }
-
-  initBackup() {
-    const t = (key, fallback) => window.i18n?.t?.(key, fallback) || fallback;
-    const say = (text) => {
-      const status = document.querySelector(".backupStatus");
-      if (status) status.textContent = text;
-    };
-    const error = (err) => say(typeof err === "string" ? err : err?.message || String(err));
-    const autoBox = document.querySelector(".backupAutoCheckbox");
-    if (autoBox) {
-      autoBox.checked = this.safeGetSetting(this.storageKeys.backupAuto) === "true";
-      autoBox.addEventListener("change", (e) => this.safeSetSetting(this.storageKeys.backupAuto, String(!!e.target?.checked)));
-    }
-    const slicesBox = document.querySelector(".backupSlicesCheckbox");
-    if (slicesBox) {
-      slicesBox.checked = this.safeGetSetting(this.storageKeys.backupSlices) === "true";
-      slicesBox.addEventListener("change", (e) => this.safeSetSetting(this.storageKeys.backupSlices, String(!!e.target?.checked)));
-    }
-    document.querySelector(".backupSupportBtn")?.addEventListener("click", () => this.openExternalLink("https://bbaion.nightclubcity.de/"));
-    const nowBtn = document.querySelector(".backupNowBtn");
-    nowBtn?.addEventListener("click", () => {
-      nowBtn.disabled = true;
-      say(t("settings.backup.running", "Backing up…"));
-      window.javaBridge?.backupNow?.()
-        .then(() => this.paintBackup(true))
-        .catch(error)
-        .finally(() => {
-          nowBtn.disabled = false;
-        });
-    });
-    // Restore and delete ask twice: the first press arms the button for 4 s.
-    const armed = (btn, confirmKey, confirmText, run) => {
-      if (!btn) return;
-      let timer = null;
-      let label = "";
-      btn.addEventListener("click", () => {
-        if (!timer) {
-          label = btn.textContent;
-          btn.textContent = t(confirmKey, confirmText);
-          timer = setTimeout(() => {
-            btn.textContent = label;
-            timer = null;
-          }, 4000);
-          return;
-        }
-        clearTimeout(timer);
-        timer = null;
-        btn.textContent = label;
-        run();
-      });
-    };
-    armed(document.querySelector(".backupRestoreBtn"), "settings.backup.restoreConfirm", "Press again to restore", () => {
-      const id = document.querySelector(".backupSnapshotSelect")?.value;
-      if (!id) return;
-      say(t("settings.backup.restoring", "Downloading the backup… the meter restarts when it's done."));
-      window.javaBridge?.backupRestore?.(id).catch(error);
-    });
-    armed(document.querySelector(".backupDeleteBtn"), "settings.backup.deleteConfirm", "Press again to delete", () => {
-      window.javaBridge?.backupDelete?.().then(() => this.paintBackup(true)).catch(error);
-    });
-  }
-
-  // Optional party-name metadata is only available when a compatible service is enabled.
-  paintPartyNames(signedIn) {
-    if (!this.partyNamesRow) return;
-    if (!signedIn) {
-      this.partyNamesRow.style.display = "none";
-      return;
-    }
-    window.javaBridge?.partyNames?.().then((enabled) => {
-      this.partyNamesRow.style.display = enabled === null || enabled === undefined ? "none" : "";
-      if (this.partyNamesCheckbox) this.partyNamesCheckbox.checked = !!enabled;
-    }).catch(() => {
-      this.partyNamesRow.style.display = "none";
-    });
-  }
-
-  // Signed out: uploading without an account instead of to one, and, once
-  // this PC has guest fights, how to claim them. Signed in: the account's.
-  paintGuest(signedIn) {
-    document.querySelector(".autoUploadRow")?.style.setProperty("display", signedIn ? "" : "none");
-    this.paintPartyNames(signedIn);
-    this.paintBackup(signedIn);
-    for (const row of document.querySelectorAll(".guestUploadRow")) row.style.setProperty("display", signedIn ? "none" : "");
-    document.querySelector(".privacySignedIn")?.style.setProperty("display", signedIn ? "" : "none");
-    if (!this.guestClaimRow) return;
-    if (signedIn) {
-      this.guestClaimRow.style.display = "none";
-      return;
-    }
-    window.javaBridge?.guestStatus?.().then((g) => {
-      this.guestClaimRow.style.display = g?.hasGuest ? "" : "none";
-    }).catch(() => {});
-  }
-
   setupSettingsPanel() {
     this.settingsPanel = document.querySelector(".settingsPanel");
     this.settingsClose = document.querySelector(".settingsClose");
@@ -3414,8 +3075,6 @@ class DpsApp {
     this.clearOnZoneDropdownMenu = document.querySelector(".clearOnZoneDropdownMenu");
     this.hideOutOfCombatDropdownBtn = document.querySelector(".hideOutOfCombatDropdownBtn");
     this.hideOutOfCombatDropdownMenu = document.querySelector(".hideOutOfCombatDropdownMenu");
-    this.discordStatDropdownBtn = document.querySelector(".discordStatDropdownBtn");
-    this.discordStatDropdownMenu = document.querySelector(".discordStatDropdownMenu");
     this.trainSelectionModeDropdownMenu = document.querySelector(".trainSelectionModeDropdownMenu");
     this.trainTimeLimitDropdownBtn = document.querySelector(".trainTimeLimitDropdownBtn");
     this.trainTimeLimitDropdownMenu = document.querySelector(".trainTimeLimitDropdownMenu");
@@ -3459,8 +3118,6 @@ class DpsApp {
     this.shareDataCheckbox = document.querySelector(".shareDataCheckbox");
     this.partyPresenceCheckbox = document.querySelector(".partyPresenceCheckbox");
     this.saveRawPacketsCheckbox = document.querySelector(".saveRawPacketsCheckbox");
-    this.sendLogsBtn = document.querySelector(".sendLogsBtn");
-    this.sendLogsStatus = document.querySelector(".sendLogsStatus");
     this.pinMeToTopCheckbox = document.querySelector(".pinMeToTopCheckbox");
     this.detailsMonitorDropdownBtn = document.querySelector(".detailsMonitorDropdownBtn");
     this.detailsMonitorDropdownMenu = document.querySelector(".detailsMonitorDropdownMenu");
@@ -3469,19 +3126,6 @@ class DpsApp {
     this.meterLayoutDropdownMenu = document.querySelector(".meterLayoutDropdownMenu");
     this.playerNamesBoldCheckbox = document.querySelector(".playerNamesBoldCheckbox");
     this.showSupporterColorsCheckbox = document.querySelector(".showSupporterColorsCheckbox");
-    this.autoUploadCheckbox = document.querySelector(".autoUploadCheckbox");
-    this.partyNamesRow = document.querySelector(".partyNamesRow");
-    this.partyNamesCheckbox = document.querySelector(".partyNamesCheckbox");
-    this.guestUploadCheckbox = document.querySelector(".guestUploadCheckbox");
-    this.guestClaimRow = document.querySelector(".guestClaimRow");
-    this.guestClaimText = document.querySelector(".guestClaimText");
-    this.guestClaimBtn = document.querySelector(".guestClaimBtn");
-    this.accountStateEl = document.querySelector(".accountState");
-    this.accountHintEl = document.querySelector(".accountHint");
-    this.accountConnectBtn = document.querySelector(".accountConnectBtn");
-    this.accountSignOutBtn = document.querySelector(".accountSignOutBtn");
-    this.accountCodeBox = document.querySelector(".accountCodeBox");
-    this.accountCodeEl = document.querySelector(".accountCode");
     this.playerDpsBoldCheckbox = document.querySelector(".playerDpsBoldCheckbox");
     this.meterOpacityInput = document.querySelector(".meterOpacityInput");
     this.meterOpacityValue = document.querySelector(".meterOpacityValue");
@@ -3493,23 +3137,6 @@ class DpsApp {
     this.windowOpacityValue = document.querySelector(".windowOpacityValue");
     this.titleOpacityInput = document.querySelector(".titleOpacityInput");
     this.titleOpacityValue = document.querySelector(".titleOpacityValue");
-    this.discordButton = document.querySelector(".discordButton");
-    this.supportWidget = document.querySelector(".supportWidget");
-    this.supportButton = document.querySelector(".supportButton");
-    this.supportModal = document.querySelector("#supportModal");
-    this.supportModalTitle = document.querySelector("#supportModalTitle");
-    this.supportModalClose = document.querySelector(".supportModalClose");
-    this.supportQrImage = document.querySelector(".supportQrImage");
-    this.supportPrimaryButton = document.querySelector(".supportPrimaryButton");
-    this.supportCopyStatus = document.querySelector(".supportCopyStatus");
-    this.supportActionButtons = Array.from(document.querySelectorAll(".supportIconButton"));
-    // The Donate page and the sponsor's link: in the browser, not the meter.
-    for (const link of document.querySelectorAll(".supportModal [data-open-url]")) {
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        window.javaBridge?.openBrowser?.(link.href);
-      });
-    }
     for (const button of document.querySelectorAll(".bbAionButton[data-bb-open-url]")) {
       if (button.dataset.bbOpenBound === "true") continue;
       button.dataset.bbOpenBound = "true";
@@ -3545,7 +3172,6 @@ class DpsApp {
       historyLimit: "500",
       meterAnchor: "top",
       partyStat: "combatPower",
-      discordStat: "off",
       barTexture: "none",
     };
     // "Meter stays fixed at" only where the meter can keep an edge, and
@@ -3706,7 +3332,6 @@ class DpsApp {
     this.partyStat = pickSettingChoice("partyStat", storedPartyStat);
     this.settingsSelections.partyStat = this.partyStat;
     this.syncPreviewPartyStat();
-    this.settingsSelections.discordStat = pickSettingChoice("discordStat", this.safeGetSetting(this.storageKeys.discordStat));
     this.settingsSelections.clearOnZone = pickSettingChoice("clearOnZone", this.safeGetSetting(this.storageKeys.clearOnZone));
     this.settingsSelections.meterAnchor = pickSettingChoice("meterAnchor", this.safeGetSetting(this.storageKeys.meterAnchor));
     this.settingsSelections.hideOutOfCombat = pickSettingChoice("hideOutOfCombat", this.safeGetSetting(this.storageKeys.hideOutOfCombat));
@@ -3715,7 +3340,6 @@ class DpsApp {
     this.applyBarTexture(this.barTexture);
     this.setTextureOffset(this.safeGetSetting(this.storageKeys.barTextureOffset) === "true");
     this.setTextureMine(this.safeGetSetting(this.storageKeys.barTextureMine) === "true");
-    this.refreshSupporterStatus();
     const selectedMode = pickSettingChoice("trainSelectionMode", storedTrainSelectionMode);
     this.trainSelectionMode = selectedMode;
     this.settingsSelections.trainSelectionMode = selectedMode;
@@ -3807,14 +3431,6 @@ class DpsApp {
         this.roundDps = !!event.target?.checked;
         this.safeSetSetting(this.storageKeys.roundDps, String(this.roundDps));
         this.renderCurrentRows();
-      });
-    }
-    this.parseAnimCheckbox = document.querySelector(".parseAnimCheckbox");
-    if (this.parseAnimCheckbox) {
-      this.parseAnimCheckbox.checked = this.parseAnim;
-      this.parseAnimCheckbox.addEventListener("change", (event) => {
-        this.parseAnim = !!event.target?.checked;
-        this.safeSetSetting(this.storageKeys.parseAnim, String(this.parseAnim));
       });
     }
     this.showDpsSuffixCheckbox = document.querySelector(".showDpsSuffixCheckbox");
@@ -3927,13 +3543,6 @@ class DpsApp {
     }
     // The plugin windows keybind hides the plugins' pins too (read by the
     // backend at each press).
-    this.pluginHidePinsCheckbox = document.querySelector(".pluginHidePinsCheckbox");
-    if (this.pluginHidePinsCheckbox) {
-      this.pluginHidePinsCheckbox.checked = this.safeGetSetting(this.storageKeys.pluginWindowsHidePins) === "true";
-      this.pluginHidePinsCheckbox.addEventListener("change", (event) => {
-        this.safeSetSetting(this.storageKeys.pluginWindowsHidePins, String(!!event.target?.checked));
-      });
-    }
     // And while not in a party (the same loop).
     // The game on another PC, its traffic mirrored to this one (#84): read
     // by the capture at start, so it applies after a restart.
@@ -3966,18 +3575,6 @@ class DpsApp {
         }
       });
     }
-    // Plugin dock button setting
-    this.showDockBtnCheckbox = document.querySelector(".showDockBtnCheckbox");
-    if (this.showDockBtnCheckbox) {
-      const showDock = this.safeGetSetting(this.storageKeys.showDockBtn) === "true";
-      this.showDockBtnCheckbox.checked = showDock;
-      this._applyDockBtnVisibility(showDock);
-      this.showDockBtnCheckbox.addEventListener("change", (event) => {
-        const isChecked = !!event.target?.checked;
-        this.safeSetSetting(this.storageKeys.showDockBtn, String(isChecked));
-        this._applyDockBtnVisibility(isChecked);
-      });
-    }
     this.initOverlayLock();
     this.initMeterShortcuts();
     this.initLayoutEditor();
@@ -4004,142 +3601,12 @@ class DpsApp {
       });
       this.syncLoggingLock();
     }
-    this.initSendLogs();
     this.initCrashDiagnostics();
     if (this.pinMeToTopCheckbox) {
       this.pinMeToTopCheckbox.checked = this.pinMeToTop;
       this.pinMeToTopCheckbox.addEventListener("change", (event) => {
         const isChecked = !!event.target?.checked;
         this.setPinMeToTop(isChecked, { persist: true });
-      });
-    }
-    if (this.accountConnectBtn) {
-      this.accountConnectBtn.addEventListener("click", async () => {
-        this.accountConnectBtn.disabled = true;
-        try {
-          const prompt = await window.javaBridge?.accountBeginLink?.();
-          if (prompt?.userCode) {
-            // Shown, not hidden: the browser may have failed to open, and the
-            // code is the only way back into the flow if it did.
-            if (this.accountCodeEl) this.accountCodeEl.textContent = prompt.userCode;
-            if (this.accountCodeBox) this.accountCodeBox.style.display = "block";
-            this.setAccountState(
-              window.i18n?.t?.("settings.account.working", "Waiting for approval…")
-            );
-          }
-        } catch (err) {
-          const msg = typeof err === "string" ? err : err?.message || String(err);
-          this.setAccountState(
-            window.i18n?.format?.("settings.account.failed", { error: msg }, `Sign-in failed: ${msg}`)
-          );
-          this.accountConnectBtn.disabled = false;
-        }
-      });
-    }
-    if (this.accountSignOutBtn) {
-      this.accountSignOutBtn.addEventListener("click", async () => {
-        await window.javaBridge?.accountSignOut?.();
-        this.refreshAccountPanel();
-      });
-    }
-    this.refreshAccountPanel();
-
-    // Off unless turned on: it shows others what you are playing. Offered
-    // only when this build has a Discord application to show it under.
-    const discordCheckbox = document.querySelector(".discordActivityCheckbox");
-    if (discordCheckbox) {
-      discordCheckbox.checked = this.safeGetSetting(this.storageKeys.discordActivity) === "true";
-      discordCheckbox.addEventListener("change", (event) => {
-        this.safeSetSetting(this.storageKeys.discordActivity, String(!!event.target?.checked));
-      });
-    }
-    Promise.resolve(window.javaBridge?.discordActivityAvailable?.())
-      .catch(() => false)
-      .then((ok) => {
-        if (ok) for (const group of document.querySelectorAll(".discordActivityGroup")) group.style.display = "";
-        if (window.A2_VIEW !== "main") return;
-        if (window.a2Build?.online === false) return;   // nothing to offer
-        // At most one offer per launch: the account one waits for a launch
-        // where the Discord one does not open.
-        // Sharing first (it decides whether anything uploads); otherwise at
-        // most one other offer per launch.
-        // Asked before this launch: not a new install (for What's new).
-        const hadAsked = this.safeGetSetting(this.storageKeys.sharingAsked) === "true";
-        this.maybeShowSharing().then(async (shown) => {
-          const news = await this.maybeShowWhatsNew({ existingInstall: hadAsked, quiet: shown });
-          if (shown || news) return;
-          if (await this.maybeShowBackupPrompt()) return;
-          if (!(ok && this.maybeShowDiscordPromo())) this.maybeShowPartyPromo();
-        });
-      });
-
-    this.initStreamOverlaySettings();
-
-    // Uploading without an account (account/guest.rs): off unless turned on.
-    if (this.guestUploadCheckbox) {
-      this.guestUploadCheckbox.checked = this.safeGetSetting(this.storageKeys.guestUpload) === "true";
-      this.guestUploadCheckbox.addEventListener("change", (event) => {
-        const on = !!event.target?.checked;
-        this.safeSetSetting(this.storageKeys.guestUpload, String(on));
-        if (on) this.safeSetSetting(this.storageKeys.sharingAsked, "true");
-      });
-    }
-    // A code to claim this PC's guest fights from another device.
-    this.guestClaimBtn?.addEventListener("click", async () => {
-      this.guestClaimBtn.disabled = true;
-      try {
-        const c = await window.javaBridge?.guestClaimCode?.();
-        if (c?.code && this.guestClaimText) {
-          this.guestClaimText.textContent = window.i18n?.format?.(
-            "settings.account.guestClaimCode", { code: c.code, url: c.url },
-            `Enter ${c.code} at ${c.url} while signed in. The code expires in 15 minutes.`
-          );
-        }
-      } catch (err) {
-        if (this.guestClaimText) this.guestClaimText.textContent = typeof err === "string" ? err : err?.message || String(err);
-      } finally {
-        this.guestClaimBtn.disabled = false;
-      }
-    });
-
-    if (this.autoUploadCheckbox) {
-      // Off unless turned on: an upload publishes a fight.
-      this.autoUploadCheckbox.checked =
-        this.safeGetSetting(this.storageKeys.autoUpload) === "true";
-      this.autoUploadCheckbox.addEventListener("change", (event) => {
-        this.safeSetSetting(this.storageKeys.autoUpload, String(!!event.target?.checked));
-      });
-    }
-
-    if (this.partyNamesCheckbox) {
-      this.partyNamesCheckbox.addEventListener("change", (event) => {
-        const box = event.target;
-        const wanted = !!box?.checked;
-        box.disabled = true;
-        window.javaBridge?.partyNames?.(wanted).then((enabled) => {
-          if (enabled === null || enabled === undefined) {
-            box.checked = !wanted;
-            this.partyNamesRow.style.display = "none";
-          } else {
-            box.checked = !!enabled;
-          }
-        }).catch(() => {
-          // Not changed on the site (offline, a hiccup): as it was.
-          box.checked = !wanted;
-        }).finally(() => {
-          box.disabled = false;
-        });
-      });
-    }
-
-    if (this.showSupporterColorsCheckbox) {
-      this.showSupporterColorsCheckbox.checked = this.showSupporterColors;
-      this.showSupporterColorsCheckbox.addEventListener("change", (event) => {
-        this.showSupporterColors = !!event.target?.checked;
-        this.safeSetSetting(
-          this.storageKeys.showSupporterColors,
-          String(this.showSupporterColors)
-        );
       });
     }
     if (this.playerNamesBoldCheckbox) {
@@ -4360,64 +3827,6 @@ class DpsApp {
       this.resetAllSettings();
     });
 
-    this.discordButton?.addEventListener("click", () => {
-      window.javaBridge?.openBrowser?.("https://discord.gg/Aion2Global");
-    });
-
-    this.supportButton?.addEventListener("click", () => {
-      this.openSupportModal();
-    });
-    this.supportModalClose?.addEventListener("click", () => this.closeSupportModal());
-    this.initBackup();
-    this.supportModal?.addEventListener("click", (event) => {
-      if (event.target === this.supportModal) {
-        this.closeSupportModal();
-      }
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (this.supportModal?.classList.contains("isOpen")) {
-        this.closeSupportModal();
-      }
-    });
-    this.supportActionButtons?.forEach((button) => {
-      button.addEventListener("click", () => this.handleSupportAction(button));
-    });
-    this.supportQrImage?.addEventListener("click", () => {
-      if (this.supportQrUrl) window.javaBridge?.openBrowser?.(this.supportQrUrl);
-    });
-
-    this.kofiButton?.addEventListener("click", () => {
-      window.javaBridge?.openBrowser?.("https://ko-fi.com/W7W51T1YW9");
-    });
-
-    // This version's release notes; the list when the version isn't known.
-    // Check for updates now: one found is offered (and installed: on Linux
-    // through the package manager, after which the meter starts again).
-    const updateBtn = document.querySelector(".settingsUpdateBtn");
-    const updateStatus = document.querySelector(".settingsUpdateStatus");
-    Promise.resolve(window.a2BuildReady).then((build) => {
-      if (updateBtn && build?.online !== false && window.ReleaseChecker?.checkNow) updateBtn.hidden = false;
-    });
-    updateBtn?.addEventListener("click", async () => {
-      if (updateBtn.classList.contains("isChecking")) return;
-      const t = (key, fallback) => this.i18n?.t?.(key, fallback) ?? fallback;
-      const say = (text) => {
-        if (!updateStatus) return;
-        updateStatus.textContent = text;
-        updateStatus.hidden = !text;
-      };
-      updateBtn.classList.add("isChecking");
-      say(t("settings.update.checking", "Checking…"));
-      const found = await window.ReleaseChecker.checkNow();
-      updateBtn.classList.remove("isChecking");
-      const latest = String(found?.latest || "").replace(/^v/i, "");
-      if (found?.state === "current") say(t("settings.update.current", "Up to date"));
-      else if (found?.state === "installing") say(t("settings.update.installing", "Updating…"));
-      else if (found?.state === "update") say(t("settings.update.available", "{version} is out").replace("{version}", latest));
-      else say(t("settings.update.failed", "Couldn't check. Try again later."));
-    });
-
     this.settingsVersionLink?.addEventListener("click", () => {
       const releases = "https://github.com/Al4st0r12/bb-aion-2-stats/releases";
       const version = /^v\d+\.\d+\.\d+$/.exec(this.settingsVersionValue?.textContent?.trim() || "")?.[0];
@@ -4427,94 +3836,10 @@ class DpsApp {
     // Quit is wired in startApp, before anything that can be slow.
 
     this.updateSettingsVersion();
-    this.updateSupportVisibility(currentLanguage);
-    this.updateSupportPrimaryAction(currentLanguage);
-    this.updateSupportQrImage(this.supportPrimaryButton?.dataset.support || "afdian");
   }
 
   isChineseLanguage(lang) {
     return String(lang || "").startsWith("zh");
-  }
-
-  updateSupportVisibility() {
-    if (this.supportWidget) {
-      this.supportWidget.style.display = "flex";
-    }
-    if (this.kofiWidget) {
-      this.kofiWidget.style.display = "none";
-    }
-  }
-
-  getSupportIconSvg(type) {
-    const iconByType = {
-      afdian:
-        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 2 5 13h5l-1.5 9L19 10h-5.5L13.5 2z" fill="currentColor"/></svg>',
-      kofi:
-        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h12v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7z" fill="currentColor"/><path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16V9z" fill="currentColor" opacity="0.75"/><path d="M6 5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>',
-      wechat:
-        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4c-3.87 0-7 2.69-7 6 0 1.9 1.03 3.59 2.62 4.69L4 19l3.66-1.85A8.4 8.4 0 0 0 9 17c3.87 0 7-2.69 7-6s-3.13-7-7-7z" fill="currentColor"/><path d="M16.5 10.5c3.04 0 5.5 2.01 5.5 4.5 0 1.42-.79 2.69-2.02 3.52L20.5 22l-2.79-1.41c-.39.08-.79.12-1.21.12-3.04 0-5.5-2.01-5.5-4.5s2.46-4.5 5.5-4.5z" fill="currentColor" opacity="0.78"/></svg>',
-      paypal:
-        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 3.2h7.2c3.2 0 5.3 1.9 4.9 4.7-.42 2.85-2.8 4.58-6.1 4.58h-2.4l-.75 4.35H5.9L7.2 3.2z" fill="currentColor"/><path d="M9.3 5.6h4.05c1.3 0 2.05.74 1.83 1.82-.22 1.13-1.2 1.84-2.49 1.84H8.55L9.3 5.6z" fill="currentColor" opacity="0.55"/><path d="M10.55 9.05h2.52c1.95 0 3.2 1.14 2.93 2.86-.3 1.92-1.95 3.12-4.19 3.12h-2.38l.56-3.18h2.2c.75 0 1.23-.4 1.33-1 .1-.56-.3-.93-1.02-.93h-2.15l.2-.87z" fill="#0b2f63" opacity="0.45"/></svg>',
-    };
-    return iconByType[type] || "";
-  }
-
-  updateSupportPrimaryAction(lang) {
-    if (!this.supportPrimaryButton) return;
-    const isChinese = this.isChineseLanguage(lang);
-    const nextSupport = isChinese ? "afdian" : "kofi";
-    const nextUrl = isChinese
-      ? "https://afdian.com/a/hiddencube"
-      : "https://ko-fi.com/hiddencube";
-    const nextLabel = isChinese ? "爱发电" : "Ko-fi";
-    const nextIcon = this.getSupportIconSvg(isChinese ? "afdian" : "kofi");
-    this.supportPrimaryButton.dataset.support = nextSupport;
-    this.supportPrimaryButton.dataset.url = nextUrl;
-    const label = this.supportPrimaryButton.querySelector(".supportLabel");
-    const icon = this.supportPrimaryButton.querySelector(".supportIcon");
-    if (label) label.textContent = nextLabel;
-    if (icon) icon.innerHTML = nextIcon;
-    this.supportPrimaryButton.setAttribute("aria-label", nextLabel);
-    const i18nLabel = isChinese ? "support.aria.afdian" : "support.aria.kofi";
-    this.supportPrimaryButton.dataset.i18nAriaLabel = i18nLabel;
-  }
-
-  openSupportModal() {
-    if (!this.supportModal) return;
-    this.supportModal.classList.add("isOpen");
-    this.supportModal.setAttribute("aria-hidden", "false");
-    if (this.supportCopyStatus) {
-      this.supportCopyStatus.textContent = "";
-    }
-  }
-
-  closeSupportModal() {
-    if (!this.supportModal) return;
-    this.supportModal.classList.remove("isOpen");
-    this.supportModal.setAttribute("aria-hidden", "true");
-  }
-
-  handleSupportAction(button) {
-    if (!button) return;
-    const supportType = button.dataset.support;
-    const url = button.dataset.url;
-    const copyValue = button.dataset.copy;
-    const qrType = button.dataset.qr || supportType;
-
-    if (qrType && this.supportQrImages?.[qrType]) {
-      this.updateSupportQrImage(qrType);
-    }
-
-    if (url) {
-      const externalOnly = supportType === "paypal" || supportType === "afdian" || supportType === "kofi" || supportType === "patreon";
-      this.openExternalLink(url, { externalOnly });
-    }
-
-    if (copyValue) {
-      const messageKey = `support.copy.${supportType}`;
-      const fallback = `Copied ${supportType?.toUpperCase?.() || "address"}`;
-      this.copySupportValue(copyValue, this.i18n?.t?.(messageKey, fallback) || fallback);
-    }
   }
 
   openExternalLink(url, { externalOnly = false } = {}) {
@@ -4526,70 +3851,6 @@ class DpsApp {
     } catch {
       // ignore
     }
-  }
-
-  copySupportValue(value, message) {
-    if (!value) return;
-    const showStatus = (text) => {
-      if (!this.supportCopyStatus) return;
-      this.supportCopyStatus.textContent = text;
-    };
-    const attemptLegacyCopy = () => {
-      try {
-        const textarea = document.createElement("textarea");
-        textarea.value = value;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        const success = document.execCommand("copy");
-        document.body.removeChild(textarea);
-        if (success) showStatus(message);
-      } catch {
-        // ignore
-      }
-    };
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard
-        .writeText(value)
-        .then(() => showStatus(message))
-        .catch(() => attemptLegacyCopy());
-      return;
-    }
-    attemptLegacyCopy();
-  }
-
-  updateSupportQrImage(type) {
-    if (!this.supportQrImage) return;
-    const src = this.supportQrImages?.[type];
-    if (!src) return;
-    this.supportQrImage.src = src;
-    // Ko-fi's (or Afdian's) code opens its page when clicked; WeChat's has
-    // no page to open.
-    const url = this.supportPrimaryButton?.dataset.support === type ? this.supportPrimaryButton.dataset.url : "";
-    this.supportQrUrl = url || "";
-    this.supportQrImage.classList.toggle("isLink", !!url);
-    if (url) this.supportQrImage.title = url;
-    else this.supportQrImage.removeAttribute("title");
-    this.updateSupportTitle(type);
-    this.supportActionButtons?.forEach((button) => {
-      const match = button.dataset.support === type || button.dataset.qr === type;
-      button.classList.toggle("isActive", match);
-    });
-  }
-
-  updateSupportTitle(type) {
-    if (!this.supportModalTitle) return;
-    const currentLanguage = this.i18n?.getLanguage?.();
-    const isChinese = this.isChineseLanguage(currentLanguage);
-    const isWeChat = type === "wechat";
-    const titleKey = isWeChat ? "support.titleWechat" : "support.title";
-    const fallback = isWeChat
-      ? "Support the author on WeChat"
-      : isChinese
-        ? "Support the author on Afdian"
-        : "Support the author on Ko-fi";
-    this.supportModalTitle.textContent = this.i18n?.t?.(titleKey, fallback) || fallback;
   }
 
   initializeSettingsDropdowns() {
@@ -4791,7 +4052,6 @@ class DpsApp {
       { value: "both", label: this.i18n?.t("settings.partyStat.options.both", "Both") },
       { value: "off", label: this.i18n?.t("settings.partyStat.options.off", "Off") },
     ];
-    const discordStatOptions = partyStatOptions.filter((opt) => SETTING_CHOICES.discordStat.allowed.includes(opt.value));
 
     const trainModeOptions = [
       { value: "all", label: this.i18n?.t("settings.trainingMode.options.all", "All") },
@@ -4991,17 +4251,6 @@ class DpsApp {
       }
     );
 
-    setupDropdown(
-      this.discordStatDropdownBtn,
-      this.discordStatDropdownMenu,
-      discordStatOptions,
-      this.settingsSelections.discordStat,
-      (value) => {
-        if (!value) return;
-        this.settingsSelections.discordStat = value;
-        this.safeSetSetting(this.storageKeys.discordStat, value);
-      }
-    );
 
     setupDropdown(
       this.barTextureDropdownBtn,
@@ -5580,79 +4829,14 @@ class DpsApp {
     const reloadBtn = document.querySelector(".reloadKeybindBtn");
     const toggleBtn = document.querySelector(".toggleKeybindBtn");
     const lockKeyBtn = document.querySelector(".lockKeybindBtn");
-    const pluginsKeyBtn = document.querySelector(".pluginsKeybindBtn");
     const layoutKeyBtn = document.querySelector(".layoutKeybindBtn");
     const notSet = () => this.i18n?.t?.("settings.keybind.notSet", "Not set") ?? "Not set";
 
     // The plugins' hotkeys (permission "hotkeys"): a row each, "<plugin>:
     // <label>", set like the meter's own and cleared with the x beside it.
     // Listed from the backend, so a plugin's keys show with its page closed.
-    const pluginBox = document.querySelector?.(".pluginKeybinds");
-    const pluginList = pluginBox?.querySelector?.(".pluginKeybindRows");
-    let pluginRows = []; // [{ btn, key (status name), row }]
-    const renderPluginKeybinds = (rows) => {
-      if (!pluginBox || !pluginList || !document.createElement) return;
-      const list = Array.isArray(rows) ? rows : [];
-      pluginRows = [];
-      const els = list.map((row) => {
-        const name = `${row.pluginName}: ${row.label}`;
-        const line = document.createElement("div");
-        line.className = "settingsRow settingsRowKeybind pluginKeybindRow";
-        const info = document.createElement("div");
-        info.className = "settingsInfo";
-        const label = document.createElement("div");
-        label.className = "settingsLabel";
-        label.textContent = name;
-        info.append(label);
-        const controls = document.createElement("div");
-        controls.className = "pluginKeybindControls";
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "keybindBtn";
-        btn.dataset.keybind = `plugin:${row.plugin}:${row.id}`;
-        const text = document.createElement("span");
-        text.className = "keybindText";
-        btn.append(text);
-        btn.addEventListener("click", () => handleKeybindClick(btn, "plugin", { plugin: row.plugin, id: row.id }));
-        const clearText = this.i18n?.t?.("settings.keybind.clear", "Clear") ?? "Clear";
-        const clear = document.createElement("button");
-        clear.type = "button";
-        clear.className = "settingsAction keybindClearBtn";
-        clear.title = clearText;
-        clear.setAttribute("aria-label", `${clearText}: ${name}`);
-        clear.innerHTML = '<i data-lucide="x" aria-hidden="true"></i>';
-        clear.hidden = !row.key;
-        clear.addEventListener("click", () => {
-          stopRecording();
-          Promise.resolve(window.javaBridge?.setPluginHotkey?.(row.plugin, row.id, ""))
-            .then(renderPluginKeybinds)
-            .catch(() => {});
-        });
-        controls.append(btn, clear);
-        line.append(info, controls);
-        pluginRows.push({ btn, key: btn.dataset.keybind, row });
-        return line;
-      });
-      pluginList.replaceChildren(...els);
-      pluginBox.hidden = els.length === 0;
-      window.lucide?.createIcons?.({ root: pluginList });
-      this.refreshKeybindLabels?.();
-    };
-    const loadPluginKeybinds = () => {
-      Promise.resolve(window.javaBridge?.getPluginHotkeys?.())
-        .then(renderPluginKeybinds)
-        .catch(() => {});
-    };
-    loadPluginKeybinds();
-    document.addEventListener?.("settingsSectionShown", (event) => {
-      if (event?.detail === "keybinds") loadPluginKeybinds();
-    });
 
     this.refreshKeybindLabels = () => {
-      for (const { btn, row } of pluginRows) {
-        btn.querySelector(".keybindText").textContent = row.key || notSet();
-        btn.classList.toggle("isUnset", !row.key);
-      }
       const reloadLabel = window.javaBridge?.getCurrentHotKey?.() || "";
       const toggleLabel = window.javaBridge?.getCurrentToggleWindowHotKey?.() || "";
       if (reloadBtn) {
@@ -5664,11 +4848,6 @@ class DpsApp {
       if (lockKeyBtn) {
         lockKeyBtn.querySelector(".keybindText").textContent =
           window.javaBridge?.getCurrentLockHotKey?.() || "Ctrl+Alt+L";
-      }
-      if (pluginsKeyBtn) {
-        const label = window.javaBridge?.getCurrentPluginWindowsHotKey?.() || "";
-        pluginsKeyBtn.querySelector(".keybindText").textContent = label || notSet();
-        pluginsKeyBtn.classList.toggle("isUnset", !label);
       }
       if (layoutKeyBtn) {
         const label = window.javaBridge?.getCurrentLayoutHotKey?.() || "";
@@ -5685,19 +4864,13 @@ class DpsApp {
     let lastHotkeyStatus = {};
     this.applyHotkeyStatus = (status) => {
       lastHotkeyStatus = status && typeof status === "object" ? status : {};
-      const meterRows = [[reloadBtn, "reload"], [toggleBtn, "toggle"], [lockKeyBtn, "lock"], [pluginsKeyBtn, "plugins"], [layoutKeyBtn, "layout"]]
+      const meterRows = [[reloadBtn, "reload"], [toggleBtn, "toggle"], [lockKeyBtn, "lock"], [layoutKeyBtn, "layout"]]
         .filter(([btn]) => btn && btn.closest?.(".settingsRowKeybind")?.style?.display !== "none")
         .filter(([btn]) => !btn.classList?.contains?.("isUnset"));
-      // A plugin's key after the meter's: the meter's own wins a shared key,
-      // then the plugin listed first (the backend registers them so).
-      const plugins = pluginRows.map(({ btn, key }) => [btn, key])
-        .filter(([btn]) => !btn.classList?.contains?.("isUnset"));
-      const rows = [...meterRows, ...plugins];
+      const rows = meterRows;
       const labelOf = (btn) => (btn.querySelector?.(".keybindText")?.textContent || "").trim().toLowerCase();
       for (const [btn, key] of rows) {
-        const before = meterRows.some(([b]) => b === btn)
-          ? meterRows
-          : [...meterRows, ...plugins.slice(0, plugins.findIndex(([b]) => b === btn))];
+        const before = meterRows;
         const shared = before.some(([other]) => other !== btn && labelOf(other) === labelOf(btn));
         const taken = lastHotkeyStatus[key] === "taken";
         const unset = !shared && lastHotkeyStatus[key] === "unset";
@@ -5787,7 +4960,6 @@ class DpsApp {
     reloadBtn?.addEventListener("click", () => handleKeybindClick(reloadBtn, "reload"));
     toggleBtn?.addEventListener("click", () => handleKeybindClick(toggleBtn, "toggle"));
     lockKeyBtn?.addEventListener("click", () => handleKeybindClick(lockKeyBtn, "lock"));
-    pluginsKeyBtn?.addEventListener("click", () => handleKeybindClick(pluginsKeyBtn, "plugins"));
     layoutKeyBtn?.addEventListener("click", () => handleKeybindClick(layoutKeyBtn, "layout"));
     document.querySelector(".keybindDesktopBtn")?.addEventListener("click", () => {
       Promise.resolve(window.javaBridge?.openDesktopShortcuts?.()).catch(() => {});
@@ -5795,9 +4967,6 @@ class DpsApp {
     document.querySelector(".keybindDefaultsBtn")?.addEventListener("click", () => {
       stopRecording();
       window.javaBridge?.restoreDefaultHotkeys?.();
-      Promise.resolve(window.javaBridge?.resetPluginHotkeys?.()).then((rows) => {
-        if (Array.isArray(rows)) renderPluginKeybinds(rows);
-      }).catch(() => {});
       this.refreshKeybindLabels();
     });
 
@@ -5876,19 +5045,8 @@ class DpsApp {
       } else if (type === "lock") {
         window.javaBridge?.setLockHotkey?.(mods, vk);
         if (lockKeyBtn) lockKeyBtn.querySelector(".keybindText").textContent = label;
-      } else if (type === "plugins") {
-        window.javaBridge?.setPluginWindowsHotkey?.(mods, vk);
       } else if (type === "layout") {
         window.javaBridge?.setLayoutHotkey?.(mods, vk);
-      } else if (type === "plugin") {
-        const row = pluginRows.find((r) => r.row.plugin === plugin && r.row.id === id);
-        if (row) {
-          row.row.key = label;
-          row.btn.querySelector(".keybindText").textContent = label;
-        }
-        Promise.resolve(window.javaBridge?.setPluginHotkey?.(plugin, id, label))
-          .then(renderPluginKeybinds)
-          .catch(() => loadPluginKeybinds());
       }
       this.refreshKeybindLabels();
     }, true);
@@ -6174,7 +5332,6 @@ class DpsApp {
   // A reused Settings window is shown again without start(). Re-read the form
   // from stored settings; the controls keep the handlers setupSettingsPanel wired.
   syncSettingsForm() {
-    this.refreshStreamOverlaySettings();
     const get = (name) => this.safeGetSetting(this.storageKeys[name]);
     const isSet = (value) => value !== null && value !== undefined && String(value).trim() !== "";
     const storedName = this.safeGetStorage(this.storageKeys.userName);
@@ -6200,7 +5357,6 @@ class DpsApp {
       [this.hideWhenSoloCheckbox, "hideWhenSolo", false],
       [this.globalHotkeysCheckbox, "globalHotkeys", !document.documentElement?.classList?.contains?.("linux")],
       [this.saveRawPacketsCheckbox, "saveRawPackets", false],
-      [document.querySelector(".discordActivityCheckbox"), "discordActivity", false],
     ]) {
       if (box) box.checked = defaultOn ? get(name) !== "false" : get(name) === "true";
     }
@@ -6497,7 +5653,6 @@ class DpsApp {
     this.theme = normalized;
     document.documentElement.dataset.theme = normalized;
     // The "meter" Settings colours take this theme's accent.
-    this.sharePluginTheme();
     if (this.settingsSelections) {
       this.settingsSelections.theme = normalized;
     }
@@ -6532,40 +5687,8 @@ class DpsApp {
     if (this.settingsSelections) this.settingsSelections.settingsTheme = normalized;
     this.syncSettingsDropdownSelection(this.settingsThemeDropdownBtn, this.settingsThemeDropdownMenu, normalized);
     if (persist) this.safeSetSetting(this.storageKeys.settingsTheme, normalized);
-    this.sharePluginTheme();
   }
 
-  // Plugin windows take the Settings colours (their panel, title bar and
-  // controls): read as this window shows them, as #rrggbb, and handed to the
-  // meter, which keeps them and tells the plugins. Only the Settings window
-  // has them; the meter skips a theme it already has.
-  sharePluginTheme() {
-    const root = document.documentElement;
-    if (!root.classList.contains("settingsWindow")) return;
-    clearTimeout(this._pluginThemeTimer);
-    this._pluginThemeTimer = setTimeout(() => {
-      const hex = (value) => {
-        const probe = document.createElement("span");
-        probe.style.color = value;
-        if (!probe.style.color) return "";
-        probe.style.display = "none";
-        document.body.appendChild(probe);
-        const rgba = getComputedStyle(probe).color.match(/[\d.]+/g) || [];
-        probe.remove();
-        if (rgba.length < 3 || (rgba.length > 3 && Number(rgba[3]) === 0)) return "";
-        return `#${rgba.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
-      };
-      const css = getComputedStyle(root);
-      const read = (name) => hex(css.getPropertyValue(name).trim());
-      const bg = read("--settings-bg") || "#0a0e16";
-      const theme = {
-        bg,
-        panel: read("--settings-nav-bg") || bg,
-        accent: read("--settings-accent") || read("--isUser-fill") || "#8fc2ff",
-      };
-      window.__TAURI__?.core?.invoke?.("set_plugin_theme", { theme })?.catch?.(() => {});
-    }, 0);
-  }
 
   /** The display modes after DPS, in the menu's order. */
   displayModes() {
@@ -6681,13 +5804,6 @@ class DpsApp {
         this.safeSetStorage(this.storageKeys.statColours, String(this.statColours));
         document.body.classList.toggle("noStatColours", !this.statColours);
         this.renderMetricMenu();
-        return;
-      }
-      if (mode === "parse") {
-        this.showParse = !this.showParse;
-        this.safeSetStorage(this.storageKeys.showParse, String(this.showParse));
-        this.renderMetricMenu();
-        this.renderCurrentRows();
         return;
       }
       if (mode === "rank") {
@@ -6908,6 +6024,7 @@ class DpsApp {
         this.renderFpTimer();
       }
       if (key === "showPing") this.updatePing();
+      if (key === "showFps") this.showFps ? this.startFpsTracking() : this.stopFpsTracking();
       if (key === "showTotalDps") this.renderCurrentRows();
       this.renderFooterMenu();
     });
@@ -7030,37 +6147,6 @@ class DpsApp {
     });
     rank.title = t("header.display.rankTip", "Each row's place in the current sort, before the class icon");
     menu.append(rank, cp, gs, deaths);
-    // Parse: only in a build that ranks (build_features).
-    if (window.a2Build?.parse) {
-      const parse = item("parse", t("header.display.names.parse", "DPS percentile"), this.showParse === true, {
-        sortable: false,
-      });
-      parse.title = t("header.display.parseTip", "Relative DPS ranking for this boss and class");
-      menu.appendChild(parse);
-      // Against whom: everyone, or players of like combat power.
-      const modes = cell("div", "metricMenuParseMode");
-      modes.classList.toggle("isShown", this.showParse === true);
-      modes.setAttribute("role", "group");
-      modes.setAttribute("aria-label", t("header.display.names.parse", "DPS percentile"));
-      modes.appendChild(cell("span", "metricMenuSortNone"));
-      const choices = cell("span", "metricMenuParseChoices");
-      for (const [mode, key, fallback, tipKey, tip] of [
-        ["cp", "header.display.parseByCp", "By CP", "header.display.parseByCpTip", "Against logs of players with about the same combat power"],
-        ["overall", "header.display.parseOverall", "Overall", "header.display.parseOverallTip", "Against every log on this boss with this class"],
-      ]) {
-        const on = this.parseMode === mode;
-        const choice = cell("button", "metricMenuParseChoice", t(key, fallback));
-        choice.type = "button";
-        choice.dataset.parseMode = mode;
-        choice.setAttribute("role", "menuitemradio");
-        choice.setAttribute("aria-checked", String(on));
-        choice.classList.toggle("isOn", on);
-        choice.title = t(tipKey, tip);
-        choices.appendChild(choice);
-      }
-      modes.appendChild(choices);
-      menu.appendChild(modes);
-    }
     const colours = item("statColours", t("header.display.names.statColours", "Stat colours"), this.statColours !== false, {
       sortable: false,
     });
@@ -7128,7 +6214,7 @@ class DpsApp {
       const stagEl = this.elBossHpText.querySelector(".bossHpStag");
       if (stagEl) {
         // How far the stagger gauge is worn down, when turned on in the menu.
-        const stag = Number(staggerPct);
+        const stag = staggerPct;
         const shown = this.showBossStagger && Number.isFinite(stag) && stag >= 0;
         const label = this.i18n?.t("header.display.stagger", "STAG") ?? "STAG";
         stagEl.textContent = shown ? `${label} ${Math.round(stag)}%` : "";
@@ -7204,6 +6290,7 @@ class DpsApp {
     // for the last one's tail.
     this._lastBattleTimeMs = null;
     this._battleTimeVisible = false;
+    this.bbRageSnapshot = null;
     if (this.bbRageEl) this.bbRageEl.hidden = true;
     this.bbRageEstimator?.reset();
     this.battleTime?.reset?.();
@@ -7294,23 +6381,6 @@ class DpsApp {
     this.isSupporter = !!isSupporter || this.devSupporter === true;
     this.applyBarTexture(this.barTexture);
     this.syncBarTextureControl();
-  }
-
-  // Whether the signed-in account is a supporter's: the last check's answer
-  // at once, then the server's. Run at start and when the account changes.
-  async refreshSupporterStatus() {
-    if ((await window.a2BuildReady)?.devSupporter) {
-      this.devSupporter = true;
-      this.setSupporter(true);
-    }
-    try {
-      const seen = await window.javaBridge?.accountStatusCached?.();
-      if (seen) this.setSupporter(seen.who?.supporter);
-      const who = await window.javaBridge?.accountStatus?.();
-      this.setSupporter(who?.supporter);
-    } catch {
-      // Offline or signed out: keep what was known.
-    }
   }
 
   // Settings' bar preview shows the same figure beside each name, or none.
@@ -7427,7 +6497,6 @@ class DpsApp {
       updateRateMs: "updateRate",
       meterAnchor: "meterAnchor",
       partyStat: "partyStat",
-      discordStat: "discordStat",
       barTexture: "barTexture",
       hideOutOfCombat: "hideOutOfCombat",
     };
@@ -7619,51 +6688,6 @@ class DpsApp {
         console.warn("[BB-AION] Crash diagnostics:", e);
       } finally {
         box.disabled = false;
-      }
-    });
-  }
-
-  initSendLogs() {
-    const btn = this.sendLogsBtn;
-    const status = this.sendLogsStatus;
-    if (!btn || btn.dataset.wired) return;
-    btn.dataset.wired = "1";
-    const t = (key, fallback, vars) =>
-      vars ? (window.i18n?.format?.(key, vars, fallback) ?? fallback)
-           : (window.i18n?.t?.(key, fallback) ?? fallback);
-    const show = (text) => {
-      if (!status) return;
-      status.removeAttribute("data-i18n");
-      status.textContent = text;
-    };
-    btn.addEventListener("click", async () => {
-      // Exactly what goes, before it goes (security audit M10).
-      const files = await window.__TAURI__?.core?.invoke?.("dev_logs_preview").catch(() => []) || [];
-      const size = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-      const list = files.length
-        ? "\n\n" + t("settings.sendLogs.files", "These files will be sent:") + "\n" +
-          files.map((f) => `• ${f.name} (${size(f.bytes)})`).join("\n") + "\n\n" +
-          t("settings.sendLogs.contents", "Packet logs can include chat and other players' names.")
-        : "";
-      const ok = window.confirm(t("settings.sendLogs.confirm",
-        "Send your 3 most recent packet logs to BB-AION support?\n\n" +
-        "Packet logs are raw game traffic recorded while packet logging was on, " +
-        "including character names. Only the developer can open them, and they " +
-        "are deleted after 30 days.") + list);
-      if (!ok) return;
-      btn.disabled = true;
-      show(t("settings.sendLogs.sending", "Sending..."));
-      try {
-        const result = await window.javaBridge?.sendLogsToDev?.();
-        const code = result?.code || "?";
-        show(t("settings.sendLogs.sent",
-          `Sent. Your report code is ${code}: give it to the developer on Discord.`,
-          { code }));
-      } catch (err) {
-        const msg = String(err?.message || err || "");
-        show(t("settings.sendLogs.failed", `Could not send: ${msg}`, { error: msg }));
-      } finally {
-        btn.disabled = false;
       }
     });
   }
@@ -8074,6 +7098,7 @@ class DpsApp {
     const remembered = this.odyleKey(this.USER_NAME, this.USER_SERVER);
     const live = !!remembered && isEnergy(this.odyleEnergy) && this.odyleKey(this.odyleEnergy.name, this.odyleEnergy.server) === remembered;
     const shown = live ? this.odyleEnergy : remembered ? this.rememberedOdyle()[remembered] : null;
+    this.bbOd = isEnergy(shown) ? { basic:shown.basic, charged:shown.charged, remembered:!live } : null;
     if (!this.showOdyle || !isEnergy(shown)) {
       el.classList.remove("isVisible");
       return;
@@ -8186,6 +7211,49 @@ class DpsApp {
     this.pingEl.title = typeof ms === "number"
       ? this.i18n?.format?.("footerMenu.jitter", { ms: ms.toFixed(1) }, `Jitter: ${ms.toFixed(1)} ms`) ?? `Jitter: ${ms.toFixed(1)} ms`
       : "";
+  }
+
+  startFpsTracking() {
+    if (!this.showFps || !this.fpsEl || (window.A2_VIEW && window.A2_VIEW !== "main")) return;
+    if (this._fpsTimer) clearInterval(this._fpsTimer);
+    this._fpsTimer = null;
+    this.updateFps();
+    this._fpsTimer = setInterval(() => this.updateFps(), 1000);
+  }
+
+  stopFpsTracking() {
+    if (this._fpsTimer) clearInterval(this._fpsTimer);
+    this._fpsTimer = null;
+    this._fpsGeneration++;
+    this.fpsEl?.classList.remove("isVisible");
+    if (this._fpsRequested) {
+      this._fpsRequested = false;
+      window.javaBridge?.meterFpsWatch?.(false)?.catch?.(() => {});
+    }
+  }
+
+  async updateFps() {
+    if (!this.showFps || !this.fpsEl || this._fpsBusy) return;
+    this._fpsBusy = true;
+    const generation = this._fpsGeneration;
+    try {
+      this._fpsRequested = true;
+      const reading = await window.javaBridge?.meterFpsWatch?.(true);
+      if (generation !== this._fpsGeneration || !this.showFps) return;
+      if (reading?.state === "ok" && Number.isSafeInteger(reading.fps) && reading.fps >= 0) {
+        const text = this.fpsEl.querySelector(".fpsText");
+        if (text) text.textContent = reading.fps + " FPS";
+        this.fpsEl.classList.add("isVisible");
+      } else {
+        this.fpsEl.classList.remove("isVisible");
+        if (reading?.state === "needsAdmin" || reading?.state === "unsupported") this.stopFpsTracking();
+      }
+    } catch {
+      this.fpsEl.classList.remove("isVisible");
+      this.stopFpsTracking();
+    } finally {
+      this._fpsBusy = false;
+    }
   }
 
   updatePing(pushedMs) {
@@ -8797,9 +7865,6 @@ class DpsApp {
         this.applyMeterShortcutVisibility(key, value);
       });
     }
-    if (window.A2_VIEW === "main") {
-      this.bindMeterAction(document.querySelector(".refreshPluginsShortcut"), () => window.javaBridge?.refreshPlugins?.());
-    }
   }
 
   bindMeterAction(button, action) {
@@ -8872,10 +7937,6 @@ class DpsApp {
     this._setOverlayLocked(!this._overlayLocked);
   }
 
-  _applyDockBtnVisibility(show) {
-    if (this.dockBtn) this.dockBtn.style.display = show ? "" : "none";
-    this.headerBtns?.classList.toggle("hasDockBtn", !!show);
-  }
 
   _applySuspendBtnVisibility(show) {
     if (this.suspendBtn) {
@@ -8917,580 +7978,6 @@ class DpsApp {
   // Stream overlay: the meter's rows served on the local network for OBS on
   // another PC. Off unless turned on. The backend owns the server and its key;
   // this shows what it reports and passes the toggle and port through.
-  initStreamOverlaySettings() {
-    if (this._streamOverlaySettings) return;
-    const group = document.querySelector(".streamOverlayGroup");
-    const bridge = window.javaBridge;
-    if (!group || typeof bridge?.streamOverlayStatus !== "function") return;
-    const checkbox = group.querySelector(".streamOverlayCheckbox");
-    const details = group.querySelector(".streamOverlayDetails");
-    const portInput = group.querySelector(".streamOverlayPortInput");
-    const newKeyBtn = group.querySelector(".streamOverlayNewKeyBtn");
-    const urlsEl = group.querySelector(".streamOverlayUrls");
-    const statusEl = group.querySelector(".streamOverlayStatus");
-    const nameInput = group.querySelector(".streamOverlayNameInput");
-    const sourcesEl = group.querySelector(".streamOverlaySources");
-    const sourcesBlock = group.querySelector(".streamOverlaySourcesBlock");
-    if (!checkbox || !details || !portInput || !newKeyBtn || !urlsEl || !statusEl) return;
-    const t = (key, fallback) => window.i18n?.t?.(key, fallback) ?? fallback;
-    let lastPort = 18731;
-    let requestSequence = 0;
-    let mutation = Promise.resolve();
-
-    const copy = async (input, button) => {
-      let ok = false;
-      try {
-        await navigator.clipboard.writeText(input.value);
-        ok = true;
-      } catch {
-        input.focus();
-        input.select();
-        try {
-          ok = document.execCommand("copy");
-        } catch {
-          ok = false;
-        }
-      }
-      if (!ok) return;
-      button.textContent = t("settings.streamOverlay.copied", "Copied");
-      clearTimeout(button._copiedTimer);
-      button._copiedTimer = setTimeout(() => {
-        button.textContent = t("settings.streamOverlay.copy", "Copy");
-      }, 1500);
-    };
-
-    const show = (status) => {
-      if (!status) return;
-      const enabled = !!status.enabled;
-      const urls = Array.isArray(status.urls) ? status.urls : [];
-      checkbox.checked = enabled;
-      details.style.display = enabled ? "" : "none";
-      if (Number(status.port) > 0) lastPort = Number(status.port);
-      if (document.activeElement !== portInput) portInput.value = String(lastPort);
-      portInput.classList.remove("isInvalid");
-
-      const urlRow = (url) => {
-        const row = document.createElement("div");
-        row.className = "streamOverlayUrlRow";
-        const input = document.createElement("input");
-        input.className = "streamOverlayUrlInput";
-        input.readOnly = true;
-        input.spellcheck = false;
-        input.value = url;
-        input.addEventListener("mousedown", (event) => event.stopPropagation());
-        input.addEventListener("focus", () => input.select());
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "settingsAction";
-        button.dataset.i18n = "settings.streamOverlay.copy";
-        button.textContent = t("settings.streamOverlay.copy", "Copy");
-        button.addEventListener("click", () => copy(input, button));
-        row.append(input, button);
-        return row;
-      };
-      urlsEl.replaceChildren(...urls.map(urlRow));
-
-      // A Browser Source for each piece on screen: the whole layout, then
-      // the flight power pin, the damage numbers and each plugin widget.
-      if (sourcesEl) {
-        const sources = (Array.isArray(status.sources) ? status.sources : [])
-          .filter((source) => source && source.kind !== "meter" && typeof source.url === "string");
-        const kinds = {
-          layout: ["settings.streamOverlay.sourceLayout", "Whole layout (stretch it over the game)"],
-          fpPin: ["settings.streamOverlay.sourceFpPin", "Flight power pin"],
-          damageNumbers: ["settings.streamOverlay.sourceDamageNumbers", "Floating numbers"],
-          widget: ["settings.streamOverlay.sourceWidget", "Widget: {name}"],
-        };
-        sourcesEl.replaceChildren(...sources.map((source) => {
-          const [key, fallback] = kinds[source.kind] || ["", source.kind];
-          const item = document.createElement("div");
-          item.className = "streamOverlaySource";
-          const label = document.createElement("div");
-          label.className = "streamOverlaySourceName";
-          label.textContent = source.kind === "widget"
-            ? window.i18n?.format?.(key, { name: source.name || "" }, fallback.replace("{name}", source.name || ""))
-              ?? fallback.replace("{name}", source.name || "")
-            : key ? t(key, fallback) : fallback;
-          item.append(label, urlRow(source.url));
-          return item;
-        }));
-        if (sourcesBlock) sourcesBlock.style.display = enabled && sources.length ? "" : "none";
-      }
-
-      let message = "";
-      if (enabled && status.error) {
-        message =
-          window.i18n?.format?.(
-            "settings.streamOverlay.error",
-            { error: status.error },
-            `The overlay could not start: ${status.error}`
-          ) ?? `The overlay could not start: ${status.error}`;
-      } else if (enabled && urls.length === 0) {
-        message = t(
-          "settings.streamOverlay.noAddress",
-          "No network address found. Is this PC connected to your network?"
-        );
-      }
-      statusEl.textContent = message;
-    };
-    const fail = (err) => {
-      statusEl.textContent = typeof err === "string" ? err : err?.message || String(err);
-    };
-
-    const request = (work, { mutate = false } = {}) => {
-      const sequence = ++requestSequence;
-      // A refresh must see completed changes, and rapid changes keep their order.
-      const pending = mutation.catch(() => {}).then(work);
-      if (mutate) mutation = pending;
-      return pending.then((status) => {
-        if (sequence !== requestSequence) return;
-        group.style.display = "";
-        show(status);
-        if (nameInput && document.activeElement !== nameInput) {
-          nameInput.value = this.safeGetSetting("dpsMeter.streamOverlayName") || "";
-        }
-      }).catch((error) => {
-        if (sequence === requestSequence) fail(error);
-      });
-    };
-    this._streamOverlaySettings = {
-      refresh: () => request(() => bridge.streamOverlayStatus()),
-      invalidate: () => { ++requestSequence; },
-    };
-    if (window.A2_VIEW === "settings") window.addEventListener("settings-hidden", () => {
-      this.invalidateStreamOverlaySettings();
-    });
-
-    const apply = () => {
-      let port = Number.parseInt(portInput.value, 10);
-      const valid = Number.isInteger(port) && port >= 1024 && port <= 65535;
-      if (!valid) {
-        if (checkbox.checked) {
-          ++requestSequence;
-          portInput.classList.add("isInvalid");
-          statusEl.textContent = t(
-            "settings.streamOverlay.portInvalid",
-            "Enter a port between 1024 and 65535."
-          );
-          return;
-        }
-        port = lastPort;
-      }
-      const enabled = checkbox.checked;
-      request(() => bridge.streamOverlayConfigure(enabled, port), { mutate: true });
-    };
-
-    checkbox.addEventListener("change", apply);
-    portInput.addEventListener("change", apply);
-    portInput.addEventListener("mousedown", (event) => event.stopPropagation());
-    portInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") portInput.blur();
-    });
-    // Your name on stream; the overlay reads it live. Blank means your
-    // character name. Other players are never sent by name.
-    if (nameInput) {
-      nameInput.value = this.safeGetSetting("dpsMeter.streamOverlayName") || "";
-      const saveName = () => this.safeSetSetting("dpsMeter.streamOverlayName", nameInput.value.trim());
-      nameInput.addEventListener("change", saveName);
-      nameInput.addEventListener("mousedown", (event) => event.stopPropagation());
-      nameInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") nameInput.blur();
-      });
-    }
-    newKeyBtn.addEventListener("click", () => {
-      request(() => bridge.streamOverlayNewKey(), { mutate: true });
-    });
-
-    this.refreshStreamOverlaySettings();
-  }
-
-  refreshStreamOverlaySettings() {
-    return this._streamOverlaySettings?.refresh();
-  }
-
-  // How the meter looks and what it shows, handed to the stream overlay so
-  // OBS draws the same (stream_overlay/snapshot.rs MeterLook): checked once a
-  // second while the overlay is on, sent only when something changed.
-  startStreamLookSync() {
-    if (window.A2_VIEW !== "main" || this._streamLookTimer) return;
-    if (typeof window.javaBridge?.streamOverlayLook !== "function") return;
-    let sent = "";
-    const number = (value) => {
-      const n = Number.parseFloat(value);
-      return Number.isFinite(n) ? n : undefined;
-    };
-    const tick = () => {
-      if (this.safeGetSetting("dpsMeter.streamOverlay") !== "true") {
-        sent = "";
-        return;
-      }
-      const root = document.documentElement;
-      const css = root.style;
-      const percent = (name) => {
-        const n = number(css.getPropertyValue(name));
-        return n === undefined ? undefined : Math.round(n * 100);
-      };
-      const look = {
-        theme: root.dataset.theme || "",
-        font: root.dataset.font || "",
-        texture: root.dataset.barTexture || "",
-        textureOffset: root.dataset.textureOffset !== undefined,
-        textureMine: root.dataset.textureMine !== undefined,
-        fillOpacity: percent("--meter-fill-opacity"),
-        fillSaturation: percent("--meter-fill-saturation"),
-        windowOpacity: percent("--window-opacity"),
-        titleOpacity: percent("--title-opacity") ?? null,
-        barGap: number(css.getPropertyValue("--meter-bar-gap")) ?? null,
-        bossNameSize: number(css.getPropertyValue("--boss-name-size")),
-        width: number(document.querySelector(".meter")?.offsetWidth) || undefined,
-        slim: !!this.slimMode,
-        namesBold: this.mainPlayerNamesBold !== false,
-        dpsBold: this.mainPlayerDpsBold !== false,
-        statColours: this.statColours !== false,
-        deaths: !!this.showDeaths,
-        rank: this.showRank !== false,
-        parse: !!this.showParse && !!window.a2Build?.parse,
-        parseCp: this.parseMode === "cp",
-        bossStagger: !!this.showBossStagger,
-        total: this.showTotalDps !== false,
-        roundDps: this.roundDps !== false,
-        dpsSuffix: this.showDpsSuffix !== false,
-        metric: this.displayMode || "dps",
-        extras: Array.isArray(this.extraMetrics) ? this.extraMetrics.slice() : [],
-        sortAsc: this.listSortDirection === "asc",
-        title: this.elBossName?.textContent || "",
-        lang: this.i18n?.getLanguage?.() || "",
-      };
-      for (const [key, value] of Object.entries(look)) if (value === undefined) delete look[key];
-      const json = JSON.stringify(look);
-      if (json === sent) return;
-      sent = json;
-      Promise.resolve(window.javaBridge.streamOverlayLook(look)).catch(() => { sent = ""; });
-    };
-    this._streamLookTimer = setInterval(tick, 1000);
-    tick();
-  }
-
-  invalidateStreamOverlaySettings() {
-    this._streamOverlaySettings?.invalidate();
-  }
-
-  // A one-time popup about optional party presence,
-  // unticked: it tells party members you use a meter, so it is the player's
-  // to turn on (#131). Done keeps the tick's answer; ×, Escape or a click
-  // outside keep what was set (off, unless turned on before).
-  maybeShowPartyPromo() {
-    const promo = document.querySelector("#partyPromo");
-    if (!promo) return false;
-    if (this.safeGetSetting(this.storageKeys.partyPromoShown) === "true") return false;
-    const checkbox = promo.querySelector(".partyPromoCheckbox");
-    let answered = false;
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        answer(this.safeGetSetting(this.storageKeys.partyPresence) === "true");
-      }
-    };
-    const answer = (enabled) => {
-      if (answered) return;
-      answered = true;
-      this.safeSetSetting(this.storageKeys.partyPresence, String(enabled));
-      this.safeSetSetting(this.storageKeys.partyPromoShown, "true");
-      const settingsCheckbox = document.querySelector(".partyPresenceCheckbox");
-      if (settingsCheckbox) settingsCheckbox.checked = enabled;
-      promo.classList.remove("isOpen");
-      promo.setAttribute("aria-hidden", "true");
-      document.removeEventListener("keydown", onKey, true);
-    };
-    const kept = () => this.safeGetSetting(this.storageKeys.partyPresence) === "true";
-    promo.querySelector(".partyPromoDone")?.addEventListener("click", () => answer(!!checkbox?.checked));
-    promo.querySelector(".partyPromoClose")?.addEventListener("click", () => answer(kept()));
-    promo.addEventListener("click", (event) => {
-      if (event.target === promo) answer(kept());
-    });
-    setTimeout(() => {
-      if (answered) return;
-      if (checkbox) checkbox.checked = kept();
-      promo.classList.add("isOpen");
-      promo.setAttribute("aria-hidden", "false");
-      document.addEventListener("keydown", onKey, true);
-    }, 2500);
-    return true;
-  }
-
-  maybeShowDiscordPromo() {
-    const promo = document.querySelector("#discordPromo");
-    if (!promo) return false;
-    if (this.safeGetSetting(this.storageKeys.discordPromoShown) === "true") return false;
-    const current = this.safeGetSetting(this.storageKeys.discordActivity);
-    if (current === "true" || current === "false") return false;
-
-    const checkbox = promo.querySelector(".discordPromoCheckbox");
-    let answered = false;
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        answer(false);
-      }
-    };
-    const answer = (enabled) => {
-      if (answered) return;
-      answered = true;
-      this.safeSetSetting(this.storageKeys.discordActivity, String(enabled));
-      this.safeSetSetting(this.storageKeys.discordPromoShown, "true");
-      const settingsCheckbox = document.querySelector(".discordActivityCheckbox");
-      if (settingsCheckbox) settingsCheckbox.checked = enabled;
-      promo.classList.remove("isOpen");
-      promo.setAttribute("aria-hidden", "true");
-      document.removeEventListener("keydown", onKey, true);
-    };
-    promo.querySelector(".discordPromoDone")?.addEventListener("click", () => answer(!!checkbox?.checked));
-    promo.querySelector(".discordPromoClose")?.addEventListener("click", () => answer(false));
-    promo.addEventListener("click", (event) => {
-      if (event.target === promo) answer(false);
-    });
-
-    // A moment after start, so it does not land on top of the first paint.
-    setTimeout(() => {
-      if (answered) return;
-      if (checkbox) checkbox.checked = true;
-      promo.classList.add("isOpen");
-      promo.setAttribute("aria-hidden", "false");
-      document.addEventListener("keydown", onKey, true);
-    }, 2500);
-    return true;
-  }
-
-  // Sharing (2.0.80): asked once, before anything uploads without an
-  // account (account/guest.rs `uploads`). Not signed in and not asked yet:
-  // those already sharing (guest uploads on, the 2.0.78-79 default) get the
-  // notice (C); anyone who never chose gets the choice (B); those who turned
-  // it off themselves are taken as asked. Signed in: asked, nothing shown.
-  // Resolves true when it showed something.
-  // What's new (#127): the first launch after an update opens Settings on
-  // it. Not after a new install (nothing changed for them) or a downgrade,
-  // and not on a launch that already asked about sharing (`quiet`): then it
-  // waits for the next one. Resolves true when it opened.
-  async maybeShowWhatsNew({ existingInstall = false, quiet = false } = {}) {
-    const invoke = window.__TAURI__?.core?.invoke;
-    const version = await invoke?.("get_app_version").catch(() => "");
-    if (!version) return false;
-    const seen = this.safeGetSetting(this.storageKeys.lastSeenVersion);
-    if (seen === version) return false;
-    const parts = (v) => String(v).split(/[.-]/).map((n) => parseInt(n, 10) || 0);
-    const newer = (a, b) => {
-      const [x, y] = [parts(a), parts(b)];
-      for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
-      return false;
-    };
-    // Nothing seen yet: a new install, or one from before this setting,
-    // which had answered the sharing question.
-    const updated = seen ? newer(version, seen) : existingInstall;
-    if (updated && quiet) return false;
-    this.safeSetSetting(this.storageKeys.lastSeenVersion, version);
-    if (!updated) return false;
-    await invoke("open_settings_at", { section: "changelog" }).catch(() => {});
-    return true;
-  }
-
-  async maybeShowSharing() {
-    if ((await window.a2BuildReady)?.online === false) return false;
-    if (this.safeGetSetting(this.storageKeys.sharingAsked) === "true") return false;
-    const asked = () => this.safeSetSetting(this.storageKeys.sharingAsked, "true");
-    try {
-      const seen = await window.javaBridge?.accountStatusCached?.();
-      if (seen?.who || (await window.javaBridge?.accountStatus?.())) {
-        asked();
-        return false;
-      }
-    } catch {
-      return false; // a token is stored but could not be checked: ask another time
-    }
-    const guest = this.safeGetSetting(this.storageKeys.guestUpload);
-    if (guest === "true") return this.showSharingNotice(asked);
-    if (guest === "false") {
-      asked();
-      return false;
-    }
-    return this.showSharingChoice(asked);
-  }
-
-  // B: share anonymously (picked to start) or don't, with Sign in for fights
-  // under the player's name. Only Continue (or a finished sign-in) answers;
-  // Escape closes it unanswered, so nothing uploads and it asks next launch.
-  showSharingChoice(asked) {
-    const promo = document.querySelector("#accountPromo");
-    if (!promo) return false;
-    const choices = [...promo.querySelectorAll(".sharingChoice")];
-    const signInBtn = promo.querySelector(".accountPromoSignIn");
-    const codeBox = promo.querySelector(".accountPromoCodeBox");
-    const codeEl = promo.querySelector(".accountPromoCode");
-    const stateEl = promo.querySelector(".accountPromoState");
-    let share = true;
-    let open = false;
-    const pick = (on) => {
-      share = on;
-      for (const c of choices) {
-        const picked = (c.dataset.share === "true") === on;
-        c.classList.toggle("isPicked", picked);
-        c.setAttribute("aria-pressed", String(picked));
-      }
-    };
-    const setGuest = (on) => {
-      this.safeSetSetting(this.storageKeys.guestUpload, String(on));
-      if (this.guestUploadCheckbox) this.guestUploadCheckbox.checked = on;
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close(false);
-      }
-    };
-    const close = (answered) => {
-      if (!open) return;
-      open = false;
-      if (answered) {
-        asked();
-        this.safeSetSetting(this.storageKeys.accountPromoShown, "true");
-        this.safeSetSetting(this.storageKeys.guestPromoShown, "true");
-        this.safeSetSetting("dpsMeter.newInstall", "false");
-      }
-      promo.classList.remove("isOpen");
-      promo.setAttribute("aria-hidden", "true");
-      document.removeEventListener("keydown", onKey, true);
-    };
-    for (const c of choices) c.addEventListener("click", () => pick(c.dataset.share === "true"));
-    promo.querySelector(".sharingContinue")?.addEventListener("click", () => {
-      setGuest(share);
-      close(true);
-    });
-    // Sign in: the same browser approval as Settings. Once connected, fights
-    // upload to the account (and the guest's, if any, become its).
-    let signingIn = false;
-    this.onAccountPromoResult = (result) => {
-      if (!signingIn) return;
-      if (result?.connected) {
-        signingIn = false;
-        this.safeSetSetting(this.storageKeys.autoUpload, "true");
-        if (this.autoUploadCheckbox) this.autoUploadCheckbox.checked = true;
-        close(true);
-      } else if (result?.error) {
-        const msg = String(result.error);
-        if (stateEl) {
-          stateEl.textContent = window.i18n?.format?.(
-            "settings.account.failed", { error: msg }, `Sign-in failed: ${msg}`);
-        }
-        if (codeBox) codeBox.style.display = "none";
-        if (signInBtn) signInBtn.disabled = false;
-        signingIn = false;
-      }
-    };
-    signInBtn?.addEventListener("click", async () => {
-      signInBtn.disabled = true;
-      if (stateEl) stateEl.textContent = "";
-      try {
-        const prompt = await window.javaBridge?.accountBeginLink?.();
-        if (!prompt?.userCode) {
-          signInBtn.disabled = false;
-          return;
-        }
-        signingIn = true;
-        if (codeEl) codeEl.textContent = prompt.userCode;
-        if (codeBox) codeBox.style.display = "block";
-        if (stateEl) {
-          stateEl.textContent = window.i18n?.t?.("settings.account.working", "Waiting for approval…");
-        }
-      } catch (err) {
-        const msg = typeof err === "string" ? err : err?.message || String(err);
-        if (stateEl) {
-          stateEl.textContent = window.i18n?.format?.(
-            "settings.account.failed", { error: msg }, `Sign-in failed: ${msg}`);
-        }
-        signInBtn.disabled = false;
-      }
-    });
-
-    // A moment after start, so it does not land on top of the first paint.
-    setTimeout(() => {
-      pick(true);
-      open = true;
-      promo.classList.add("isOpen");
-      promo.setAttribute("aria-hidden", "false");
-      document.addEventListener("keydown", onKey, true);
-    }, 2500);
-    return true;
-  }
-
-  // C: for those already sharing. Shown counts as asked: sharing goes on
-  // unless they stop it. Stop sharing deletes their earlier guest uploads
-  // too (guest_stop_sharing, in the background); Details opens Settings →
-  // Privacy.
-  showSharingNotice(asked) {
-    const notice = document.querySelector("#sharingNotice");
-    if (!notice) return false;
-    const text = notice.querySelector(".sharingNoticeText");
-    let open = false;
-    const close = () => {
-      if (!open) return;
-      open = false;
-      notice.classList.remove("isOpen");
-      notice.setAttribute("aria-hidden", "true");
-    };
-    notice.querySelector(".sharingKeep")?.addEventListener("click", close);
-    notice.querySelector(".sharingDetails")?.addEventListener("click", () => {
-      window.__TAURI__?.core?.invoke?.("open_settings_at", { section: "privacy" }).catch(() => {});
-      close();
-    });
-    notice.querySelector(".sharingStop")?.addEventListener("click", () => {
-      if (this.guestUploadCheckbox) this.guestUploadCheckbox.checked = false;
-      window.__TAURI__?.core?.invoke?.("guest_stop_sharing").catch(() => {});
-      for (const b of notice.querySelectorAll("button")) b.disabled = true;
-      if (text) text.textContent = window.i18n?.t?.("sharingNotice.stopped",
-        "Sharing stopped.");
-      setTimeout(close, 4000);
-    });
-    setTimeout(() => {
-      asked();
-      open = true;
-      notice.classList.add("isOpen");
-      notice.setAttribute("aria-hidden", "false");
-    }, 2500);
-    return true;
-  }
-
-  // Supporters who haven't chosen yet are asked once whether to back up
-  // automatically (backup.rs): off until they say yes, "false" remembers a
-  // no. The setting can be changed later.
-  async maybeShowBackupPrompt() {
-    if (this.safeGetSetting(this.storageKeys.backupAuto)) return false;
-    const notice = document.querySelector("#backupPrompt");
-    if (!notice || typeof window.javaBridge?.backupStatus !== "function") return false;
-    let status = null;
-    try {
-      const seen = await window.javaBridge?.accountStatusCached?.();
-      const who = seen?.who ?? (await window.javaBridge?.accountStatus?.());
-      if (!who?.supporter) return false;
-      status = await window.javaBridge.backupStatus();
-    } catch {
-      return false;
-    }
-    if (status?.mode !== "active") return false;
-    const choose = (on) => {
-      this.safeSetSetting(this.storageKeys.backupAuto, String(on));
-      const box = document.querySelector(".backupAutoCheckbox");
-      if (box) box.checked = on;
-      notice.classList.remove("isOpen");
-      notice.setAttribute("aria-hidden", "true");
-      if (on) window.javaBridge?.backupNow?.().catch(() => {});
-    };
-    notice.querySelector(".backupPromptLater")?.addEventListener("click", () => choose(false), { once: true });
-    notice.querySelector(".backupPromptOn")?.addEventListener("click", () => choose(true), { once: true });
-    notice.classList.add("isOpen");
-    notice.setAttribute("aria-hidden", "false");
-    return true;
-  }
-
-  // A compatible optional service could not be reached after retrying.
   showNetNotice() {
     const notice = document.querySelector("#netNotice");
     if (!notice || notice.classList.contains("isOpen")) return;

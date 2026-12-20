@@ -1507,6 +1507,7 @@
     "partyTotal": "Party total",
     "odyle": "Odyle energy",
     "ping": "Ping",
+    "fps": "Show FPS",
     "jitter": "Jitter: {ms} ms",
     "fpTimer": "Flight power refill time",
     "fpPin": "Flight power as a pin",

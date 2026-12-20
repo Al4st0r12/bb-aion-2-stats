@@ -1507,6 +1507,7 @@
     "partyTotal": "Total del grupo",
     "odyle": "Energía de Odyle",
     "ping": "Ping",
+    "fps": "Mostrar FPS",
     "jitter": "Fluctuación: {ms} ms",
     "fpTimer": "Tiempo de recarga de vuelo",
     "fpPin": "Poder de vuelo como pin",

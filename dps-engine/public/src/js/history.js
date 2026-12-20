@@ -351,42 +351,6 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     note.style.display = text ? "block" : "none";
   };
 
-  const runPreview = async (fight, btn) => {
-    if (btn.disabled) return;
-    btn.disabled = true;
-    showNote(t("history.previewWorking", "Building the preview..."), false);
-    try {
-      const r = await window.javaBridge?.previewShare?.(fight.id);
-      if (!r) throw new Error("no result");
-      const kb = Math.max(1, Math.round(r.sliceBytes / 1024));
-      // What an upload would actually put on the wire, which is the number
-      // people care about — not the size on disk.
-      const sentKb = Math.max(1, Math.round((r.sliceCompressedBytes ?? r.sliceBytes) / 1024));
-      showNote(
-        window.i18n?.format?.(
-          "history.previewDone",
-          {
-            slice: kb,
-            sent: sentKb,
-            kept: r.packetsKept,
-            seen: r.packetsSeen,
-            blinded: r.namesBlinded,
-            dir: r.outDir,
-          },
-          `Wrote ${kb} KB (${sentKb} KB compressed — what an upload would send). Kept ${r.packetsKept} of ${r.packetsSeen} packets, blinded ${r.namesBlinded} names. Nothing was uploaded. Saved to ${r.outDir}`
-        ),
-        false
-      );
-      // Open the folder so the files are one click away rather than a path to
-      // copy out of a status line.
-      window.javaBridge?.openBrowser?.(r.outDir);
-    } catch (err) {
-      const msg = typeof err === "string" ? err : err?.message || String(err);
-      showNote(msg, true);
-    } finally {
-      btn.disabled = false;
-    }
-  };
 
   // `grouped`: a row inside a boss section, which leads with its date (the
   // boss is the header). `child`: any row inside a section, styled as one; a
@@ -525,24 +489,6 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     const actionsEl = document.createElement("div");
     actionsEl.className = "historyRowActions";
 
-    if (!fight.isLive) {
-      const previewBtn = document.createElement("button");
-      previewBtn.className = "historyPreviewBtn";
-      previewBtn.type = "button";
-      previewBtn.setAttribute("aria-label", t("history.previewUpload", "Preview upload"));
-      previewBtn.title = t(
-        "history.previewUploadTip",
-        "Write what sharing this fight would upload. Nothing is sent."
-      );
-      previewBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
-      previewBtn.addEventListener("click", (e) => {
-        // The row itself opens the fight; without this the details window
-        // opens behind the preview.
-        e.stopPropagation();
-        runPreview(fight, previewBtn);
-      });
-      actionsEl.appendChild(previewBtn);
-    }
 
     if (!fight.isLive) {
       const deleteBtn = document.createElement("button");
