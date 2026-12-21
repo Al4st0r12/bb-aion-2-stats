@@ -83,6 +83,149 @@ const createDetailsUI = ({
   const COMPACT_MAX_SKILLS = 5;
   const expandedDotParents = new Set();
   const cjkRegex = /[\u3400-\u9FFF\uF900-\uFAFF]/;
+  const supportButton = detailsPanel?.querySelector?.(".detailsSupportBtn");
+  const supportSummary = detailsPanel?.querySelector?.(".detailsSupportSummary");
+  const supportTable = supportSummary?.querySelector?.(".detailsSupportTable");
+  const phaseTrack = detailsPanel?.querySelector?.(".detailsPhaseTrack");
+  const phaseEmpty = detailsPanel?.querySelector?.(".detailsPhaseEmpty");
+  const htmlReportButton = detailsPanel?.querySelector?.(".detailsHtmlReportBtn");
+
+  const syncSupportSummary = () => {
+    if (!supportTable) return;
+    supportTable.replaceChildren();
+    const source = lastUnfilteredDetails || lastDetails;
+    const healing = new Map();
+    for (const skill of Array.isArray(source?.healSkills) ? source.healSkills : []) {
+      const id = Number(skill?.actorId);
+      if (id > 0) healing.set(id, (healing.get(id) || 0) + (Number(skill.dmg) || 0));
+    }
+    const deathRows = Array.isArray(source?.deaths) ? source.deaths : null;
+    const seconds = (Number(source?.battleTimeMs) || Number(historyRecord?.durationMs) || 0) / 1000;
+    const header = document.createElement("div");
+    header.className = "detailsSupportRow detailsSupportHead";
+    header.setAttribute("role", "row");
+    for (const key of ["details.supportPlayer", "details.supportHealing", "details.supportHps", "details.supportTaken", "details.supportDeaths", "details.supportBlock", "details.supportParry"]) {
+      const cell = document.createElement("span");
+      cell.setAttribute("role", "columnheader");
+      cell.textContent = labelText(key, key.split(".").at(-1));
+      header.appendChild(cell);
+    }
+    supportTable.appendChild(header);
+    const actors = [...detailsActors.entries()].map(([id, actor]) => ({ id, actor }));
+    actors.sort((a, b) => Number(healing.get(b.id) ?? b.actor.partyHeal ?? 0) - Number(healing.get(a.id) ?? a.actor.partyHeal ?? 0));
+    for (const { id, actor } of actors) {
+      const healKnown = healing.has(id) || Number(actor.partyHeal) > 0;
+      const heal = healing.has(id) ? healing.get(id) : Number(actor.partyHeal);
+      const received = actor.received && typeof actor.received === "object" ? actor.received : null;
+      const deaths = deathRows ? deathRows.filter((death) => Number(death.actorId) === Number(id)).length : null;
+      const row = document.createElement("div");
+      row.className = "detailsSupportRow";
+      row.setAttribute("role", "row");
+      const values = [
+        actor.nickname || `#${id}`,
+        healKnown ? formatCompactNumber(heal) : "—",
+        healKnown && seconds > 0 ? formatCompactNumber(heal / seconds) : "—",
+        Number(actor.damageReceived) > 0 ? formatCompactNumber(actor.damageReceived) : "—",
+        deaths === null ? "—" : String(deaths),
+        received ? formatCount(Number(received.shieldBlock || 0) + Number(received.perfectBlock || 0)) : "—",
+        received ? formatCount(Number(received.parry || 0) + Number(received.perfectParry || 0)) : "—"
+      ];
+      for (let index = 0; index < values.length; index += 1) {
+        const cell = document.createElement("span");
+        cell.setAttribute("role", index === 0 ? "rowheader" : "cell");
+        cell.textContent = values[index];
+        row.appendChild(cell);
+      }
+      supportTable.appendChild(row);
+    }
+    if (!actors.length) {
+      const empty = document.createElement("p");
+      empty.className = "detailsSupportEmpty";
+      empty.textContent = labelText("details.supportNoData", "No locally recorded support values for this fight.");
+      supportTable.appendChild(empty);
+    }
+  };
+
+  const renderPhaseTimeline = (details) => {
+    if (!phaseTrack || !phaseEmpty) return;
+    phaseTrack.replaceChildren();
+    const duration = Number(details?.battleTimeMs) || Number(details?.battleTime) || Number(historyRecord?.durationMs) || 0;
+    const windows = fightStaggerWindows();
+    const markers = window.BBFightInsights?.observedBossMarkers?.(windows, historyRecord?.killed, duration) || [];
+    for (const markerData of markers) {
+      if (markerData.type === "defeat") {
+        const endMarker = document.createElement("span");
+        endMarker.className = "detailsPhaseEnd";
+        endMarker.style.left = "100%";
+        endMarker.title = labelText("details.phaseKill", "Confirmed boss defeat");
+        phaseTrack.appendChild(endMarker);
+      } else {
+        const start = markerData.startMs;
+        const end = markerData.endMs;
+        const marker = document.createElement("span");
+        const broken = markerData.broken;
+        marker.className = "detailsPhaseWindow" + (broken ? " broken" : " missed");
+        marker.style.left = `${Math.max(0, Math.min(100, (start / duration) * 100))}%`;
+        marker.style.width = `${Math.max(0.7, Math.min(100, ((end - start) / duration) * 100))}%`;
+        marker.title = `${labelText("details.phaseStagger", "Recorded stagger window")}: ${ftlTime(start / 1000)}–${ftlTime(end / 1000)} · ${broken ? labelText("details.phaseBroken", "Gauge broken") : labelText("details.phaseMissed", "Gauge not broken")}`;
+        phaseTrack.appendChild(marker);
+      }
+    }
+    phaseTrack.setAttribute("aria-label", labelText("details.phaseTimeline", "Boss timeline") + ` · ${markers.length}`);
+    phaseEmpty.hidden = markers.length > 0;
+  };
+
+  const htmlEscape = (value) => String(value ?? "").replace(/[&<>\"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
+  const buildFightReportHtml = (record) => {
+    const actors = Array.isArray(record?.actors) ? record.actors : [];
+    const details = record?.details || {};
+    const byActor = new Map();
+    for (const skill of Array.isArray(details.skills) ? details.skills : []) {
+      const id = Number(skill.actorId);
+      if (id > 0) byActor.set(id, (byActor.get(id) || 0) + (Number(skill.dmg) || 0));
+    }
+    const heals = new Map();
+    for (const skill of Array.isArray(details.healSkills) ? details.healSkills : []) {
+      const id = Number(skill.actorId);
+      if (id > 0) heals.set(id, (heals.get(id) || 0) + (Number(skill.dmg) || 0));
+    }
+    const deaths = Array.isArray(details.deaths) ? details.deaths : null;
+    const duration = Math.max(0, Number(record.durationMs) || 0);
+    const total = Math.max(0, Number(record.totalDamage) || 0);
+    const number = (value) => Number.isFinite(Number(value)) ? new Intl.NumberFormat(window.i18n?.getLanguage?.() || "de").format(Math.round(Number(value))) : "—";
+    const time = (ms) => {
+      const totalSeconds = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+      return `${String(Math.floor(totalSeconds / 60)).padStart(2, "0")}:${String(totalSeconds % 60).padStart(2, "0")}`;
+    };
+    const identity = (actor) => Number(actor.actorId) === Number(record.localActorId) ? `${actor.nickname || ""} · ${labelText("details.supportYou", "You")}` : (actor.nickname || `#${actor.actorId}`);
+    const actorRows = [...actors].sort((a, b) => (byActor.get(Number(b.actorId)) || 0) - (byActor.get(Number(a.actorId)) || 0)).map((actor) => {
+      const id = Number(actor.actorId);
+      const damage = byActor.get(id);
+      const heal = heals.get(id);
+      const received = actor.received && typeof actor.received === "object" ? actor.received : null;
+      const deathCount = deaths ? deaths.filter((death) => Number(death.actorId) === id).length : null;
+      const rate = duration > 0 && damage !== undefined ? (damage * 1000 / duration) : null;
+      const supportRate = duration > 0 && heal !== undefined ? (heal * 1000 / duration) : null;
+      return `<tr><td>${htmlEscape(identity(actor))}</td><td>${damage === undefined ? "—" : number(damage)}</td><td>${rate === null ? "—" : number(rate)}</td><td>${heal === undefined ? "—" : number(heal)}</td><td>${supportRate === null ? "—" : number(supportRate)}</td><td>${Number(actor.damageReceived) > 0 ? number(actor.damageReceived) : "—"}</td><td>${deathCount === null ? "—" : deathCount}</td><td>${received ? number(Number(received.shieldBlock || 0) + Number(received.perfectBlock || 0)) : "—"}</td><td>${received ? number(Number(received.parry || 0) + Number(received.perfectParry || 0)) : "—"}</td></tr>`;
+    }).join("");
+    const skills = (Array.isArray(details.skills) ? details.skills : []).slice().sort((a, b) => Number(b.dmg || 0) - Number(a.dmg || 0)).slice(0, 10)
+      .map((skill) => `<tr><td>${htmlEscape(skill.name || `Skill ${skill.code || ""}`)}</td><td>${htmlEscape(actors.find((actor) => Number(actor.actorId) === Number(skill.actorId))?.nickname || "—")}</td><td>${number(skill.dmg)}</td><td>${number(skill.time)}</td></tr>`).join("");
+    const stagger = (Array.isArray(record.stagger) ? record.stagger : []).map((window) => {
+      const outcome = String(window.result || window.ended || "").toLowerCase().includes("break") ? labelText("details.reportBreak", "Gauge broken") : labelText("details.reportMissed", "Gauge not broken");
+      return `<tr><td>${time(window.start)}</td><td>${time(window.end)}</td><td>${htmlEscape(outcome)}</td><td>${number((window.hits || []).reduce((sum, hit) => sum + (Number(hit.value) || 0), 0))}</td></tr>`;
+    }).join("");
+    const dungeon = Number(record.dungeonId) > 0 ? (window.i18n?.getDungeonLabel?.(Number(record.dungeonId)) || `#${record.dungeonId}`) : labelText("history.openWorld", "Open world");
+    const outcome = record.killed === true ? labelText("history.killOne", "Kill") : record.killed === false ? labelText("history.wipe", "Wipe") : labelText("history.unconfirmed", "Unconfirmed");
+    const title = record.bossName || `Boss #${record.targetId}`;
+    return `<!doctype html><html lang="${htmlEscape(window.i18n?.getLanguage?.() || "de")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${htmlEscape(title)} · BB-AION 2 Stats</title><style>
+      :root{color-scheme:dark;font-family:Segoe UI,Arial,sans-serif;background:#07111d;color:#e8f4f8}body{max-width:1100px;margin:0 auto;padding:32px 22px;background:radial-gradient(ellipse at 90% 0%,#123146 0,transparent 36%),#07111d}header{border-bottom:1px solid #264153;padding-bottom:18px;margin-bottom:20px}h1{margin:0 0 7px;font-size:26px}header p{margin:3px 0;color:#9eb4c3}.brand{color:#71dced;font-weight:800;letter-spacing:.14em;font-size:11px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.metric,section{border:1px solid #233d50;border-radius:11px;background:#0a1927;padding:14px}.metric span{display:block;color:#89a1b3;font-size:11px}.metric strong{display:block;margin-top:6px;color:#a8e8f2;font-size:20px}section{margin:12px 0}h2{font-size:15px;margin:0 0 12px;color:#edca7d}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px 7px;border-bottom:1px solid #1d3445}th{color:#91a9ba;font-size:10px;text-transform:uppercase;letter-spacing:.06em}td{font-variant-numeric:tabular-nums}footer{margin-top:24px;padding-top:12px;border-top:1px solid #22394a;color:#748ca0;font-size:10px}@media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}section{overflow-x:auto}}
+      </style></head><body><header><div class="brand">BB-AION · LOKALER KAMPFBERICHT</div><h1>${htmlEscape(title)}</h1><p>${htmlEscape(dungeon)} · ${htmlEscape(outcome)} · ${htmlEscape(new Date(Number(record.startTimeMs) || Date.now()).toLocaleString(window.i18n?.getLanguage?.() || "de"))}</p></header>
+      <div class="metrics"><div class="metric"><span>${htmlEscape(labelText("details.reportDuration", "Fight duration"))}</span><strong>${time(duration)}</strong></div><div class="metric"><span>${htmlEscape(labelText("details.reportDamage", "Recorded damage"))}</span><strong>${number(total)}</strong></div><div class="metric"><span>${htmlEscape(labelText("details.reportDps", "Average party DPS"))}</span><strong>${duration > 0 ? number(total * 1000 / duration) : "—"}</strong></div><div class="metric"><span>${htmlEscape(labelText("details.reportPlayers", "Players recorded"))}</span><strong>${actors.length}</strong></div></div>
+      <section><h2>${htmlEscape(labelText("details.supportView", "Support and player summary"))}</h2><table><thead><tr>${["Player", "Damage", "DPS", "Healing", "HPS", "Taken", "Deaths", "Block", "Parry"].map((x) => `<th>${htmlEscape(x)}</th>`).join("")}</tr></thead><tbody>${actorRows || `<tr><td colspan="9">${htmlEscape(labelText("details.supportNoData", "No locally recorded details for this fight."))}</td></tr>`}</tbody></table></section>
+      <section><h2>${htmlEscape(labelText("details.reportTopSkills", "Top damage skills"))}</h2><table><thead><tr><th>${htmlEscape(labelText("details.skills.skill", "Skill"))}</th><th>${htmlEscape(labelText("details.reportPlayer", "Player"))}</th><th>${htmlEscape(labelText("details.skills.dmg", "Damage"))}</th><th>${htmlEscape(labelText("details.skills.hits", "Hits"))}</th></tr></thead><tbody>${skills || `<tr><td colspan="4">—</td></tr>`}</tbody></table></section>
+      ${stagger ? `<section><h2>${htmlEscape(labelText("details.reportBossMarkers", "Recorded boss stagger windows"))}</h2><table><thead><tr><th>${htmlEscape(labelText("details.reportStart", "Start"))}</th><th>${htmlEscape(labelText("details.reportEnd", "End"))}</th><th>${htmlEscape(labelText("details.reportResult", "Result"))}</th><th>${htmlEscape(labelText("details.stagger.title", "Stagger"))}</th></tr></thead><tbody>${stagger}</tbody></table></section>` : ""}
+      <footer>${htmlEscape(labelText("details.reportLocalDisclaimer", "Generated from data already saved on this PC. Nothing was uploaded."))}</footer></body></html>`;
+  };
 
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
@@ -3787,7 +3930,9 @@ const createDetailsUI = ({
     const partyBarCtx = buildPartyBarStats();
     renderPartyBars(partyBarCtx?.stats || details?.perActorStats, partyBarCtx?.battleTimeMs || details?.battleTimeMs);
     renderStats(details, { compact: activeCompactMode });
+    renderPhaseTimeline(details);
     if (firstShow) countUpIn(detailsPanel.querySelector(".detailsStats"));
+    if (supportSummary && !supportSummary.hidden) syncSupportSummary();
     lastRow = row;
     lastDetails = details;
     renderRest(details);
@@ -3897,6 +4042,10 @@ const createDetailsUI = ({
     }
 
     openedRowId = rowId;
+    historyRecord = null;
+    if (htmlReportButton) htmlReportButton.hidden = true;
+    if (supportSummary) supportSummary.hidden = true;
+    supportButton?.classList?.remove?.("isActive");
     // A live fight: no comparison (it needs a saved fight's rows).
     fightCompare?.reset();
     if (pin) {
@@ -3998,6 +4147,9 @@ const createDetailsUI = ({
       statSlots[i].statEl.style.display = "";
     }
     detailsPanel.classList.remove("open");
+    if (htmlReportButton) htmlReportButton.hidden = true;
+    if (supportSummary) supportSummary.hidden = true;
+    supportButton?.classList?.remove?.("isActive");
     historyRecord = null;
     fightCompare?.reset();
     liveBuffs = null;
@@ -4022,6 +4174,9 @@ const createDetailsUI = ({
     if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
     detailsMode = "dmg";
     historyRecord = record;
+    if (htmlReportButton) htmlReportButton.hidden = false;
+    if (supportSummary) supportSummary.hidden = true;
+    supportButton?.classList?.remove?.("isActive");
     fightCompare?.reset();
     liveBuffs = null;
     openSeq++;
@@ -4167,6 +4322,27 @@ const createDetailsUI = ({
     });
     syncSkillHeaderMode();
   };
+  supportButton?.addEventListener?.("click", () => {
+    if (!supportSummary) return;
+    const open = supportSummary.hidden;
+    supportSummary.hidden = !open;
+    supportButton.setAttribute("aria-expanded", String(open));
+    supportButton.classList.toggle("isActive", open);
+    if (open) syncSupportSummary();
+  });
+  htmlReportButton?.addEventListener?.("click", async () => {
+    if (!historyRecord || !window.javaBridge?.saveFightReportHtml) return;
+    htmlReportButton.disabled = true;
+    const note = detailsPanel?.querySelector?.(".detailsScreenshotNote");
+    try {
+      const path = await window.javaBridge.saveFightReportHtml(buildFightReportHtml(historyRecord));
+      if (note) note.textContent = labelText("details.reportSaved", "HTML report saved locally") + (path ? ` · ${path}` : "");
+    } catch (error) {
+      if (note) note.textContent = labelText("details.reportSaveError", "Could not save the local HTML report") + (error?.message ? ` · ${error.message}` : "");
+    } finally {
+      htmlReportButton.disabled = false;
+    }
+  });
   const rerenderForMode = () => {
     if (!lastDetails) return;
     const ctx = buildPartyBarStats();

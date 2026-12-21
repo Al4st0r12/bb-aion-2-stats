@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import { readFileSync, writeFileSync, copyFileSync, cpSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, copyFileSync, cpSync, mkdirSync, readdirSync, rmSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 
@@ -37,6 +37,13 @@ function freshPublic(): string | null {
     files = execFileSync("git", ["ls-files", "-z", "public"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
   } catch {
     files = [];
+  }
+  // Newly added local BB-Aion UI modules may be intentionally untracked while
+  // a private build is being tested. Include them in the package so a local
+  // installer never ships an index.html that references a missing script.
+  const localBuildFiles = ["public/src/js/fightInsights.js"];
+  for (const file of localBuildFiles) {
+    if (!files.includes(file) && existsSync(join(root, file))) files.push(file);
   }
   if (!files.length) {
     const visit = (dir: string, rel = ""): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

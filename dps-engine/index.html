@@ -115,7 +115,11 @@
                 <button class="detailsModeBtn isActive" type="button" data-mode="dmg" data-i18n="details.mode.dmg">DMG</button>
                 <button class="detailsModeBtn" type="button" data-mode="heal" data-i18n="details.mode.heal">HEAL</button>
               </div>
+              <button class="detailsSupportBtn" type="button" data-i18n="details.supportView" title="Support summary" data-i18n-title="details.supportView">Support</button>
               <div class="detailsScreenshotWrapper">
+                <button class="detailsHtmlReportBtn" type="button" aria-label="Save local HTML fight report" title="Save local HTML fight report" data-i18n-title="details.saveHtmlReport" hidden>
+                  <i data-lucide="file-down"></i>
+                </button>
                 <button class="detailsChatCopyBtn" type="button" aria-label="Copy your result for the game's chat" title="Copy your result for the game's chat" data-i18n-aria-label="chatCopy.title" data-i18n-title="chatCopy.title">
                   <i data-lucide="message-square-text"></i>
                 </button>
@@ -393,6 +397,15 @@
               <div class="detailsPartyList"></div>
               <div class="detailsStats"></div>
             </div>
+            <section class="detailsSupportSummary" aria-label="Support summary" hidden>
+              <header><strong data-i18n="details.supportView">Support</strong><span data-i18n="details.supportLocalNote">Values recorded locally for this fight</span></header>
+              <div class="detailsSupportTable" role="table"></div>
+            </section>
+            <section class="detailsPhaseTimeline" aria-label="Observed boss timeline">
+              <header><strong data-i18n="details.phaseTimeline">Boss timeline</strong><span data-i18n="details.phaseTimelineNote">Only recorded stagger windows and confirmed fight end are marked. Unknown phase changes stay unlabelled.</span></header>
+              <div class="detailsPhaseTrack" role="img" aria-label="Observed boss timeline"></div>
+              <p class="detailsPhaseEmpty" hidden data-i18n="details.phaseTimelineEmpty">No reliable boss phase markers were recorded for this fight.</p>
+            </section>
             <div class="detailsSection skillsSection isExpanded">
               <div class="detailsSectionContent">
                 <div class="detailsSkills">
@@ -1357,6 +1370,7 @@
             <div class="historyTabs" role="tablist">
               <button class="historyTab" type="button" role="tab" data-tab="fights" data-i18n="history.tabFights">Fights</button>
               <button class="historyTab" type="button" role="tab" data-tab="bests" data-i18n="history.tabBests">Personal bests</button>
+              <button class="historyTab" type="button" role="tab" data-tab="sessions" data-i18n="history.tabSessions">Dungeon sessions</button>
             </div>
             <div class="historyViewToggle" role="group" aria-label="History view">
               <button class="historyViewBtn historyViewDungeon" type="button" data-view="dungeon" title="Group by dungeon">
@@ -1487,7 +1501,8 @@
     <script src="/src/js/details.js?v=2105a"></script>
     <script src="/src/js/fightReplay.js"></script>
     <script src="/src/js/fightCompare.js?v=2105a"></script>
-    <script src="/src/js/history.js?v=2018a"></script>
+    <script src="/src/js/fightInsights.js?v=2070a"></script>
+    <script src="/src/js/history.js?v=2070a"></script>
 
     <!-- 추가 -->
 

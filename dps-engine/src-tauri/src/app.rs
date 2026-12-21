@@ -973,6 +973,26 @@ fn export_fight_json(state: tauri::State<'_, AppState>, record: FightRecord) -> 
     state.fight_history.export_fight_json(&record)
 }
 
+/// Save a locally generated, script-free HTML fight report under Downloads.
+/// The caller cannot supply a path or filename, and the payload is bounded.
+#[tauri::command]
+fn save_fight_report_html(app: tauri::AppHandle, html: String) -> Result<String, String> {
+    if html.len() > 2 * 1024 * 1024 {
+        return Err("The HTML report is too large.".to_string());
+    }
+    let lower = html.to_ascii_lowercase();
+    if !lower.trim_start().starts_with("<!doctype html") || lower.contains("<script") || lower.contains("<iframe") {
+        return Err("The HTML report did not pass local validation.".to_string());
+    }
+    let downloads = app.path().download_dir().map_err(|error| error.to_string())?;
+    let folder = downloads.join("BB-AION 2 Stats").join("Kampfberichte");
+    std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
+    let filename = format!("BB-AION-Kampfbericht-{}.html", chrono::Local::now().format("%Y%m%d_%H%M%S_%3f"));
+    let path = folder.join(filename);
+    crate::atomic_file::write(&path, html.as_bytes()).map_err(|error| error.to_string())?;
+    Ok(path.display().to_string())
+}
+
 /// Write what sharing this fight *would* upload, without uploading anything.
 ///
 /// The point is auditability: it produces the `.a2es` and `.upload.json` an
@@ -5614,6 +5634,7 @@ pub fn run() {
             load_fight,
             delete_fight,
             export_fight_json,
+            save_fight_report_html,
             get_settings,
             update_settings,
             get_ping,

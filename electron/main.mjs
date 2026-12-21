@@ -10,6 +10,7 @@ import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
 import { normalizeLanguage, profileLanguage, t } from "./i18n.mjs";
 import { notes, startNews } from "./news.mjs";
+import { writeFileAtomically } from "./atomic-file.mjs";
 import { cleanObsDisplay, createObsServer, OBS_DPS_HEIGHT, OBS_DPS_WIDTH, OBS_HOST, OBS_PORT, obsBrowserUrl, obsDpsBrowserUrl } from "./obs-server.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -189,7 +190,19 @@ function cleanProfileEntry(input, index) {
       id: String(goal.id || randomUUID()).slice(0, 100),
       text: text,
       done: goal.done === true,
-      createdAt: Number.isFinite(goal.createdAt) ? Math.max(0, Math.round(goal.createdAt)) : Date.now()
+      createdAt: Number.isFinite(goal.createdAt) ? Math.max(0, Math.round(goal.createdAt)) : Date.now(),
+      target: goal.target && typeof goal.target === "object" ? {
+        referenceProfileId: String(goal.target.referenceProfileId || "").slice(0, 100),
+        referenceName: String(goal.target.referenceName || "").slice(0, 80),
+        itemId: String(goal.target.itemId || "").slice(0, 100),
+        slotPos: Number.isSafeInteger(goal.target.slotPos) ? goal.target.slotPos : null,
+        slotPosName: String(goal.target.slotPosName || "Ausrüstung").slice(0, 80),
+        itemName: String(goal.target.itemName || "").slice(0, 120),
+        grade: String(goal.target.grade || "").slice(0, 60),
+        enchantLevel: Number.isFinite(goal.target.enchantLevel) ? Math.max(0, Math.min(100, Math.round(goal.target.enchantLevel))) : 0,
+        itemLevel: Number.isFinite(goal.target.itemLevel) ? Math.max(0, Math.min(100000, Math.round(goal.target.itemLevel))) : null,
+        iconUrl: safeImageUrl(goal.target.iconUrl)
+      } : null
     };
   }).filter(Boolean) : [];
   return {
@@ -288,10 +301,7 @@ function cleanNotifications(input) {
 
 async function persistSettingsToDisk(settings) {
   const target = storagePath();
-  await mkdir(dirname(target), { recursive: true });
-  const temp = target + ".tmp";
-  await writeFile(temp, JSON.stringify(settings, null, 2), "utf8");
-  await rename(temp, target);
+  await writeFileAtomically(target, JSON.stringify(settings, null, 2));
 }
 
 async function writeSettings(settings) {

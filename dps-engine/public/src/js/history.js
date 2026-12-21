@@ -9,6 +9,7 @@ const historyNearbyDps = (fight) => Number(fight.durationMs) > 0
   ? historyTotalDamage(fight) * 1000 / Number(fight.durationMs) : 0;
 const historyDamageShare = (fight) => historyTotalDamage(fight) > 0
   ? Math.round((Number(fight.myDamage) || 0) * 100 / historyTotalDamage(fight)) : 0;
+const fightInsights = globalThis.BBFightInsights || globalThis.window?.BBFightInsights || { groupDungeonSessions: () => [], personalMedianBenchmark: () => null, observedBossMarkers: () => [] };
 
 const createHistoryUI = ({ onOpenFight } = {}) => {
   const panel = document.querySelector(".historyPanel");
@@ -59,7 +60,7 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
   // "fights" or "bests" (personal bests).
   const TAB_KEY = "historyTab";
   let tab = (() => {
-    try { return localStorage.getItem(TAB_KEY) === "bests" ? "bests" : "fights"; } catch { return "fights"; }
+    try { const saved = localStorage.getItem(TAB_KEY); return ["bests", "sessions"].includes(saved) ? saved : "fights"; } catch { return "fights"; }
   })();
   // Personal bests (get_personal_bests), and the fights that hold one.
   let bests = [];
@@ -457,6 +458,16 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
           mine.appendChild(shareEl);
         }
         metaEl.appendChild(mine);
+        const benchmark = fightInsights.personalMedianBenchmark(fight, allFights);
+        if (benchmark) {
+          const chip = document.createElement("span");
+          chip.className = "historyRowBenchmark";
+          chip.dataset.direction = benchmark.deltaPercent > 0.5 ? "up" : benchmark.deltaPercent < -0.5 ? "down" : "steady";
+          const sign = benchmark.deltaPercent > 0 ? "+" : "";
+          chip.textContent = `${sign}${Math.round(benchmark.deltaPercent)}% ${t("history.vsPersonalMedian", "vs. personal median")}`;
+          chip.title = window.i18n?.format?.("history.personalMedianTip", { n: benchmark.samples, dps: formatDamage(benchmark.median) }, `Compared with your median ${formatDamage(benchmark.median)} DPS across ${benchmark.samples} earlier fights of this boss and difficulty.`);
+          metaEl.appendChild(chip);
+        }
       }
       dmgEl.title = t("history.totalDamage", "Total damage");
     } else {
@@ -1093,6 +1104,81 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     listEl.appendChild(frag);
   };
 
+  const openSessionFight = async (fight) => {
+    const raw = await window.javaBridge?.getFightDetails?.(fight.id);
+    if (!raw) return;
+    try { onOpenFight?.(typeof raw === "string" ? JSON.parse(raw) : raw); } catch {}
+  };
+
+  const renderSessions = (fights) => {
+    lastVisible = applyFilters(fights);
+    const sessions = fightInsights.groupDungeonSessions(lastVisible).sort((a, b) => b.startMs - a.startMs);
+    if (!sessions.length) {
+      if (emptyEl) {
+        emptyEl.textContent = t("history.sessionsEmpty", "No confirmed dungeon sessions match these filters yet.");
+        emptyEl.style.display = "";
+      }
+      return;
+    }
+    if (emptyEl) emptyEl.style.display = "none";
+    const note = document.createElement("p");
+    note.className = "historySessionsNote";
+    note.textContent = t("history.sessionsGapNote", "Sessions are estimated from your confirmed dungeon fights. A break longer than 30 minutes starts a new session.");
+    listEl.appendChild(note);
+    for (const session of sessions.slice(0, 40)) {
+      const card = document.createElement("section");
+      card.className = "historySessionCard";
+      const heading = document.createElement("header");
+      const title = document.createElement("strong");
+      title.textContent = dungeonTitle(session.dungeonId, session.fights[0]?.mobCode);
+      const tier = tierOf(session.fights[0]);
+      if (tier) {
+        const badge = document.createElement("span");
+        badge.className = `difficultyBadge difficulty-${tier.key}`;
+        badge.textContent = tier.label;
+        title.append(" ", badge);
+      }
+      const date = document.createElement("time");
+      date.textContent = formatDate(session.startMs);
+      heading.append(title, date);
+      const stats = document.createElement("div");
+      stats.className = "historySessionStats";
+      const values = [
+        [t("history.attempts", "Attempts"), String(session.attempts)],
+        [t("history.kills", "Kills"), String(session.kills)],
+        [t("history.wipes", "Wipes"), String(session.wipes)],
+        [t("history.combatTime", "Combat time"), formatTime(session.combatMs)],
+        [t("history.sessionSpan", "Session span · estimated"), formatTime(session.endMs - session.startMs)]
+      ];
+      for (const [label, value] of values) {
+        const metric = document.createElement("span");
+        const strong = document.createElement("strong");
+        strong.textContent = value;
+        metric.append(document.createTextNode(label + " "), strong);
+        stats.appendChild(metric);
+      }
+      const list = document.createElement("div");
+      list.className = "historySessionFights";
+      for (const fight of session.fights) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "historySessionFight";
+        const boss = document.createElement("strong");
+        boss.textContent = fight.bossName || `Boss #${fight.targetId}`;
+        const result = document.createElement("span");
+        result.dataset.outcome = fight.outcome || "unconfirmed";
+        result.textContent = fight.outcome === "kill" ? t("history.killOne", "Kill") : fight.outcome === "wipe" ? t("history.wipe", "Wipe") : t("history.unconfirmed", "Unconfirmed");
+        const duration = document.createElement("span");
+        duration.textContent = formatTime(fight.durationMs);
+        button.append(boss, result, duration);
+        button.addEventListener("click", () => { void openSessionFight(fight); });
+        list.appendChild(button);
+      }
+      card.append(heading, stats, list);
+      listEl.appendChild(card);
+    }
+  };
+
   const syncTabs = () => {
     tabBtns.forEach((b) => {
       const on = b.dataset.tab === tab;
@@ -1100,6 +1186,7 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
       b.setAttribute("aria-selected", String(on));
     });
     panel.classList.toggle("bestsTab", tab === "bests");
+    panel.classList.toggle("sessionsTab", tab === "sessions");
   };
 
   const renderList = (fights) => {
@@ -1109,6 +1196,10 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
     if (emptyEl) emptyEl.textContent = t("history.empty", "No boss fights recorded yet.");
     if (tab === "bests") {
       renderBests();
+      return;
+    }
+    if (tab === "sessions") {
+      renderSessions(fights);
       return;
     }
 
@@ -1197,7 +1288,7 @@ const createHistoryUI = ({ onOpenFight } = {}) => {
   });
   tabBtns.forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.tab === tab) return;
-    tab = b.dataset.tab === "bests" ? "bests" : "fights";
+    tab = ["bests", "sessions"].includes(b.dataset.tab) ? b.dataset.tab : "fights";
     try { localStorage.setItem(TAB_KEY, tab); } catch {}
     syncTabs();
     renderList(allFights);

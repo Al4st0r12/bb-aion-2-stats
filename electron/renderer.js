@@ -974,6 +974,58 @@ function renderHistory(entry) {
   renderHistoryChart(history);
   renderHistoryComparison(history);
   renderHistoryTimeline(history);
+  renderHistorySlotProgress(history);
+}
+
+function renderHistorySlotProgress(history) {
+  const list = document.getElementById("history-slot-progress");
+  const empty = document.getElementById("history-slot-progress-empty");
+  if (!list || !empty) return;
+  list.replaceChildren();
+  const firstSeen = new Map();
+  const latestSeen = new Map();
+  const changes = new Map();
+  for (const snapshot of history) {
+    if (!snapshot?.equipmentAvailable || !Array.isArray(snapshot.equipment)) continue;
+    const current = new Map(snapshot.equipment.map(function(item, index) { return [historySlotKey(item, index), item]; }));
+    for (const key of latestSeen.keys()) if (!current.has(key)) latestSeen.set(key, null);
+    for (const [key, item] of current) {
+      if (!firstSeen.has(key)) firstSeen.set(key, item);
+      latestSeen.set(key, item);
+    }
+    if (latestSeen.size && snapshot !== history[0]) {
+      const previousIndex = history.indexOf(snapshot) - 1;
+      const previous = history[previousIndex];
+      const delta = historyEquipmentChanges(previous, snapshot);
+      for (const change of delta || []) {
+        const key = historySlotKey(change.after || change.before || {}, changes.size);
+        changes.set(key, (changes.get(key) || 0) + 1);
+      }
+    }
+  }
+  const entries = [...latestSeen.entries()];
+  empty.hidden = entries.length > 0;
+  for (const [key, latest] of entries) {
+    const first = firstSeen.get(key) || latest;
+    const row = document.createElement("article");
+    row.className = "history-slot-progress-row";
+    const label = document.createElement("strong");
+    label.textContent = latest?.slotPosName || first?.slotPosName || "Ausrüstung";
+    const before = document.createElement("span");
+    before.textContent = first?.name || "Unbekanntes Item";
+    const arrow = document.createElement("b");
+    arrow.textContent = "→";
+    const after = document.createElement("span");
+    after.textContent = latest?.name || "Nicht ausgerüstet";
+    const meta = document.createElement("small");
+    const count = changes.get(key) || 0;
+    meta.textContent = (count ? count + (count === 1 ? " bestätigte Änderung" : " bestätigte Änderungen") : "Keine gespeicherte Änderung")
+      + (latest?.itemLevel !== null && latest?.itemLevel !== undefined ? " · Item-Level " + numberFormat.format(latest.itemLevel) : "")
+      + (latest?.grade ? " · " + latest.grade : "")
+      + (latest?.enchantLevel > 0 ? " · +" + latest.enchantLevel : "");
+    row.append(label, before, arrow, after, meta);
+    list.append(row);
+  }
 }
 
 function svgElement(name, attributes) {
@@ -1394,6 +1446,22 @@ function renderProfileWorkspace(forceLoad) {
     text.dataset.noTranslate = "true";
     text.textContent = goal.text;
     label.append(check, text);
+    if (goal.target) {
+      const currentItems = Array.isArray(entry?.stats?.equipment) ? entry.stats.equipment : [];
+      const equipped = currentItems.some(function(item) {
+        return goal.target.slotPos !== null && goal.target.slotPos !== undefined
+          ? item.slotPos === goal.target.slotPos && (String(item.id || "") === goal.target.itemId || String(item.name || "") === goal.target.itemName)
+          : String(item.name || "") === goal.target.itemName;
+      });
+      const target = document.createElement("small");
+      target.className = "equipment-goal-target";
+      target.textContent = (equipped ? t(language, "Ausgerüstet") : t(language, "Ziel offen")) + " · " + (goal.target.slotPosName || t(language, "Ausrüstung"))
+        + " · " + (goal.target.itemName || goal.text)
+        + (goal.target.enchantLevel > 0 ? " +" + goal.target.enchantLevel : "")
+        + (goal.target.grade ? " · " + goal.target.grade : "");
+      row.classList.toggle("target-equipped", equipped);
+      label.append(target);
+    }
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "profile-delete-button";
@@ -1402,6 +1470,104 @@ function renderProfileWorkspace(forceLoad) {
     remove.setAttribute("aria-label", "Ziel entfernen: " + goal.text);
     remove.addEventListener("click", function() { void updateEquipmentGoal(goal.id, null); });
     row.append(label, remove);
+    list.append(row);
+  }
+  renderGearPlanner(entry);
+}
+
+function renderGearPlanner(entry) {
+  const referenceSelect = document.getElementById("gear-plan-reference");
+  const itemSelect = document.getElementById("gear-plan-item");
+  const addButton = document.getElementById("gear-plan-add");
+  const status = document.getElementById("gear-plan-status");
+  const preview = document.getElementById("gear-plan-preview");
+  if (!referenceSelect || !itemSelect || !addButton || !status || !preview) return;
+  const currentClass = String(entry?.stats?.className || "").trim().toLocaleLowerCase();
+  const eligible = (settings?.profiles || []).filter(function(candidate) {
+    const candidateClass = String(candidate.stats?.className || "").trim().toLocaleLowerCase();
+    return candidate.id !== entry?.id && currentClass && candidateClass === currentClass
+      && Array.isArray(candidate.stats?.equipment) && candidate.stats.equipment.length;
+  });
+  const previousReference = referenceSelect.value;
+  referenceSelect.replaceChildren();
+  const referenceEmpty = document.createElement("option");
+  referenceEmpty.value = "";
+  referenceEmpty.textContent = eligible.length ? t(language, "Referenzprofil wählen") : t(language, "Kein passendes Profil mit Ausrüstung");
+  referenceSelect.append(referenceEmpty);
+  for (const candidate of eligible) {
+    const option = document.createElement("option");
+    option.value = candidate.id;
+    option.textContent = [candidate.profile?.name || candidate.label, candidate.profile?.server].filter(Boolean).join(" · ");
+    referenceSelect.append(option);
+  }
+  const selectedReference = eligible.find(function(candidate) { return candidate.id === previousReference; }) || eligible[0] || null;
+  referenceSelect.value = selectedReference?.id || "";
+  const previousItem = itemSelect.value;
+  itemSelect.replaceChildren();
+  const itemEmpty = document.createElement("option");
+  itemEmpty.value = "";
+  itemEmpty.textContent = selectedReference ? t(language, "Item als Ziel wählen") : t(language, "Keine Itemdaten verfügbar");
+  itemSelect.append(itemEmpty);
+  const items = selectedReference?.stats?.equipment || [];
+  items.forEach(function(item, index) {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = (item.slotPosName || t(language, "Ausrüstung")) + " · " + (item.name || t(language, "Unbekanntes Item"))
+      + (item.enchantLevel > 0 ? " +" + item.enchantLevel : "")
+      + (item.grade ? " · " + item.grade : "");
+    itemSelect.append(option);
+  });
+  itemSelect.value = items[Number(previousItem)] ? previousItem : "";
+  status.textContent = eligible.length
+    ? t(language, "Referenz sind echte Ausrüstungsdaten eines gespeicherten Charakters derselben Klasse. Das ist ein Vergleich, keine automatische BiS-Empfehlung.")
+    : currentClass ? t(language, "Für eine belastbare Item-Referenz wird ein anderes gespeichertes Profil derselben Klasse mit geladenen Ausrüstungsdaten benötigt.")
+      : t(language, "Die Charakterklasse ist noch nicht sicher bekannt. Ein Klassenvergleich ist deshalb nicht verfügbar.");
+  addButton.disabled = !selectedReference || !items.length || !entry?.id;
+  preview.replaceChildren();
+  const item = itemSelect.value !== "" ? (items[Number(itemSelect.value)] || null) : null;
+  if (item) {
+    const line = document.createElement("span");
+    line.textContent = [item.slotPosName, item.name, item.grade, item.itemLevel ? "Item-Level " + numberFormat.format(item.itemLevel) : "", item.enchantLevel > 0 ? "+" + item.enchantLevel : ""].filter(Boolean).join(" · ");
+    preview.append(line);
+  }
+}
+
+function renderProfileChangeFeed() {
+  const list = document.getElementById("profile-change-feed");
+  const empty = document.getElementById("profile-change-feed-empty");
+  const count = document.getElementById("profile-change-feed-count");
+  if (!list || !empty || !count) return;
+  const changes = [];
+  for (const entry of settings?.profiles || []) {
+    const history = Array.isArray(entry.history) ? entry.history : [];
+    for (let index = 1; index < history.length; index += 1) {
+      const previous = history[index - 1];
+      const current = history[index];
+      const equipment = historyEquipmentChanges(previous, current) || [];
+      const values = [];
+      if (Number.isFinite(previous.combatPower) && Number.isFinite(current.combatPower) && previous.combatPower !== current.combatPower) values.push("Kampfkraft " + formatHistoryDelta(current.combatPower - previous.combatPower));
+      if (Number.isFinite(previous.gearScore) && Number.isFinite(current.gearScore) && previous.gearScore !== current.gearScore) values.push("Item-Level " + formatHistoryDelta(current.gearScore - previous.gearScore));
+      if (equipment.length) values.push(equipment.length + (equipment.length === 1 ? " Ausrüstungsplatz geändert" : " Ausrüstungsplätze geändert"));
+      if (!values.length) continue;
+      changes.push({ entry: entry, at: current.at, values: values, equipment: equipment });
+    }
+  }
+  changes.sort(function(a, b) { return Number(b.at || 0) - Number(a.at || 0); });
+  const visible = changes.slice(0, 12);
+  list.replaceChildren();
+  empty.hidden = visible.length > 0;
+  count.textContent = visible.length + " " + t(language, visible.length === 1 ? "ÄNDERUNG" : "ÄNDERUNGEN");
+  for (const change of visible) {
+    const row = document.createElement("article");
+    row.className = "profile-change-feed-row";
+    const heading = document.createElement("strong");
+    heading.textContent = (change.entry.profile?.name || change.entry.label || "Profil") + " · " + formatHistoryTime(change.at);
+    heading.dataset.noTranslate = "true";
+    const detail = document.createElement("span");
+    const item = change.equipment[0];
+    detail.textContent = change.values.join(" · ") + (item ? " · " + (item.slotPosName || "Ausrüstung") + ": " + (item.after?.name || item.before?.name || "Unbekannt") : "");
+    detail.dataset.noTranslate = "true";
+    row.append(heading, detail);
     list.append(row);
   }
 }
@@ -1538,7 +1704,7 @@ function renderCharactersOverview() {
       const stats = entry.stats;
       return [entry.id, entry.label, entry.profile?.name, entry.profile?.server, entry.profile?.region,
         entry.fetchedAt, profileFetchStates.get(entry.id), stats?.combatPower, stats?.gearScore,
-        stats?.className, stats?.level];
+        stats?.className, stats?.level, entry.history?.length, entry.history?.at(-1)?.at, entry.history?.at(-1)?.equipment];
     })
   ]);
   if (signature === charactersOverviewRenderSignature) return;
@@ -1626,6 +1792,7 @@ function renderCharactersOverview() {
     card.append(heading, values, meta, actions);
     grid.append(card);
   }
+  renderProfileChangeFeed();
 }
 
 function loadProfileForm(entry) {
@@ -2461,6 +2628,42 @@ document.getElementById("equipment-goal-form").addEventListener("submit", async 
   if (goals.length >= 60) { setNotice("Für dieses Profil sind bereits 60 Ziele gespeichert.", "error"); return; }
   goals.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), text: value, done: false, createdAt: Date.now() });
   if (await saveWorkspace(document.getElementById("profile-notes").value, goals)) input.value = "";
+});
+document.getElementById("gear-plan-reference").addEventListener("change", function() {
+  document.getElementById("gear-plan-item").value = "";
+  renderGearPlanner(activeEntry());
+});
+document.getElementById("gear-plan-item").addEventListener("change", function() { renderGearPlanner(activeEntry()); });
+document.getElementById("gear-plan-add").addEventListener("click", async function() {
+  const entry = activeEntry();
+  const referenceId = document.getElementById("gear-plan-reference").value;
+  const reference = settings?.profiles?.find(function(candidate) { return candidate.id === referenceId; });
+  const select = document.getElementById("gear-plan-item");
+  const source = reference?.stats?.equipment || [];
+  const item = select.value !== "" ? source[Number(select.value)] : null;
+  if (!entry || !reference || !item) return;
+  const goals = Array.isArray(entry.equipmentGoals) ? entry.equipmentGoals.slice() : [];
+  if (goals.length >= 60) { setNotice("Für dieses Profil sind bereits 60 Ziele gespeichert.", "error"); return; }
+  const target = {
+    referenceProfileId: reference.id,
+    referenceName: reference.profile?.name || reference.label,
+    itemId: String(item.id || ""),
+    slotPos: Number.isSafeInteger(item.slotPos) ? item.slotPos : null,
+    slotPosName: String(item.slotPosName || "Ausrüstung"),
+    itemName: String(item.name || "Unbekanntes Item"),
+    grade: String(item.grade || ""),
+    enchantLevel: Number.isFinite(item.enchantLevel) ? item.enchantLevel : 0,
+    itemLevel: Number.isFinite(item.itemLevel) ? item.itemLevel : null,
+    iconUrl: String(item.iconUrl || "")
+  };
+  goals.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    text: target.slotPosName + " · " + target.itemName,
+    done: false,
+    createdAt: Date.now(),
+    target: target
+  });
+  await saveWorkspace(document.getElementById("profile-notes").value, goals);
 });
 document.getElementById("notes-save-button").addEventListener("click", function() {
   void saveWorkspace(document.getElementById("profile-notes").value, activeEntry()?.equipmentGoals || []);

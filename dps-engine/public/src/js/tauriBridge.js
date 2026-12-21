@@ -1170,6 +1170,10 @@
       return invoke("load_fight", { id }).then((r) => JSON.stringify(r)).catch(() => null);
     },
 
+    saveFightReportHtml(html) {
+      return invoke("save_fight_report_html", { html: String(html || "") });
+    },
+
 
     deleteFight(id) {
       invoke("delete_fight", { id }).catch(() => {});

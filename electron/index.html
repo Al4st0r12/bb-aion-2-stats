@@ -115,6 +115,11 @@
             <div><p class="section-label">DEINE GESPEICHERTEN PROFILE</p><h3>Alle Charaktere</h3><p class="history-identity">Werte und Aktualisierungsstand deiner Charaktere auf einen Blick.</p></div>
             <button id="characters-refresh-all" class="small-add-button" type="button">Alle aktualisieren</button>
           </header>
+          <section class="profile-change-feed-card" aria-labelledby="profile-change-feed-title">
+            <div class="history-card-heading"><div><h4 id="profile-change-feed-title">Letzte Profiländerungen</h4><span>Bestätigte Änderungen aus gespeicherten Profilständen</span></div><span id="profile-change-feed-count" class="equipment-count">0 ÄNDERUNGEN</span></div>
+            <div id="profile-change-feed" class="profile-change-feed"></div>
+            <p id="profile-change-feed-empty" class="history-empty" hidden>Noch keine gespeicherten Profiländerungen.</p>
+          </section>
           <div id="characters-overview-grid" class="characters-overview-grid"></div>
           <p id="characters-overview-empty" class="history-empty" hidden>Lege links ein Profil an, um deine Charaktere hier zu sehen.</p>
         </section>
@@ -161,6 +166,11 @@
             <ol id="history-timeline" class="history-timeline"></ol>
             <p id="history-timeline-empty" class="history-empty">Der Verlauf beginnt nach dem nächsten erfolgreichen Profilabruf.</p>
           </section>
+          <section class="history-slot-progress-card" aria-labelledby="history-slot-progress-title">
+            <div class="history-card-heading"><div><h4 id="history-slot-progress-title">Fortschritt je Ausrüstungsplatz</h4><span>Erster und letzter gespeicherter Gegenstand je Platz</span></div></div>
+            <div id="history-slot-progress" class="history-slot-progress"></div>
+            <p id="history-slot-progress-empty" class="history-empty" hidden>Für diese Ausrüstung liegen noch nicht genügend bestätigte Stände vor.</p>
+          </section>
           <p class="history-footnote">Die Verlaufsdaten werden lokal auf diesem PC gespeichert. Itemdetails erscheinen nur, wenn der öffentliche Profildienst sie liefert.</p>
         </section>
         <section id="compare-view" class="history-panel compare-panel panel" role="tabpanel" aria-labelledby="compare-tab" hidden>
@@ -186,6 +196,13 @@
           <div class="workspace-grid">
             <section class="workspace-card">
               <div class="history-card-heading"><div><h4>Ausrüstungsziele</h4><span>Eigene Wunsch-Items und Fortschritt pro Charakter festhalten.</span></div></div>
+              <div class="gear-planner-controls">
+                <label for="gear-plan-reference">Item aus gespeichertem Profil<select id="gear-plan-reference"></select></label>
+                <label for="gear-plan-item">Ziel-Item<select id="gear-plan-item"></select></label>
+                <button id="gear-plan-add" class="secondary-button" type="button">Als Ziel speichern</button>
+              </div>
+              <p id="gear-plan-status" class="history-empty">Wähle ein geladenes Profil derselben Klasse als Item-Referenz.</p>
+              <div id="gear-plan-preview" class="gear-plan-preview"></div>
               <form id="equipment-goal-form" class="goal-form">
                 <label class="sr-only" for="equipment-goal-input">Ausrüstungsziel</label>
                 <input id="equipment-goal-input" maxlength="120" autocomplete="off" placeholder="z. B. bessere Hauptwaffe">
