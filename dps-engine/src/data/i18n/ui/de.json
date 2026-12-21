@@ -445,6 +445,33 @@
     "combatTime": "Kampfzeit",
     "unconfirmed": "Unbestätigt"
   },
+  "nativePvp": {
+    "open": "PvP-Tracker öffnen",
+    "title": "PvP-Tracker",
+    "session": "Diese App-Sitzung",
+    "kills": "Kills",
+    "assists": "Assists",
+    "deaths": "Tode",
+    "recent": "Letzte Aktivitäten",
+    "lastDeath": "Letzter Tod",
+    "empty": "In dieser App-Sitzung wurden noch keine PvP-Aktivitäten erfasst.",
+    "kill": "Kill",
+    "assist": "Assist",
+    "death": "Tod",
+    "points": "AP",
+    "zone": "Gebiet",
+    "unknownPlayer": "Spieler nicht erkannt",
+    "diedTo": "Besiegt von",
+    "youDied": "Du wurdest besiegt",
+    "enteredAbyss": "Abyss betreten",
+    "leftAbyss": "Abyss verlassen",
+    "pointsUpdated": "Abyss-Punkte aktualisiert",
+    "weeklyAp": "Abyss-Punkte diese Woche",
+    "damage": "Schaden",
+    "hits": "Treffer",
+    "dps": "DPS",
+    "healAlert": "Heal-Alert"
+  },
   "settings": {
     "title": "Einstellungen",
     "lockedPort": "Erkannte Verbindung",
@@ -476,6 +503,16 @@
     "appearance": "Darstellung",
     "connection": "Verbindung",
     "diagnostics": "Diagnose",
+    "healAlert": {
+      "group": "Heal-Alert",
+      "enabled": "Niedrige Gruppen-HP anzeigen",
+      "threshold": "Meldung unter",
+      "clericOnly": "Nur aktiv, wenn ein Kleriker erkannt wird. Nutzt aktuelle Gruppen-HP.",
+      "statusOff": "Aus. Aktiviere die Option, um niedrige Gruppen-HP im Meter zu sehen.",
+      "statusWaiting": "Warte auf die Erkennung von Charakter und Klasse.",
+      "statusCleric": "Kleriker erkannt. Meldungen verwenden aktuelle Gruppen-HP.",
+      "statusOther": "Erkannte Klasse: {class}. Der Alert erscheint nur bei Klerikern."
+    },
     "device": {
       "label": "Netzwerkadapter",
       "autoDetect": "Automatisch"

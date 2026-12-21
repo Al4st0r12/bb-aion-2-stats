@@ -1876,3 +1876,91 @@ html:is([data-bb-theme="dimension"],[data-bb-theme="crimson"]) .bbRage strong{fo
 }
 .bb-card-stats .odyleCharged:not(:empty) {margin-left:4px;color:var(--bb-accent)}
 .bb-card-stats .odyleDisplay.isRemembered {border-style:dashed;opacity:.65}
+
+/* Native BB-AION Heal Alert and PvP session panel. Both use the selected
+   theme variables so crimson, frost and the other complete themes carry
+   through without relying on an upstream plugin stylesheet. */
+.header .headerBtns .pvpTrackerBtn {
+  width:19px;height:19px;padding:0;border:1px solid var(--bb-border);border-radius:6px;
+  background:linear-gradient(145deg,var(--bb-accent-soft),rgba(4,12,20,.62));color:var(--bb-accent);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.header .headerBtns .pvpTrackerBtn svg {width:13px;height:13px}
+.header .headerBtns .pvpTrackerBtn:hover,
+.header .headerBtns .pvpTrackerBtn[aria-expanded="true"] {color:#fff;border-color:var(--bb-accent);background:var(--bb-accent-soft)}
+.bb-native-pvp-panel[hidden],.bb-heal-alert[hidden] {display:none!important}
+.bb-native-pvp-panel {
+  position:absolute;z-index:80;top:5px;left:5px;right:5px;box-sizing:border-box;
+  max-height:min(430px,calc(100vh - 16px));overflow:auto;padding:10px;
+  border:1px solid var(--bb-border);border-radius:10px;
+  background:radial-gradient(ellipse at 92% 0%,var(--bb-panel-glow),transparent 58%),linear-gradient(145deg,var(--bb-card-base),var(--panel-bg,#071320));
+  box-shadow:0 12px 32px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.035);
+  color:var(--title,#f4f7fb);font-family:var(--hud-ident,"Segoe UI",sans-serif);
+}
+.bb-native-pvp-header {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 1px 8px;border-bottom:1px solid var(--bb-border)}
+.bb-native-pvp-heading {display:flex;align-items:center;gap:8px;min-width:0}
+.bb-native-pvp-heading>svg {width:17px;height:17px;flex:none;color:var(--bb-accent)}
+.bb-native-pvp-heading>div {display:grid;gap:2px;min-width:0}
+.bb-native-pvp-heading h2 {margin:0;color:var(--bb-accent);font:800 12px/1.1 var(--hud-tech,"Segoe UI",sans-serif);letter-spacing:.08em;text-transform:uppercase}
+.bb-native-pvp-heading span {color:rgba(210,225,235,.62);font:600 9px/1.1 var(--hud-ident,"Segoe UI",sans-serif)}
+.bb-native-pvp-close {width:23px;height:23px;flex:none;border:1px solid var(--bb-border);border-radius:6px;background:var(--bb-accent-soft);color:var(--title,#f4f7fb);font:600 16px/1 "Segoe UI",sans-serif;cursor:pointer}
+.bb-native-pvp-close:hover {border-color:var(--bb-accent);color:var(--bb-accent)}
+.bb-native-pvp-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.bb-native-pvp-stats>div {display:grid;gap:3px;padding:7px 8px;border:1px solid var(--bb-border);border-radius:7px;background:linear-gradient(115deg,var(--bb-accent-soft),transparent 85%),rgba(3,10,17,.42)}
+.bb-native-pvp-stats span {color:rgba(210,225,235,.72);font:700 8px/1 var(--hud-tech,"Segoe UI",sans-serif);letter-spacing:.08em;text-transform:uppercase}
+.bb-native-pvp-stats strong {color:var(--bb-accent);font:800 19px/1 var(--hud-tech,"Segoe UI",sans-serif);font-variant-numeric:tabular-nums}
+.bb-native-pvp-abyss {margin:0 0 8px;padding:6px 8px;border:1px solid var(--bb-border);border-radius:6px;background:var(--bb-accent-soft);color:var(--bb-accent);font:700 10px/1.25 var(--hud-ident,"Segoe UI",sans-serif)}
+.bb-native-pvp-section {margin-top:7px}
+.bb-native-pvp-section h3 {margin:0 0 5px;color:var(--bb-accent);font:800 8px/1.2 var(--hud-tech,"Segoe UI",sans-serif);letter-spacing:.1em;text-transform:uppercase}
+.bb-native-pvp-events {display:grid;gap:3px}
+.bb-native-pvp-event {display:grid;grid-template-columns:37px minmax(0,1fr) auto;align-items:center;gap:6px;padding:5px 6px;border:1px solid rgba(135,174,195,.12);border-radius:5px;background:rgba(2,9,15,.36);font:600 10px/1.25 var(--hud-ident,"Segoe UI",sans-serif)}
+.bb-native-pvp-event-kind {color:var(--bb-accent);font:800 8px/1 var(--hud-tech,"Segoe UI",sans-serif);letter-spacing:.05em;text-transform:uppercase}
+.bb-native-pvp-event[data-kind="death"] .bb-native-pvp-event-kind {color:#ff8792}
+.bb-native-pvp-event-name {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--title,#f4f7fb)}
+.bb-native-pvp-event-time {color:rgba(210,225,235,.52);font:600 8px/1 var(--hud-tech,"Segoe UI",sans-serif);font-variant-numeric:tabular-nums}
+.bb-native-pvp-empty {padding:9px 5px 3px;color:rgba(210,225,235,.58);font:500 10px/1.4 var(--hud-ident,"Segoe UI",sans-serif)}
+.bb-native-pvp-recap-body {display:grid;gap:4px;padding:7px 8px;border:1px solid var(--bb-border);border-radius:6px;background:linear-gradient(110deg,rgba(255,97,116,.08),transparent),rgba(3,10,17,.42);font:600 9px/1.35 var(--hud-ident,"Segoe UI",sans-serif)}
+.bb-native-pvp-recap-body strong {color:#ff9aa1}
+.bb-heal-alert {display:flex;align-items:flex-start;gap:8px;margin:4px 5px 6px;padding:7px 8px;border:1px solid var(--bb-border);border-left:3px solid #ff7b82;border-radius:7px;background:linear-gradient(105deg,rgba(255,86,99,.13),var(--bb-accent-soft) 65%,rgba(4,12,20,.55));box-shadow:0 4px 14px rgba(0,0,0,.24);color:var(--title,#f4f7fb)}
+.bb-heal-alert-icon {display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:6px;background:rgba(255,86,99,.14);color:#ff8c92}
+.bb-heal-alert-icon svg {width:14px;height:14px}
+.bb-heal-alert-content {min-width:0;flex:1;display:grid;gap:4px}
+.bb-heal-alert-title {color:#ff9aa1;font:800 9px/1 var(--hud-tech,"Segoe UI",sans-serif);letter-spacing:.08em;text-transform:uppercase}
+.bb-heal-alert-list {display:grid;gap:3px}
+.bb-heal-alert-person {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;font:650 9px/1.15 var(--hud-ident,"Segoe UI",sans-serif)}
+.bb-heal-alert-person-name {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-heal-alert-percent {color:#ffabb0;font-variant-numeric:tabular-nums}
+.bb-heal-alert-bar {grid-column:1/-1;height:3px;overflow:hidden;border-radius:3px;background:rgba(255,255,255,.1)}
+.bb-heal-alert-bar>i {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff5368,#ffbd78)}
+.bbHealAlertThresholdControl {display:flex;align-items:center;gap:8px;min-width:145px}
+.settingsPanel .bbHealAlertThreshold {width:110px;margin:0;accent-color:var(--bb-accent)}
+.bbHealAlertThresholdValue {min-width:30px;color:var(--bb-accent);font:750 10px/1 var(--hud-tech,"Segoe UI",sans-serif);font-variant-numeric:tabular-nums}
+.settingsPanel .bbHealAlertStatus {padding-top:2px;color:rgba(185,205,219,.75)}
+.meter.slim .bb-heal-alert {margin-top:3px}
+html.settingsWindow .pvpTrackerBtn,html.historyWindow .pvpTrackerBtn,html.detailsWindow .pvpTrackerBtn {display:none!important}
+@media (prefers-reduced-motion:reduce) {.bb-native-pvp-panel,.bb-heal-alert {scroll-behavior:auto;transition:none}}
+
+/* Detached PvP tracker. The title row is the drag handle, the rest of the
+   shared meter page is suppressed, and the panel follows the selected theme. */
+html.pvpWindow,
+html.pvpWindow body {
+  width:100%;height:100%;min-width:340px;min-height:280px;margin:0;overflow:hidden;
+  background:var(--panel-bg,#071320);
+}
+html.pvpWindow .container {width:100%;height:100%;margin:0;padding:0;overflow:hidden}
+html.pvpWindow:not(.detailsWindow):not(.historyWindow):not(.settingsWindow) .meter {
+  display:block!important;box-sizing:border-box!important;position:relative!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;
+  border-radius:0!important;box-shadow:none!important;background:transparent!important;
+}
+html.pvpWindow .meter > *:not(.bb-native-pvp-panel) {display:none!important}
+html.pvpWindow .bb-native-pvp-panel {
+  display:flex!important;position:relative!important;inset:auto!important;box-sizing:border-box;
+  flex-direction:column;width:100%;height:100%;max-height:none;overflow:auto;margin:0;
+  padding:12px;border:1px solid var(--bb-border);border-radius:10px;
+  background:radial-gradient(ellipse at 92% 0%,var(--bb-panel-glow),transparent 58%),
+    linear-gradient(145deg,var(--bb-card-base),var(--panel-bg,#071320));
+}
+html.pvpWindow .bb-native-pvp-header {cursor:move;user-select:none}
+html.pvpWindow .bb-native-pvp-close {cursor:pointer}

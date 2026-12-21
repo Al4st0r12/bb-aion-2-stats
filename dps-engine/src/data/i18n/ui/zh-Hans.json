@@ -445,6 +445,33 @@
     "combatTime": "战斗时间",
     "unconfirmed": "未确认"
   },
+  "nativePvp": {
+    "open": "打开 PvP 追踪器",
+    "title": "PvP 追踪器",
+    "session": "本次应用会话",
+    "kills": "击杀",
+    "assists": "助攻",
+    "deaths": "死亡",
+    "recent": "近期活动",
+    "lastDeath": "最近一次死亡",
+    "empty": "本次应用会话尚无 PvP 记录。",
+    "kill": "击杀",
+    "assist": "助攻",
+    "death": "死亡",
+    "points": "AP",
+    "zone": "区域",
+    "unknownPlayer": "未识别玩家",
+    "diedTo": "被击败者",
+    "youDied": "你已被击败",
+    "enteredAbyss": "进入深渊",
+    "leftAbyss": "离开深渊",
+    "pointsUpdated": "深渊点数已更新",
+    "weeklyAp": "本周深渊点数",
+    "damage": "伤害",
+    "hits": "命中",
+    "dps": "DPS",
+    "healAlert": "治疗提醒"
+  },
   "settings": {
     "title": "设置",
     "lockedPort": "检测到的连接",
@@ -476,6 +503,16 @@
     "appearance": "外观",
     "connection": "连接",
     "diagnostics": "诊断",
+    "healAlert": {
+      "group": "治疗提醒",
+      "enabled": "显示队伍低血量提醒",
+      "threshold": "低于此血量提醒",
+      "clericOnly": "仅检测到治愈星时启用。使用最新队伍生命值数据。",
+      "statusOff": "已关闭。启用后会在计量器中显示队伍低血量。",
+      "statusWaiting": "正在等待检测角色和职业。",
+      "statusCleric": "已检测到治愈星。提醒使用最新队伍生命值数据。",
+      "statusOther": "检测到职业：{class}。仅治愈星会显示提醒。"
+    },
     "device": {
       "label": "网络适配器",
       "autoDetect": "自动检测"

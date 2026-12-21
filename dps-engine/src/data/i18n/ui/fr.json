@@ -445,6 +445,33 @@
     "combatTime": "Temps de combat",
     "unconfirmed": "Non confirmé"
   },
+  "nativePvp": {
+    "open": "Ouvrir le suivi JcJ",
+    "title": "Suivi JcJ",
+    "session": "Session de l’application",
+    "kills": "Éliminations",
+    "assists": "Assistances",
+    "deaths": "Morts",
+    "recent": "Activité récente",
+    "lastDeath": "Dernière mort",
+    "empty": "Aucune activité JcJ enregistrée pendant cette session.",
+    "kill": "Élim.",
+    "assist": "Assist.",
+    "death": "Mort",
+    "points": "AP",
+    "zone": "Zone",
+    "unknownPlayer": "Joueur non identifié",
+    "diedTo": "Vaincu par",
+    "youDied": "Vous avez été vaincu",
+    "enteredAbyss": "Entrée dans l’Abysse",
+    "leftAbyss": "Sortie de l’Abysse",
+    "pointsUpdated": "Points de l’Abysse actualisés",
+    "weeklyAp": "Points de l’Abysse cette semaine",
+    "damage": "dégâts",
+    "hits": "coups",
+    "dps": "DPS",
+    "healAlert": "Alerte de soin"
+  },
   "settings": {
     "title": "Paramètres",
     "lockedPort": "Connexion détectée",
@@ -476,6 +503,16 @@
     "appearance": "Apparence",
     "connection": "Connexion",
     "diagnostics": "Diagnostics",
+    "healAlert": {
+      "group": "Alerte de soin",
+      "enabled": "Afficher les alertes de PV faibles du groupe",
+      "threshold": "Alerte sous",
+      "clericOnly": "Active uniquement si un Clerc est détecté. Utilise les PV récents du groupe.",
+      "statusOff": "Désactivée. Activez-la pour afficher les PV faibles dans le compteur.",
+      "statusWaiting": "En attente de la détection du personnage et de sa classe.",
+      "statusCleric": "Clerc détecté. Les alertes utilisent les PV récents du groupe.",
+      "statusOther": "Classe détectée : {class}. L’alerte est réservée aux Clercs."
+    },
     "device": {
       "label": "Carte réseau",
       "autoDetect": "Détection auto"

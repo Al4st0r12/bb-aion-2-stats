@@ -445,6 +445,33 @@
     "combatTime": "Combat time",
     "unconfirmed": "Unconfirmed"
   },
+  "nativePvp": {
+    "open": "Open PvP tracker",
+    "title": "PvP tracker",
+    "session": "This app session",
+    "kills": "Kills",
+    "assists": "Assists",
+    "deaths": "Deaths",
+    "recent": "Recent activity",
+    "lastDeath": "Last death",
+    "empty": "No PvP activity has been recorded in this app session.",
+    "kill": "Kill",
+    "assist": "Assist",
+    "death": "Death",
+    "points": "AP",
+    "zone": "Zone",
+    "unknownPlayer": "Player not identified",
+    "diedTo": "Defeated by",
+    "youDied": "You were defeated",
+    "enteredAbyss": "Entered the Abyss",
+    "leftAbyss": "Left the Abyss",
+    "pointsUpdated": "Abyss points updated",
+    "weeklyAp": "Abyss points this week",
+    "damage": "damage",
+    "hits": "hits",
+    "dps": "DPS",
+    "healAlert": "Heal alert"
+  },
   "settings": {
     "title": "Settings",
     "lockedPort": "Detected connection",
@@ -476,6 +503,16 @@
     "appearance": "Appearance",
     "connection": "Connection",
     "diagnostics": "Diagnostics",
+    "healAlert": {
+      "group": "Heal alert",
+      "enabled": "Show low party HP alerts",
+      "threshold": "Alert below",
+      "clericOnly": "Only active while a Cleric is detected. Uses fresh party HP data.",
+      "statusOff": "Off. Enable it to show low party HP in the meter.",
+      "statusWaiting": "Waiting for the local character and class to be detected.",
+      "statusCleric": "Cleric detected. Alerts use fresh party HP data.",
+      "statusOther": "Detected class: {class}. The alert only appears for Clerics."
+    },
     "device": {
       "label": "Network adapter",
       "autoDetect": "Auto-detect"

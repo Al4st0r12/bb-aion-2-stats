@@ -445,6 +445,33 @@
     "combatTime": "전투 시간",
     "unconfirmed": "미확인"
   },
+  "nativePvp": {
+    "open": "PvP 추적기 열기",
+    "title": "PvP 추적기",
+    "session": "이번 앱 세션",
+    "kills": "처치",
+    "assists": "지원",
+    "deaths": "사망",
+    "recent": "최근 활동",
+    "lastDeath": "최근 사망",
+    "empty": "이번 앱 세션에 기록된 PvP 활동이 없습니다.",
+    "kill": "처치",
+    "assist": "지원",
+    "death": "사망",
+    "points": "AP",
+    "zone": "지역",
+    "unknownPlayer": "플레이어 미확인",
+    "diedTo": "패배 상대",
+    "youDied": "패배했습니다",
+    "enteredAbyss": "어비스 입장",
+    "leftAbyss": "어비스 퇴장",
+    "pointsUpdated": "어비스 포인트 갱신",
+    "weeklyAp": "이번 주 어비스 포인트",
+    "damage": "피해량",
+    "hits": "타격",
+    "dps": "DPS",
+    "healAlert": "치유 알림"
+  },
   "settings": {
     "title": "설정",
     "lockedPort": "감지된 연결",
@@ -476,6 +503,16 @@
     "appearance": "외관",
     "connection": "연결",
     "diagnostics": "진단",
+    "healAlert": {
+      "group": "치유 알림",
+      "enabled": "파티 HP 부족 알림 표시",
+      "threshold": "알림 기준 HP",
+      "clericOnly": "치유성이 감지될 때만 활성화됩니다. 최신 파티 HP 데이터를 사용합니다.",
+      "statusOff": "꺼져 있습니다. 켜면 낮은 파티 HP를 미터에 표시합니다.",
+      "statusWaiting": "캐릭터와 직업 감지를 기다리는 중입니다.",
+      "statusCleric": "치유성이 감지되었습니다. 최신 파티 HP 데이터를 사용합니다.",
+      "statusOther": "감지된 직업: {class}. 치유성일 때만 알림이 표시됩니다."
+    },
     "device": {
       "label": "네트워크 어댑터",
       "autoDetect": "자동 감지"

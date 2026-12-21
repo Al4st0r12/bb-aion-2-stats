@@ -122,6 +122,12 @@ pub struct Kda {
     told: HashMap<i32, i64>,
     events: VecDeque<KdaEvent>,
     seq: u64,
+    /// Full in-memory app-session totals. The event queue below is purposely
+    /// bounded for plugin consumers, so a native tracker must not present its
+    /// last 50 events as a complete session count.
+    kills: u64,
+    assists: u64,
+    deaths: u64,
     /// The Abyss Points total and cap as last sent.
     points: Option<(u64, u64)>,
     /// Whether the last map loaded was the Abyss.
@@ -161,6 +167,11 @@ impl Kda {
         };
         self.told.insert(victim, at);
         self.my_hits.remove(&victim);
+        match kind {
+            Kind::Kill => self.kills = self.kills.saturating_add(1),
+            Kind::Assist => self.assists = self.assists.saturating_add(1),
+            _ => {}
+        }
         if self.told.len() > MAX_TARGETS {
             self.told.retain(|_, when| *when >= at - SAME_DEATH_MS);
         }
@@ -170,7 +181,13 @@ impl Kda {
 
     /// A player killed you (the death recap has already left out repeats).
     pub fn died(&mut self, at: i64) {
+        self.deaths = self.deaths.saturating_add(1);
         self.push_event(KdaEvent { at, seq: 0, kind: Kind::Death, amount: None, abyss: None, week: None, limit: None, victim: None });
+    }
+
+    /// Kills, assists and deaths for the lifetime of this app session.
+    pub fn totals(&self) -> (u64, u64, u64) {
+        (self.kills, self.assists, self.deaths)
     }
 
     /// The week's Abyss Points total and cap the game just sent: told when
@@ -262,10 +279,24 @@ mod tests {
         let mut kda = Kda::default();
         let who = Victim { name: Some("Enemy".into()), server_id: Some(2004), class: Some("ranger"), level: Some(45), legion: None, abyss_grade: Some(12) };
         assert_eq!(kda.player_died(7, true, false, 1_000, who.clone()), Some(Kind::Kill));
+        assert_eq!(kda.totals(), (1, 0, 0));
         let (seq, events) = kda.since(0).unwrap();
         assert_eq!(seq, 1);
         assert_eq!(events, vec![KdaEvent { at: 1_000, seq: 1, kind: Kind::Kill, amount: None, abyss: None, week: None, limit: None, victim: Some(who) }]);
         assert!(kda.since(seq).is_none());
+    }
+
+    #[test]
+    fn kda_totals_outlive_the_bounded_recent_event_list() {
+        let mut kda = Kda::default();
+        for id in 1..=MAX_EVENTS as i32 + 3 {
+            let at = i64::from(id) * 20_000;
+            assert_eq!(kda.player_died(id, true, false, at, Victim::default()), Some(Kind::Kill));
+        }
+        assert_eq!(kda.since(0).unwrap().1.len(), MAX_EVENTS);
+        assert_eq!(kda.totals(), (MAX_EVENTS as u64 + 3, 0, 0));
+        kda.died(900_000);
+        assert_eq!(kda.totals(), (MAX_EVENTS as u64 + 3, 0, 1));
     }
 
     #[test]

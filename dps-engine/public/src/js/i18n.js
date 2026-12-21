@@ -294,7 +294,7 @@ const createI18n = ({
     };
     // Settings has no combat names. Do not put the megabyte-sized game
     // dictionaries (or missing dungeon-locale fallbacks) on its startup path.
-    const uiOnly = window.A2_VIEW === "settings";
+    const uiOnly = window.A2_VIEW === "settings" || window.A2_VIEW === "pvp";
     const promise = Promise.all([
       localized("ui"),
       uiOnly ? {} : localized("skills"),

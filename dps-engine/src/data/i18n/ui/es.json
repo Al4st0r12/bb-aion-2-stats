@@ -445,6 +445,33 @@
     "combatTime": "Tiempo de combate",
     "unconfirmed": "Sin confirmar"
   },
+  "nativePvp": {
+    "open": "Abrir rastreador PvP",
+    "title": "Rastreador PvP",
+    "session": "Esta sesión de la aplicación",
+    "kills": "Bajas",
+    "assists": "Asistencias",
+    "deaths": "Muertes",
+    "recent": "Actividad reciente",
+    "lastDeath": "Última muerte",
+    "empty": "No se ha registrado actividad PvP en esta sesión.",
+    "kill": "Baja",
+    "assist": "Asist.",
+    "death": "Muerte",
+    "points": "AP",
+    "zone": "Zona",
+    "unknownPlayer": "Jugador no identificado",
+    "diedTo": "Derrotado por",
+    "youDied": "Has sido derrotado",
+    "enteredAbyss": "Entró en el Abismo",
+    "leftAbyss": "Salió del Abismo",
+    "pointsUpdated": "Puntos del Abismo actualizados",
+    "weeklyAp": "Puntos del Abismo esta semana",
+    "damage": "daño",
+    "hits": "golpes",
+    "dps": "DPS",
+    "healAlert": "Aviso de curación"
+  },
   "settings": {
     "title": "Ajustes",
     "lockedPort": "Conexión detectada",
@@ -476,6 +503,16 @@
     "appearance": "Apariencia",
     "connection": "Conexión",
     "diagnostics": "Diagnóstico",
+    "healAlert": {
+      "group": "Aviso de curación",
+      "enabled": "Mostrar alertas de poca vida del grupo",
+      "threshold": "Avisar por debajo de",
+      "clericOnly": "Solo se activa al detectar un clérigo. Usa datos recientes de vida del grupo.",
+      "statusOff": "Desactivado. Actívalo para mostrar la vida baja del grupo en el medidor.",
+      "statusWaiting": "Esperando a detectar el personaje y su clase.",
+      "statusCleric": "Clérigo detectado. Las alertas usan datos recientes de vida del grupo.",
+      "statusOther": "Clase detectada: {class}. El aviso solo aparece para clérigos."
+    },
     "device": {
       "label": "Adaptador de red",
       "autoDetect": "Detección automática"

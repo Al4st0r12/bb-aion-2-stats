@@ -67,10 +67,8 @@
     .catch(() => { compositorResize = false; return false; })
     : Promise.resolve(false);
 
-  // Three windows share this bundle: the game overlay (label "main"), the
-  // Details view ("details") which the user can park on a second monitor, and
-  // Settings ("settings"). Which one we are is needed synchronously, before
-  // anything else initialises.
+  // The game overlay and its tool windows share this bundle. Which one we are
+  // is needed synchronously, before anything else initialises.
   //
   // __A2_VIEW__ is injected by the window's initialization_script and runs
   // before any page script. getCurrentWindow().label agrees with it and is kept
@@ -86,7 +84,7 @@
     // fallback for the singletons; the injected value is what identifies them.
     const label = window.__TAURI__?.window?.getCurrentWindow?.()?.label;
     const candidate = injected || fromUrl || label;
-    if (candidate === "details" || candidate === "settings" || candidate === "history") {
+    if (candidate === "details" || candidate === "settings" || candidate === "history" || candidate === "pvp") {
       viewMode = candidate;
     }
   } catch {}
@@ -97,6 +95,8 @@
     document.documentElement.classList.add("settingsWindow");
   } else if (viewMode === "history") {
     document.documentElement.classList.add("historyWindow");
+  } else if (viewMode === "pvp") {
+    document.documentElement.classList.add("pvpWindow");
   }
 
   // Tool-window bootstrap. This runs regardless of whether app startup
@@ -112,6 +112,11 @@
       details: [".detailsPanel", "open"],
     };
     const showPanel = () => {
+      if (viewMode === "pvp") {
+        const panel = document.querySelector(".bb-native-pvp-panel");
+        if (panel) panel.hidden = false;
+        return;
+      }
       const [sel, cls] = PANEL_FOR_VIEW[viewMode] || PANEL_FOR_VIEW.details;
       document.querySelector(sel)?.classList.add(cls);
     };
@@ -148,7 +153,7 @@
       try {
         const w = window.__TAURI__.window.getCurrentWindow();
         w.show();
-        w.setFocus();
+        if (viewMode !== "pvp") w.setFocus();
       } catch (e) {
         console.error("[BB-AION] reveal failed", e);
       }
@@ -740,7 +745,7 @@
       try {
         const w = window.__TAURI__.window.getCurrentWindow();
         w.show();
-        w.setFocus();
+        if (label !== "pvp") w.setFocus();
       } catch (e) {
         console.error("[BB-AION] revealSelf failed", e);
       }
@@ -933,6 +938,12 @@
     // --- Connection Info ---
     getConnectionInfo() {
       return cachedCaptureStatus ? JSON.stringify(cachedCaptureStatus) : null;
+    },
+    getNativeCombatSnapshot() {
+      return invoke("get_native_combat_snapshot").catch(() => null);
+    },
+    openPvpWindow() {
+      return invoke("open_pvp_window");
     },
     getLastParsedAtMs() {
       return 0;
@@ -1614,6 +1625,11 @@
   // 2. Block core.js's JS drag system everywhere (it doesn't work in Tauri)
   // 3. Let clicks on interactive elements (.item, buttons, panels) pass through
   document.addEventListener("mousedown", (e) => {
+    // This listener belongs only to the main overlay. Tool windows share the
+    // same .meter markup, but must reach the tool-window drag handler below.
+    // Without this guard, a press in the detached PvP window is consumed here
+    // and starts dragging the hidden main overlay instead.
+    if (window.A2_VIEW !== "main") return;
     if (e.button !== 0) return;
     const target = e.target?.nodeType === Node.TEXT_NODE ? e.target.parentElement : e.target;
     // Let interactive elements handle their own clicks normally
@@ -1672,7 +1688,7 @@
   // frameless window has no border to grab, so the page also starts the resize
   // through begin_tool_resize, which lifts the pinned size hints
   // (platform::window::set_size) for the length of the resize.
-  const DRAG_HEADERS = ".historyHeader, .detailsHeader, .settingsHeader";
+  const DRAG_HEADERS = ".historyHeader, .detailsHeader, .settingsHeader, .bb-native-pvp-header";
   const NO_DRAG = "button, a, input, select, textarea, [data-no-drag], "
     + ".historyViewToggle, .historyFilters, .historyClose, .detailsModeToggle, "
     + ".detailsSettingsMenuWrapper, .detailsScreenshotWrapper, .detailsWindowClose, .closeX";
@@ -1690,7 +1706,7 @@
     }, { capture: true });
   }
   if (window.A2_VIEW !== "main" && isLinux) {
-    const MIN_SIZE = { settings: [520, 420], history: [480, 360], details: [520, 360] };
+    const MIN_SIZE = { settings: [520, 420], history: [480, 360], details: [520, 360], pvp: [340, 280] };
     const [minW, minH] = MIN_SIZE[window.A2_VIEW] || [480, 360];
     // tao's own band, which hands the resize to the window manager at the
     // press itself. A wider band here (6) left a 1 px strip where the page

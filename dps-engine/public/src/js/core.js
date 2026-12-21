@@ -439,6 +439,10 @@ class DpsApp {
 
   start() {
     window._dpsApp = this;
+    if (window.A2_VIEW === "pvp") {
+      window.BBNativePvpWindow?.start(this.i18n);
+      return;
+    }
     if (window.A2_VIEW === "settings") {
       // Opening settings must not construct or lay out the hidden combat views.
       this.showPing = this.safeGetSetting(this.storageKeys.showPing) !== "false";
@@ -839,6 +843,7 @@ class DpsApp {
       : null;
 
     if (window.A2_VIEW !== "settings") {
+      this.initNativeOverlayFeatures();
       this.startPolling();
       this.startWindowTitlePolling();
       this.fetchDps();
@@ -2214,6 +2219,156 @@ class DpsApp {
     const invoke = window.__TAURI__?.core?.invoke;
     invoke?.("take_settings_section").then((key) => { if (known(key)) show(key); }).catch(() => {});
     window.__TAURI__?.event?.listen?.("settings-section", (event) => { if (known(event.payload)) show(event.payload); });
+  }
+
+  initNativeOverlayFeatures() {
+    if (window.A2_VIEW && window.A2_VIEW !== "main") return;
+    const button = document.querySelector(".pvpTrackerBtn");
+    const healAlert = document.querySelector(".bb-heal-alert");
+    if (!button || !healAlert || this._nativeOverlayFeaturesBound) return;
+    this._nativeOverlayFeaturesBound = true;
+    this.nativePvpTrackerBtn = button;
+    this.nativeHealAlert = healAlert;
+    this.nativeCombatSnapshot = null;
+    let timer = null;
+    let busy = false;
+
+    const t = (key, fallback) => this.i18n?.t?.(`nativePvp.${key}`, fallback) ?? fallback;
+    const isHealAlertEnabled = () => this.safeGetSetting("dpsMeter.bbHealAlert.enabled") === "true";
+    const renderHealAlert = (snapshot) => {
+      if (!healAlert) return;
+      const activeClass = snapshot?.localClass === "cleric";
+      const threshold = Math.min(80, Math.max(30, Number(this.safeGetSetting("dpsMeter.bbHealAlert.threshold")) || 50));
+      const members = (Array.isArray(snapshot?.party) ? snapshot.party : [])
+        .map((member) => {
+          const hp = Number(member?.hp);
+          const maxHp = Number(member?.maxHp);
+          if (!Number.isFinite(hp) || !Number.isFinite(maxHp) || maxHp <= 0 || hp < 0) return null;
+          return { name: String(member?.name || t("unknownPlayer", "Party member")), pct: Math.max(0, Math.min(100, Math.round(hp / maxHp * 100))) };
+        })
+        .filter((member) => member && member.pct < threshold)
+        .sort((a, b) => a.pct - b.pct)
+        .slice(0, 4);
+      const visible = isHealAlertEnabled() && activeClass && members.length > 0;
+      if (healAlert.hidden !== !visible) {
+        healAlert.hidden = !visible;
+        window.javaBridge?.updateOverlaySize?.();
+      }
+      if (!visible) return;
+      const list = healAlert.querySelector(".bb-heal-alert-list");
+      list.replaceChildren();
+      for (const member of members) {
+        const row = document.createElement("div");
+        row.className = "bb-heal-alert-person";
+        const name = document.createElement("span");
+        name.className = "bb-heal-alert-person-name";
+        name.textContent = member.name;
+        const pct = document.createElement("span");
+        pct.className = "bb-heal-alert-percent";
+        pct.textContent = `${member.pct}%`;
+        const bar = document.createElement("span");
+        bar.className = "bb-heal-alert-bar";
+        const fill = document.createElement("i");
+        fill.style.width = `${member.pct}%`;
+        bar.append(fill);
+        row.append(name, pct, bar);
+        list.append(row);
+      }
+    };
+
+    const refresh = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const snapshot = await window.javaBridge?.getNativeCombatSnapshot?.();
+        if (!snapshot) return;
+        this.nativeCombatSnapshot = snapshot;
+        renderHealAlert(snapshot);
+      } catch (error) {
+        this.logDebug?.(`Native overlay refresh failed: ${error?.message || error}`);
+      } finally {
+        busy = false;
+      }
+    };
+    const updatePolling = () => {
+      const needed = isHealAlertEnabled();
+      if (needed && timer === null) {
+        refresh();
+        timer = setInterval(refresh, 2_500);
+      } else if (!needed && timer !== null) {
+        clearInterval(timer);
+        timer = null;
+        renderHealAlert(null);
+      }
+    };
+    button.addEventListener("click", () => {
+      Promise.resolve(window.javaBridge?.openPvpWindow?.()).catch((error) => {
+        this.logDebug?.(`Could not open the PvP tracker window: ${error?.message || error}`);
+      });
+    });
+    this.nativeFeaturesChanged = () => {
+      updatePolling();
+      if (this.nativeCombatSnapshot) renderHealAlert(this.nativeCombatSnapshot);
+    };
+    updatePolling();
+  }
+
+  initHealAlertSettings() {
+    const checkbox = document.querySelector(".bbHealAlertCheckbox");
+    const input = document.querySelector(".bbHealAlertThreshold");
+    const output = document.querySelector(".bbHealAlertThresholdValue");
+    const status = document.querySelector(".bbHealAlertStatus");
+    if (!checkbox || !input || !output || this._healAlertSettingsBound) return;
+    this._healAlertSettingsBound = true;
+    const enabledKey = "dpsMeter.bbHealAlert.enabled";
+    const thresholdKey = "dpsMeter.bbHealAlert.threshold";
+    const t = (key, fallback) => this.i18n?.t?.(`settings.healAlert.${key}`, fallback) ?? fallback;
+    const sync = () => {
+      checkbox.checked = this.safeGetSetting(enabledKey) === "true";
+      const parsed = Number(this.safeGetSetting(thresholdKey));
+      const value = Number.isFinite(parsed) ? Math.min(80, Math.max(30, Math.round(parsed / 5) * 5)) : 50;
+      input.value = String(value);
+      output.value = `${value}%`;
+      output.textContent = `${value}%`;
+      this.updateHealAlertSettingsStatus(this.nativeCombatSnapshot);
+    };
+    checkbox.addEventListener("change", () => {
+      this.safeSetSetting(enabledKey, String(checkbox.checked));
+      this.nativeFeaturesChanged?.();
+      this.updateHealAlertSettingsStatus(this.nativeCombatSnapshot);
+    });
+    input.addEventListener("input", () => {
+      output.value = `${input.value}%`;
+      output.textContent = `${input.value}%`;
+    });
+    input.addEventListener("change", () => {
+      this.safeSetSetting(thresholdKey, String(input.value));
+      this.nativeFeaturesChanged?.();
+    });
+    this.i18n?.onChange?.(() => this.updateHealAlertSettingsStatus(this.nativeCombatSnapshot));
+    sync();
+    Promise.resolve(window.javaBridge?.getNativeCombatSnapshot?.()).then((snapshot) => {
+      this.nativeCombatSnapshot = snapshot;
+      this.updateHealAlertSettingsStatus(snapshot);
+    }).catch(() => {});
+  }
+
+  updateHealAlertSettingsStatus(snapshot) {
+    const status = document.querySelector(".bbHealAlertStatus");
+    if (!status) return;
+    const enabled = this.safeGetSetting("dpsMeter.bbHealAlert.enabled") === "true";
+    const job = snapshot?.localClass;
+    let text;
+    if (!enabled) text = this.i18n?.t?.("settings.healAlert.statusOff", "Off. Enable it to show low party HP in the meter.") ?? "Off. Enable it to show low party HP in the meter.";
+    else if (!job) text = this.i18n?.t?.("settings.healAlert.statusWaiting", "Waiting for the local character and class to be detected.") ?? "Waiting for the local character and class to be detected.";
+    else if (job === "cleric") text = this.i18n?.t?.("settings.healAlert.statusCleric", "Cleric detected. Alerts use fresh party HP data.") ?? "Cleric detected. Alerts use fresh party HP data.";
+    else {
+      const classKey = `classes.${String(job).toUpperCase()}`;
+      const className = this.i18n?.t?.(classKey, job) ?? job;
+      const template = this.i18n?.t?.("settings.healAlert.statusOther", "Detected class: {class}. The alert only appears for Clerics.") ?? "Detected class: {class}. The alert only appears for Clerics.";
+      text = template.replace("{class}", className);
+    }
+    status.textContent = text;
   }
 
   normalizeBarGap(value) {
@@ -3794,6 +3949,7 @@ class DpsApp {
     this.settingsClose?.addEventListener("click", () => this.closeSettingsPanel());
 
     this.initSettingsSections();
+    this.initHealAlertSettings();
 
     this.resetDetectBtn?.addEventListener("click", () => {
       window.javaBridge?.resetAutoDetection?.();
@@ -6406,6 +6562,21 @@ class DpsApp {
   applyRemoteSettingChange(key, value) {
     if (Object.hasOwn(METER_SHORTCUTS, key)) {
       this.applyMeterShortcutVisibility(key, value);
+      return;
+    }
+    if (key === "dpsMeter.bbHealAlert.enabled" || key === "dpsMeter.bbHealAlert.threshold") {
+      const checkbox = document.querySelector(".bbHealAlertCheckbox");
+      const input = document.querySelector(".bbHealAlertThreshold");
+      const output = document.querySelector(".bbHealAlertThresholdValue");
+      if (key === "dpsMeter.bbHealAlert.enabled" && checkbox) checkbox.checked = value === "true";
+      if (key === "dpsMeter.bbHealAlert.threshold" && input) {
+        const numeric = Number(value);
+        const next = Number.isFinite(numeric) ? Math.min(80, Math.max(30, Math.round(numeric / 5) * 5)) : 50;
+        input.value = String(next);
+        if (output) { output.value = `${next}%`; output.textContent = `${next}%`; }
+      }
+      this.nativeFeaturesChanged?.();
+      this.updateHealAlertSettingsStatus?.(this.nativeCombatSnapshot);
       return;
     }
     // A name typed in the Settings window. That window already told the

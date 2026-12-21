@@ -41,7 +41,7 @@ function freshPublic(): string | null {
   // Newly added local BB-Aion UI modules may be intentionally untracked while
   // a private build is being tested. Include them in the package so a local
   // installer never ships an index.html that references a missing script.
-  const localBuildFiles = ["public/src/js/fightInsights.js"];
+  const localBuildFiles = ["public/src/js/fightInsights.js", "public/src/js/nativePvpWindow.js"];
   for (const file of localBuildFiles) {
     if (!files.includes(file) && existsSync(join(root, file))) files.push(file);
   }

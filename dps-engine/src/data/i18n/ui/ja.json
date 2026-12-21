@@ -445,6 +445,33 @@
     "combatTime": "戦闘時間",
     "unconfirmed": "未確認"
   },
+  "nativePvp": {
+    "open": "PvPトラッカーを開く",
+    "title": "PvPトラッカー",
+    "session": "このアプリのセッション",
+    "kills": "キル",
+    "assists": "アシスト",
+    "deaths": "デス",
+    "recent": "最近の記録",
+    "lastDeath": "直近のデス",
+    "empty": "このアプリのセッションにはPvP記録がありません。",
+    "kill": "キル",
+    "assist": "アシスト",
+    "death": "デス",
+    "points": "AP",
+    "zone": "エリア",
+    "unknownPlayer": "プレイヤー未確認",
+    "diedTo": "倒した相手",
+    "youDied": "倒されました",
+    "enteredAbyss": "アビスに入場",
+    "leftAbyss": "アビスから退出",
+    "pointsUpdated": "アビスポイントを更新",
+    "weeklyAp": "今週のアビスポイント",
+    "damage": "ダメージ",
+    "hits": "ヒット",
+    "dps": "DPS",
+    "healAlert": "ヒールアラート"
+  },
   "settings": {
     "title": "設定",
     "lockedPort": "検出された接続",
@@ -476,6 +503,16 @@
     "appearance": "外観",
     "connection": "接続",
     "diagnostics": "診断",
+    "healAlert": {
+      "group": "ヒールアラート",
+      "enabled": "パーティーのHP低下を通知",
+      "threshold": "通知するHP",
+      "clericOnly": "クレリック検出時のみ有効。最新のパーティーHPを使用します。",
+      "statusOff": "オフです。有効にすると低HPをメーターに表示します。",
+      "statusWaiting": "キャラクターとクラスの検出を待っています。",
+      "statusCleric": "クレリックを検出しました。最新のパーティーHPを使用します。",
+      "statusOther": "検出クラス：{class}。クレリックの場合のみ通知します。"
+    },
     "device": {
       "label": "ネットワークアダプター",
       "autoDetect": "自動検出"

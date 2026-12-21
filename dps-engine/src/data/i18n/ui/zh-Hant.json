@@ -445,6 +445,33 @@
     "combatTime": "戰鬥時間",
     "unconfirmed": "未確認"
   },
+  "nativePvp": {
+    "open": "開啟 PvP 追蹤器",
+    "title": "PvP 追蹤器",
+    "session": "本次應用程式工作階段",
+    "kills": "擊殺",
+    "assists": "助攻",
+    "deaths": "死亡",
+    "recent": "近期活動",
+    "lastDeath": "最近一次死亡",
+    "empty": "本次應用程式工作階段尚無 PvP 紀錄。",
+    "kill": "擊殺",
+    "assist": "助攻",
+    "death": "死亡",
+    "points": "AP",
+    "zone": "區域",
+    "unknownPlayer": "未識別玩家",
+    "diedTo": "被擊敗者",
+    "youDied": "你已被擊敗",
+    "enteredAbyss": "進入深淵",
+    "leftAbyss": "離開深淵",
+    "pointsUpdated": "深淵點數已更新",
+    "weeklyAp": "本週深淵點數",
+    "damage": "傷害",
+    "hits": "命中",
+    "dps": "DPS",
+    "healAlert": "治療提醒"
+  },
   "settings": {
     "title": "設定",
     "lockedPort": "偵測到的連線",
@@ -476,6 +503,16 @@
     "appearance": "外觀",
     "connection": "連線",
     "diagnostics": "診斷",
+    "healAlert": {
+      "group": "治療提醒",
+      "enabled": "顯示隊伍低血量提醒",
+      "threshold": "低於此血量提醒",
+      "clericOnly": "僅偵測到治癒星時啟用。使用最新隊伍生命值資料。",
+      "statusOff": "已關閉。啟用後會在計量器中顯示隊伍低血量。",
+      "statusWaiting": "正在等待偵測角色和職業。",
+      "statusCleric": "已偵測到治癒星。提醒使用最新隊伍生命值資料。",
+      "statusOther": "偵測到職業：{class}。僅治癒星會顯示提醒。"
+    },
     "device": {
       "label": "網路介面卡",
       "autoDetect": "自動偵測"

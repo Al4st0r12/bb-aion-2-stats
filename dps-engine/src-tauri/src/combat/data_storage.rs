@@ -826,6 +826,9 @@ struct Inner {
     /// death. The game sends no `42 36` death for a player (Ultimate Berk,
     /// 2026-10-11: 184 monster deaths, not one of the four that died).
     last_hp: HashMap<i32, i32>,
+    /// When each HP value was last read, so a local heal alert can discard
+    /// party data that stopped updating after a member left or a zone change.
+    last_hp_at: HashMap<i32, i64>,
     /// Each player's maximum HP, as the game last said
     /// (`flight_power::hp_entries`).
     hp_max: HashMap<i32, i32>,
@@ -1077,6 +1080,7 @@ impl DataStorage {
                 boss_events: VecDeque::new(),
                 a2tools_users: HashSet::new(),
                 last_hp: HashMap::new(),
+                last_hp_at: HashMap::new(),
                 hp_max: HashMap::new(),
                 hp_from_max: HashSet::new(),
                 despawned_summon_ids: HashSet::new(),
@@ -3072,15 +3076,16 @@ impl DataStorage {
     /// coming back up (revived) arms the next one.
     pub fn note_hp(&self, entity_id: i32, hp: i32) {
         let mut inner = self.inner.write();
+        let now = now_ms();
         inner.hp_from_max.remove(&entity_id);
+        inner.last_hp_at.insert(entity_id, now);
         let before = inner.last_hp.insert(entity_id, hp);
         if hp == 0 && before.is_some_and(|b| b > 0) {
-            inner.death_log.push_back((entity_id, now_ms(), None));
+            inner.death_log.push_back((entity_id, now, None));
             while inner.death_log.len() > MAX_DEATHS {
                 inner.death_log.pop_front();
             }
         } else if hp > 0 && before == Some(0) {
-            let now = now_ms();
             if let Some(death) = inner.death_log.iter_mut().rev().find(|d| d.0 == entity_id && d.2.is_none()) {
                 death.2 = Some(now);
             }
@@ -3116,6 +3121,7 @@ impl DataStorage {
             // (a gear swap back to more: the HP stayed and refilled).
             if !inner.last_hp.contains_key(&tail.entity) || inner.hp_from_max.contains(&tail.entity) {
                 inner.last_hp.insert(tail.entity, hp);
+                inner.last_hp_at.insert(tail.entity, now_ms());
                 inner.hp_from_max.insert(tail.entity);
             }
         } else {
@@ -3135,6 +3141,36 @@ impl DataStorage {
             }
         }
         self.note_hp(entity_id, hp);
+    }
+
+    /// Live, named party HP for the local heal alert. Only roster members with
+    /// a recent HP packet are returned. The maximum is omitted when the game
+    /// has not supplied one, leaving the UI free to avoid guessed percentages.
+    pub fn party_health_snapshot(&self) -> Vec<(String, Option<JobClass>, i32, Option<i64>)> {
+        const FRESH_FOR_MS: i64 = 5_000;
+        let now = now_ms();
+        let inner = self.inner.read();
+        let local_id = inner.local_player_id.and_then(|id| i32::try_from(id).ok());
+        let mut members = Vec::new();
+        for (&id, &hp) in &inner.last_hp {
+            if Some(id) == local_id
+                || !inner.last_hp_at.get(&id).is_some_and(|&at| (now - at).abs() <= FRESH_FOR_MS)
+            {
+                continue;
+            }
+            let Some(name) = inner.nickname_storage.get(&id) else { continue };
+            let Some(roster) = inner.party_members.get(name) else { continue };
+            let class = inner.actor_jobs.get(&id).copied().or(roster.job);
+            let max_hp = inner
+                .mob_hp_data
+                .get(&id)
+                .copied()
+                .or_else(|| inner.hp_max.get(&id).map(|&value| i64::from(value)))
+                .filter(|&value| value > 0);
+            members.push((name.clone(), class, hp, max_hp));
+        }
+        members.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
+        members
     }
 
     /// The deaths from `from` to `to` (ms), oldest first: (entity, time, the
@@ -3220,6 +3256,12 @@ impl DataStorage {
     /// count to ask with next time; None when there are none.
     pub fn kda_since(&self, seq: u64) -> Option<(u64, Vec<KdaEvent>)> {
         self.kda.lock().since(seq)
+    }
+
+    /// Full native PvP totals for this app session. The recent event queue
+    /// remains bounded for plugin clients and is not used as a total counter.
+    pub fn kda_totals(&self) -> (u64, u64, u64) {
+        self.kda.lock().totals()
     }
 
     /// The death recaps made since `seq` was read, and the count to ask with
@@ -4440,6 +4482,7 @@ impl DataStorage {
         inner.has_boss_in_segment = false;
         inner.mob_hp_data.clear();
         inner.mob_current_hp.clear();
+        inner.last_hp_at.clear();
         inner.hp_floored_ids.clear();
         inner.heal_storage.clear();
         inner.current_target = 0;
@@ -4460,6 +4503,7 @@ impl DataStorage {
         inner.has_boss_in_segment = false;
         inner.mob_hp_data.clear();
         inner.mob_current_hp.clear();
+        inner.last_hp_at.clear();
         inner.hp_floored_ids.clear();
         inner.hp_reset_dummy_ids.clear();
         inner.heal_storage.clear();
@@ -4852,6 +4896,7 @@ fn link_summon(inner: &mut Inner, summon: i32, owner: i32) -> bool {
 /// What a linked summon did moves onto its owner, where it was shown anyway,
 /// so the new entity's owner does not inherit it.
 fn forget_entity(inner: &mut Inner, id: i32) {
+    inner.last_hp_at.remove(&id);
     inner.despawned_summon_ids.remove(&id);
     inner.confirmed_summon_ids.remove(&id);
     inner.summon_spawn_ids.remove(&id);
@@ -5535,6 +5580,30 @@ mod tests {
         assert!(in_party(&inner, 500));
         assert!(!in_party(&inner, 501));
         assert!(!in_party(&inner, 502));
+    }
+
+    #[test]
+    fn party_health_snapshot_uses_only_recent_named_roster_hp() {
+        let s = DataStorage::new();
+        s.set_party_roster(
+            vec![("Ally".into(), PartyMember { slot: 1, job: Some(JobClass::Cleric), ..Default::default() })],
+            true,
+        );
+        s.append_nickname_authoritative(500, "Ally");
+        s.append_nickname_authoritative(501, "Stranger");
+
+        s.append_mob_hp(500, 10_000);
+        s.note_hp(500, 4_500);
+        s.append_mob_hp(501, 10_000);
+        s.note_hp(501, 1_000);
+        assert_eq!(
+            s.party_health_snapshot(),
+            vec![("Ally".into(), Some(JobClass::Cleric), 4_500, Some(10_000))],
+            "a nearby player outside the current roster is not a heal target"
+        );
+
+        s.inner.write().last_hp_at.insert(500, now_ms() - 6_000);
+        assert!(s.party_health_snapshot().is_empty(), "stale HP cannot trigger a heal alert");
     }
 
     #[test]

@@ -445,6 +445,33 @@
     "combatTime": "Savaş süresi",
     "unconfirmed": "Doğrulanmadı"
   },
+  "nativePvp": {
+    "open": "PvP takipçisini aç",
+    "title": "PvP Takipçisi",
+    "session": "Bu uygulama oturumu",
+    "kills": "Öldürme",
+    "assists": "Asist",
+    "deaths": "Ölüm",
+    "recent": "Son etkinlikler",
+    "lastDeath": "Son ölüm",
+    "empty": "Bu uygulama oturumunda PvP etkinliği kaydedilmedi.",
+    "kill": "Öldürme",
+    "assist": "Asist",
+    "death": "Ölüm",
+    "points": "AP",
+    "zone": "Bölge",
+    "unknownPlayer": "Oyuncu tanımlanmadı",
+    "diedTo": "Yenen",
+    "youDied": "Yenildiniz",
+    "enteredAbyss": "Uçuruma girildi",
+    "leftAbyss": "Uçurumdan çıkıldı",
+    "pointsUpdated": "Uçurum puanları güncellendi",
+    "weeklyAp": "Bu haftaki Uçurum puanları",
+    "damage": "hasar",
+    "hits": "vuruş",
+    "dps": "DPS",
+    "healAlert": "İyileştirme uyarısı"
+  },
   "settings": {
     "title": "Ayarlar",
     "lockedPort": "Algılanan bağlantı",
@@ -476,6 +503,16 @@
     "appearance": "Görünüm",
     "connection": "Bağlantı",
     "diagnostics": "Tanılama",
+    "healAlert": {
+      "group": "İyileştirme uyarısı",
+      "enabled": "Düşük grup HP uyarılarını göster",
+      "threshold": "Şu oranın altında uyar",
+      "clericOnly": "Yalnızca Klerik algılandığında etkinleşir. Güncel grup HP verilerini kullanır.",
+      "statusOff": "Kapalı. Grup HP düştüğünde sayaçta görmek için açın.",
+      "statusWaiting": "Karakter ve sınıf algılanması bekleniyor.",
+      "statusCleric": "Klerik algılandı. Güncel grup HP verileri kullanılıyor.",
+      "statusOther": "Algılanan sınıf: {class}. Uyarı yalnızca Klerikler için gösterilir."
+    },
     "device": {
       "label": "Ağ bağdaştırıcısı",
       "autoDetect": "Otomatik algıla"

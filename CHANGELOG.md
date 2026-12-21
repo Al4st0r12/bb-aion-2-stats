@@ -1,4 +1,9 @@
 # Änderungsprotokoll
+## 2.0.8 – PvP-Tracker und Heilalarm
+
+- Eigenständiger, verschiebbarer PvP-Tracker mit Sitzungs-Kills, Assists, Toden, erfassten Abyss-Punkten und letztem Todesrückblick.
+- Optionaler Heilalarm zeigt Gruppen-HP im DPS-Meter, wenn ein Kleriker erkannt wird.
+- Der vollständige Changelog in 14 Sprachen steht in den [Release-Notizen zu Version 2.0.8](release-notes/v2.0.8.md).
 
 ## 2.0.6 – OBS-Anzeigen und FPS
 

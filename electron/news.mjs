@@ -13,8 +13,13 @@ const translations = {
   it:["Italiano","Novità","Chiudi","Nessuna nota locale disponibile."],
   pl:["Polski","Co nowego?","Zamknij","Brak lokalnych informacji o wersji."],
   "pt-BR":["Português (Brasil)","Novidades","Fechar","Nenhuma nota local disponível."],
+  pt:["Português","Novidades","Fechar","Nenhuma nota local disponível."],
   ko:["한국어","새로운 기능","닫기","저장된 변경 사항이 없습니다."],
-  ja:["日本語","新着情報","閉じる","ローカルの更新情報がありません。"]
+  ja:["日本語","新着情報","閉じる","ローカルの更新情報がありません。"],
+  ru:["Русский","Что нового?","Закрыть","Локальные примечания к версии отсутствуют."],
+  tr:["Türkçe","Yenilikler","Kapat","Bu sürüm için yerel not bulunmuyor."],
+  "zh-Hans":["简体中文","更新内容","关闭","此版本没有本地更新说明。"],
+  "zh-Hant":["繁體中文","更新內容","關閉","此版本沒有本機更新說明。"]
 };
 export function plan(state,current,origin) {
   const same=state?.origin===origin;

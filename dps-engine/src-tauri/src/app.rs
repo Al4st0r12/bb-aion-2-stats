@@ -1680,6 +1680,45 @@ fn get_capture_status(state: tauri::State<'_, AppState>) -> serde_json::Value {
     })
 }
 
+/// Local session data for BB-AION's built-in PvP panel and Cleric heal alert.
+/// No account, upload, network service, or plugin host is involved.
+#[tauri::command]
+fn get_native_combat_snapshot(state: tauri::State<'_, AppState>) -> serde_json::Value {
+    let profile = state.data_storage.local_profile();
+    let party = state
+        .data_storage
+        .party_health_snapshot()
+        .into_iter()
+        .map(|(name, class, hp, max_hp)| {
+            serde_json::json!({
+                "name": name,
+                "class": class.map(crate::combat::death_recap::class_key),
+                "hp": hp,
+                "maxHp": max_hp,
+            })
+        })
+        .collect::<Vec<_>>();
+    let kda = state
+        .data_storage
+        .kda_since(0)
+        .map(|(_, events)| events)
+        .unwrap_or_default();
+    let death_recaps = state
+        .data_storage
+        .death_recaps_since(0)
+        .map(|(_, recaps)| recaps)
+        .unwrap_or_default();
+    let (kills, assists, deaths) = state.data_storage.kda_totals();
+
+    serde_json::json!({
+        "localClass": profile.class.map(crate::combat::death_recap::class_key),
+        "party": party,
+        "kda": kda,
+        "deathRecaps": death_recaps,
+        "totals": { "kills": kills, "assists": assists, "deaths": deaths },
+    })
+}
+
 #[tauri::command]
 fn set_target_mode(state: tauri::State<'_, AppState>, mode: String) {
     state.dps_calculator.lock().set_target_selection_mode(&mode);
@@ -3040,7 +3079,7 @@ const DETAILS_USER_PLACED_KEY: &str = "window.details.userPlaced";
 /// left. Per-fight windows (details-*) are deliberately absent: they are
 /// opened to be read and closed, and keying geometry by fight id would grow
 /// settings without bound.
-const TOOL_WINDOWS: [&str; 3] = ["details", "settings", "history"];
+const TOOL_WINDOWS: [&str; 4] = ["details", "settings", "history", "pvp"];
 
 /// Settings, History and Details are on top of the overlay (always on top
 /// itself), or they could not be reached over it while the game is in front.
@@ -3468,7 +3507,9 @@ fn tool_window_ready(app: tauri::AppHandle, label: String) -> bool {
     }
     let Some(window) = app.get_webview_window(&label) else { return false };
     let _ = window.show();
-    let _ = window.set_focus();
+    if label != "pvp" {
+        let _ = window.set_focus();
+    }
     resizable_from_edges(&window);
     true
 }
@@ -3484,7 +3525,10 @@ fn resizable_from_edges(window: &tauri::WebviewWindow) {
     let mut hooked = EDGES.lock().unwrap_or_else(|p| p.into_inner());
     if !hooked.contains(&label) {
         hooked.push(label.clone());
-        let min = if label == "settings" { (520.0, 420.0) } else if label == "history" { (480.0, 360.0) } else { (520.0, 360.0) };
+        let min = if label == "settings" { (520.0, 420.0) }
+            else if label == "history" { (480.0, 360.0) }
+            else if label == "pvp" { (340.0, 280.0) }
+            else { (520.0, 360.0) };
         platform::window::resizable_edges(window, tauri::LogicalSize::new(min.0, min.1));
     }
 }
@@ -3729,6 +3773,50 @@ fn open_history_window_inner(app: &tauri::AppHandle) -> Result<(), String> {
 
     if !restore_window_geometry(app, &window, "history") {
         center_on_overlay_monitor(app, &window);
+    }
+    Ok(())
+}
+
+/// Open the PvP tracker as its own movable, themed tool window.
+///
+/// `async` is required because building a WebView2 window must not block the
+/// Windows main-thread message loop.
+#[tauri::command]
+async fn open_pvp_window(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("pvp") {
+        if !window.is_visible().unwrap_or(true) || window.is_minimized().unwrap_or(false) {
+            let _ = window.unminimize();
+            platform::window::show_on_top_without_focus(&window);
+        } else {
+            platform::window::bring_forward(&window);
+        }
+        return Ok(());
+    }
+
+    let (x, y, w, h) = birth_place(&app, Some("pvp"), (420.0, 480.0), true);
+    let window = platform::window::share_process(tauri::WebviewWindowBuilder::new(
+        &app,
+        "pvp",
+        tauri::WebviewUrl::App("index.html".into()),
+    ), platform::ProcessGroup::Meter)
+    .initialization_script("window.__A2_VIEW__ = 'pvp';")
+    .title("BB-AION 2 Stats — PvP-Tracker")
+    .decorations(false)
+    .transparent(false)
+    .always_on_top(true)
+    .focused(false)
+    .resizable(true)
+    .skip_taskbar(false)
+    .position(x, y)
+    .inner_size(w, h)
+    .min_inner_size(340.0, 280.0)
+    .background_color(tauri::window::Color(10, 14, 22, 255))
+    .build()
+    .map_err(|e| e.to_string())?;
+    platform::window::joined(&window, platform::ProcessGroup::Meter);
+    platform::window::set_size(&window, tauri::Size::Logical(tauri::LogicalSize { width: w, height: h }));
+    if !restore_window_geometry(&app, &window, "pvp") {
+        center_on_overlay_monitor(&app, &window);
     }
     Ok(())
 }
@@ -5639,6 +5727,7 @@ pub fn run() {
             update_settings,
             get_ping,
             get_capture_status,
+            get_native_combat_snapshot,
             set_target_mode,
             set_character_name,
             bind_local_actor_id,
@@ -5673,6 +5762,7 @@ pub fn run() {
             request_details_view,
             take_pending_details_request,
             close_tool_window,
+            open_pvp_window,
             open_settings_window,
             close_settings_window,
             tool_window_ready,

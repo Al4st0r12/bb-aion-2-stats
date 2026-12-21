@@ -88,11 +88,43 @@
 
             <button class="headerBtn meterShortcutBtn editLayoutShortcut" type="button" hidden aria-label="Edit layout" title="Edit layout" data-i18n-aria-label="settings.editLayoutBtn" data-i18n-title="settings.editLayoutBtn"><i data-lucide="layout-grid" aria-hidden="true"></i></button>
             <div class="headerBtn chatCopyBtn" role="button" tabindex="0" aria-label="Copy your result for the game's chat" title="Copy your result for the game's chat" data-i18n-aria-label="chatCopy.title" data-i18n-title="chatCopy.title"><i data-lucide="message-square-text"></i></div>
+            <button class="headerBtn pvpTrackerBtn" type="button" aria-label="Open PvP tracker" title="PvP tracker" data-i18n-aria-label="nativePvp.open" data-i18n-title="nativePvp.open" aria-expanded="false"><i data-lucide="swords" aria-hidden="true"></i></button>
             <div class="headerBtn historyBtn" role="button" tabindex="0" aria-label="Fight history" data-i18n-aria-label="history.title"><i data-lucide="scroll-text"></i></div>
             <div class="headerBtn resetBtn"><i data-lucide="rotate-ccw"></i></div>
             <div class="headerBtn settingsBtn"><i data-lucide="settings"></i></div>
           </div>
         </div>
+        <div class="bb-heal-alert" role="status" aria-live="polite" hidden>
+          <div class="bb-heal-alert-icon"><i data-lucide="heart-pulse" aria-hidden="true"></i></div>
+          <div class="bb-heal-alert-content">
+            <div class="bb-heal-alert-title" data-i18n="nativePvp.healAlert">Heal alert</div>
+            <div class="bb-heal-alert-list"></div>
+          </div>
+        </div>
+        <section class="bb-native-pvp-panel" role="dialog" aria-labelledby="bbNativePvpTitle" hidden>
+          <header class="bb-native-pvp-header">
+            <div class="bb-native-pvp-heading">
+              <i data-lucide="swords" aria-hidden="true"></i>
+              <div><h2 id="bbNativePvpTitle" data-i18n="nativePvp.title">PvP Tracker</h2><span data-i18n="nativePvp.session">This app session</span></div>
+            </div>
+            <button class="bb-native-pvp-close" type="button" aria-label="Close PvP tracker" data-i18n-aria-label="nativePvp.close">×</button>
+          </header>
+          <div class="bb-native-pvp-stats">
+            <div><span data-i18n="nativePvp.kills">Kills</span><strong class="bb-native-pvp-kills">0</strong></div>
+            <div><span data-i18n="nativePvp.assists">Assists</span><strong class="bb-native-pvp-assists">0</strong></div>
+            <div><span data-i18n="nativePvp.deaths">Deaths</span><strong class="bb-native-pvp-deaths">0</strong></div>
+          </div>
+          <div class="bb-native-pvp-abyss" hidden></div>
+          <section class="bb-native-pvp-section">
+            <h3 data-i18n="nativePvp.recent">Recent activity</h3>
+            <div class="bb-native-pvp-events"></div>
+          </section>
+          <section class="bb-native-pvp-section bb-native-pvp-recap" hidden>
+            <h3 data-i18n="nativePvp.lastDeath">Last death</h3>
+            <div class="bb-native-pvp-recap-body"></div>
+          </section>
+          <div class="bb-native-pvp-empty" data-i18n="nativePvp.empty" hidden>No PvP activity has been recorded in this app session.</div>
+        </section>
         <div class="bossHpBar" style="display:none">
           <div class="bossHpFill"></div>
           <span class="bossHpText">
@@ -726,6 +758,26 @@
                       <span class="settingsToggleTrack" aria-hidden="true"></span>
                     </span>
                   </label>
+                </div>
+                <div class="settingsGroup settingsGroup-bb-heal-alert">
+                  <h3 class="settingsGroupHead" data-i18n="settings.healAlert.group">Heal alert</h3>
+                  <label class="settingsToggle">
+                    <span class="settingsToggleLabel settingsLabel" data-i18n="settings.healAlert.enabled">Show low party HP alerts</span>
+                    <span class="settingsToggleControl">
+                      <input type="checkbox" class="bbHealAlertCheckbox" />
+                      <span class="settingsToggleTrack" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <div class="settingsRow settingsRowSelect bbHealAlertThresholdRow">
+                    <div class="settingsInfo">
+                      <div class="settingsLabel" data-i18n="settings.healAlert.threshold">Alert below</div>
+                    </div>
+                    <div class="bbHealAlertThresholdControl">
+                      <input class="bbHealAlertThreshold" type="range" min="30" max="80" step="5" value="50" />
+                      <output class="bbHealAlertThresholdValue">50%</output>
+                    </div>
+                  </div>
+                  <div class="settingsHint bbHealAlertStatus" data-i18n="settings.healAlert.clericOnly">Only active while a Cleric is detected. Uses fresh party HP data.</div>
                 </div>
                 <div class="settingsGroup settingsGroup-layout">
                   <h3 class="settingsGroupHead" data-i18n="settings.groups.layout">Layout and buttons</h3>
@@ -1507,6 +1559,7 @@
     <!-- 추가 -->
 
     <script src="/src/js/i18n.js"></script>
+    <script src="/src/js/nativePvpWindow.js"></script>
     <script src="/src/js/bb-character-card-data.js"></script>
     <script src="/src/js/core.js?v=2076a"></script>
     <script src="/src/js/bb-appearance.js?v=4"></script>

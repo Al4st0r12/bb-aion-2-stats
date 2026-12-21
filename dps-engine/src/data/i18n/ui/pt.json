@@ -445,6 +445,33 @@
     "combatTime": "Tempo de combate",
     "unconfirmed": "Não confirmado"
   },
+  "nativePvp": {
+    "open": "Abrir rastreador PvP",
+    "title": "Rastreador PvP",
+    "session": "Sessão atual do aplicativo",
+    "kills": "Abates",
+    "assists": "Assistências",
+    "deaths": "Mortes",
+    "recent": "Atividade recente",
+    "lastDeath": "Última morte",
+    "empty": "Nenhuma atividade PvP foi registrada nesta sessão.",
+    "kill": "Abate",
+    "assist": "Assist.",
+    "death": "Morte",
+    "points": "AP",
+    "zone": "Zona",
+    "unknownPlayer": "Jogador não identificado",
+    "diedTo": "Derrotado por",
+    "youDied": "Você foi derrotado",
+    "enteredAbyss": "Entrou no Abismo",
+    "leftAbyss": "Saiu do Abismo",
+    "pointsUpdated": "Pontos do Abismo atualizados",
+    "weeklyAp": "Pontos do Abismo nesta semana",
+    "damage": "dano",
+    "hits": "golpes",
+    "dps": "DPS",
+    "healAlert": "Alerta de cura"
+  },
   "settings": {
     "title": "Configurações",
     "lockedPort": "Conexão detectada",
@@ -476,6 +503,16 @@
     "appearance": "Aparência",
     "connection": "Conexão",
     "diagnostics": "Diagnóstico",
+    "healAlert": {
+      "group": "Alerta de cura",
+      "enabled": "Mostrar alertas de HP baixo do grupo",
+      "threshold": "Alertar abaixo de",
+      "clericOnly": "Ativo apenas quando um Clérigo é detectado. Usa HP recente do grupo.",
+      "statusOff": "Desativado. Ative para mostrar HP baixo do grupo no medidor.",
+      "statusWaiting": "Aguardando a detecção do personagem e da classe.",
+      "statusCleric": "Clérigo detectado. Os alertas usam HP recente do grupo.",
+      "statusOther": "Classe detectada: {class}. O alerta aparece apenas para Clérigos."
+    },
     "device": {
       "label": "Adaptador de rede",
       "autoDetect": "Detecção automática"
