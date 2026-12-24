@@ -361,7 +361,28 @@
     "phaseStagger": "Aufgezeichnetes Staggerfenster",
     "phaseBroken": "Leiste gebrochen",
     "phaseMissed": "Leiste nicht gebrochen",
-    "phaseKill": "Bestätigter Boss-Sieg"
+    "phaseKill": "Bestätigter Boss-Sieg",
+    "encounter": {
+      "kicker": "KAMPFÜBERSICHT",
+      "title": "Kampfübersicht",
+      "note": "Gruppenwerte aus den lokal erfassten Kampfdaten",
+      "duration": "Kampfdauer",
+      "groupDps": "Gruppen-DPS",
+      "groupHps": "Gruppen-HPS",
+      "damageTaken": "Erlittener Schaden",
+      "takenDps": "Erlittener DPS",
+      "deaths": "Tode",
+      "deathLog": "Todesverlauf",
+      "deathAt": "Gestorben bei {time}",
+      "downTime": "Am Boden für {time}",
+      "stillDown": "Bei Kampfende noch am Boden",
+      "notRecorded": "Todeszeitpunkte wurden für diesen Kampf nicht erfasst.",
+      "noDeaths": "Keine Tode erfasst.",
+      "groupDpsTip": "Erfasster Gruppenschaden geteilt durch die Kampfdauer.",
+      "groupHpsTip": "Erfasste Gruppenheilung geteilt durch die Kampfdauer.",
+      "takenDpsTip": "Erlittener Gruppenschaden geteilt durch die Kampfdauer.",
+      "buffHint": "Wähle links ein Gruppenmitglied aus, um dessen Buffs im Zeitverlauf zu sehen."
+    }
   },
   "history": {
     "title": "Kampfverlauf",

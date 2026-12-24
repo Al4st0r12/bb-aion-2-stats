@@ -61,9 +61,9 @@ pub struct FightRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stagger: Option<Vec<crate::combat::stagger::StaggerWindow>>,
     /// The actor that was you, for History's "your DPS" and personal bests.
-    /// `None` in fights saved before 2.0.87 (History then takes the one name
-    /// kept unmasked: `obscure_nickname` masks everyone else's) and in
-    /// derived ones.
+    /// `None` in fights saved before 2.0.87 (History then inferred you from
+    /// the one name that older local records kept in full) and in derived
+    /// ones.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub local_actor_id: Option<i32>,
     /// Whether the boss died in the fight, as the log service's kill check
@@ -173,12 +173,11 @@ impl FightRecord {
     }
 }
 
-/// A party member's name as fights keep and upload it: its first character
-/// and four stars (`Naicha` is `N****`), so neither its end nor its length
-/// shows; a name of one or two characters (common in Chinese and Korean),
-/// whose first is half of it, only `****`. The first two characters, the
-/// last and up to four stars before (`Na***a`) left too much to tell who it
-/// was. The local player's name is not obscured.
+/// A party member's name for an anonymous upload: its first character and
+/// four stars (`Naicha` is `N****`), so neither its end nor its length shows;
+/// a name of one or two characters (common in Chinese and Korean), whose first
+/// is half of it, only `****`. Local fight records retain the full name, and
+/// the export path applies this mask before a guest upload leaves the PC.
 pub fn obscure_nickname(name: &str) -> String {
     const STARS: &str = "****";
     let mut chars = name.trim().chars();

@@ -361,7 +361,28 @@
     "phaseStagger": "기록된 스태거 구간",
     "phaseBroken": "게이지 파괴",
     "phaseMissed": "게이지 미파괴",
-    "phaseKill": "보스 처치 확인"
+    "phaseKill": "보스 처치 확인",
+    "encounter": {
+      "kicker": "전투 요약",
+      "title": "전투 개요",
+      "note": "로컬에 기록된 파티 전투 데이터",
+      "duration": "전투 시간",
+      "groupDps": "파티 DPS",
+      "groupHps": "파티 HPS",
+      "damageTaken": "받은 피해",
+      "takenDps": "받은 피해 / 초",
+      "deaths": "사망",
+      "deathLog": "사망 기록",
+      "deathAt": "{time} 사망",
+      "downTime": "부활까지 {time}",
+      "stillDown": "전투 종료 시에도 사망 상태",
+      "notRecorded": "이 전투의 사망 시각이 기록되지 않았습니다.",
+      "noDeaths": "기록된 사망이 없습니다.",
+      "groupDpsTip": "기록된 파티 피해량을 전투 시간으로 나눈 값입니다.",
+      "groupHpsTip": "기록된 파티 치유량을 전투 시간으로 나눈 값입니다.",
+      "takenDpsTip": "기록된 받은 피해를 전투 시간으로 나눈 값입니다.",
+      "buffHint": "왼쪽에서 파티원을 선택하면 아래 타임라인에서 버프를 확인할 수 있습니다."
+    }
   },
   "history": {
     "title": "전투 기록",

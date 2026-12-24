@@ -361,7 +361,28 @@
     "phaseStagger": "Recorded stagger window",
     "phaseBroken": "Gauge broken",
     "phaseMissed": "Gauge not broken",
-    "phaseKill": "Confirmed boss defeat"
+    "phaseKill": "Confirmed boss defeat",
+    "encounter": {
+      "kicker": "ENCOUNTER OVERVIEW",
+      "title": "Fight overview",
+      "note": "Group values from locally recorded fight data",
+      "duration": "Duration",
+      "groupDps": "Group DPS",
+      "groupHps": "Party HPS",
+      "damageTaken": "Damage taken",
+      "takenDps": "Damage taken / s",
+      "deaths": "Deaths",
+      "deathLog": "Death timeline",
+      "deathAt": "Died at {time}",
+      "downTime": "Down for {time}",
+      "stillDown": "Still down at fight end",
+      "notRecorded": "Death timestamps were not recorded for this fight.",
+      "noDeaths": "No deaths recorded.",
+      "groupDpsTip": "Recorded group damage divided by fight duration.",
+      "groupHpsTip": "Recorded party healing divided by fight duration.",
+      "takenDpsTip": "Recorded party damage taken divided by fight duration.",
+      "buffHint": "Select a party member on the left to inspect their buffs in the timeline below."
+    }
   },
   "history": {
     "title": "Battle History",

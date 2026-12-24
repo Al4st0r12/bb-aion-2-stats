@@ -578,6 +578,7 @@ const createMeterUI = ({
         : row.name ?? "";
       if (view.lastNameText !== nameText) {
         view.nameEl.textContent = nameText;
+        view.nameEl.title = nameText;
         view.lastNameText = nameText;
       }
 

@@ -361,7 +361,28 @@
     "phaseStagger": "已記錄的失衡窗口",
     "phaseBroken": "量表已擊破",
     "phaseMissed": "量表未擊破",
-    "phaseKill": "已確認擊敗首領"
+    "phaseKill": "已確認擊敗首領",
+    "encounter": {
+      "kicker": "戰鬥概覽",
+      "title": "戰鬥總覽",
+      "note": "本機記錄的隊伍資料",
+      "duration": "戰鬥時間",
+      "groupDps": "隊伍 DPS",
+      "groupHps": "隊伍 HPS",
+      "damageTaken": "承受傷害",
+      "takenDps": "承受傷害 / 秒",
+      "deaths": "陣亡",
+      "deathLog": "陣亡時間線",
+      "deathAt": "於 {time} 陣亡",
+      "downTime": "倒地 {time}",
+      "stillDown": "戰鬥結束時仍未復活",
+      "notRecorded": "此場戰鬥未記錄陣亡時間。",
+      "noDeaths": "沒有記錄到陣亡。",
+      "groupDpsTip": "已記錄的隊伍傷害除以戰鬥時間。",
+      "groupHpsTip": "已記錄的隊伍治療量除以戰鬥時間。",
+      "takenDpsTip": "已記錄的隊伍承受傷害除以戰鬥時間。",
+      "buffHint": "在左側選擇一名隊員，即可在下方時間軸查看其增益效果。"
+    }
   },
   "history": {
     "title": "戰鬥歷史",

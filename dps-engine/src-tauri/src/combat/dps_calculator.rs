@@ -1277,11 +1277,10 @@ impl DpsCalculator {
             let (own_cp, own_name) = (self.data_storage.own_combat_power(), self.data_storage.local_character_name());
             let actors: Vec<DetailsActorSummary> = record_actors.iter()
                 .map(|(&id, (nick, job))| {
-                    let display_nick = if id == local_id {
-                        nick.clone()
-                    } else {
-                        crate::entity::fight_record::obscure_nickname(nick)
-                    };
+                    // Fight records are local data, so keep the full names
+                    // already read from the live session. Anonymous upload
+                    // paths mask them later, at the export boundary.
+                    let display_nick = nick.clone();
                     let job_class = class_by_damage(
                         details.skills.iter().filter(|s| s.actor_id == id).map(|s| (s.code, s.dmg)),
                     )
@@ -1298,9 +1297,7 @@ impl DpsCalculator {
                             received.add(ad.received);
                         }
                     }
-                    // Joined on the unobscured nickname: the roster is keyed by
-                    // name, and `display_nick` above has already been masked for
-                    // everyone but the local player.
+                    // The roster is keyed by the full name read from this session.
                     let roster = party_members.get(nick.as_str());
                     let is_self = id == local_id
                         || own_name.as_deref().is_some_and(|n| !n.trim().is_empty() && n.trim() == nick.trim());
@@ -2820,6 +2817,11 @@ mod tests {
         calc.get_dps();
         let record = calc.snapshot_boss_fights_force().pop().unwrap();
         assert_eq!(record.world_boss_observed_damage, Some(500_500));
+        assert_eq!(
+            record.actors.iter().find(|actor| actor.actor_id == 15_130).map(|actor| actor.nickname.as_str()),
+            Some("Oppi"),
+            "local fight history keeps the full party name",
+        );
         #[cfg(feature = "desktop")]
         assert_eq!(crate::history::summary::of(&record).my_damage, 0);
     }

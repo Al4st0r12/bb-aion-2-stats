@@ -680,13 +680,12 @@ async fn load_fight(app: tauri::AppHandle, id: String) -> Result<FightRecord, St
         // supporter today, and every record saved before this feature existed has
         // no flag at all.
         //
-        // Party members are the honest limitation here. `obscure_nickname` masks
-        // their names before the record is written, so a name-keyed roster can only
-        // ever match the local player, whose name is stored intact. `dbid` is kept
-        // on each actor precisely so a dbid-keyed roster resolves everyone — see
+        // Local fight records keep the names read from the session. `dbid` is
+        // kept on each actor so a dbid-keyed roster resolves everyone — see
         // `crate::supporters::KeyKind`.
         crate::supporters::apply_to_record(&mut record, &state.data_storage.supporters());
-        // Party members' names masked the older way, in today's form.
+        // Old local records may have masked names. Keep those historic values
+        // consistent without changing names stored in full by newer builds.
         for actor in &mut record.actors {
             if let Some(name) = crate::entity::fight_record::remask(&actor.nickname) {
                 actor.nickname = name;

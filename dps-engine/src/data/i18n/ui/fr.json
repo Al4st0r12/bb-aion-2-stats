@@ -361,7 +361,28 @@
     "phaseStagger": "Fenêtre de stagger enregistrée",
     "phaseBroken": "Jauge brisée",
     "phaseMissed": "Jauge non brisée",
-    "phaseKill": "Boss vaincu (confirmé)"
+    "phaseKill": "Boss vaincu (confirmé)",
+    "encounter": {
+      "kicker": "APERÇU DU COMBAT",
+      "title": "Résumé du combat",
+      "note": "Données du groupe enregistrées localement",
+      "duration": "Durée",
+      "groupDps": "DPS du groupe",
+      "groupHps": "HPS du groupe",
+      "damageTaken": "Dégâts subis",
+      "takenDps": "Dégâts subis / s",
+      "deaths": "Morts",
+      "deathLog": "Chronologie des morts",
+      "deathAt": "Mort à {time}",
+      "downTime": "À terre pendant {time}",
+      "stillDown": "Encore à terre à la fin",
+      "notRecorded": "Les heures de mort ne sont pas enregistrées pour ce combat.",
+      "noDeaths": "Aucune mort enregistrée.",
+      "groupDpsTip": "Dégâts du groupe enregistrés divisés par la durée.",
+      "groupHpsTip": "Soins du groupe enregistrés divisés par la durée.",
+      "takenDpsTip": "Dégâts subis enregistrés divisés par la durée.",
+      "buffHint": "Sélectionnez un membre du groupe à gauche pour consulter ses buffs dans la chronologie."
+    }
   },
   "history": {
     "title": "Historique des combats",

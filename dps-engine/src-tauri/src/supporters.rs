@@ -220,11 +220,10 @@ impl Roster {
 /// at all, and someone who became a supporter last week should light up on the
 /// fights they were already in.
 ///
-/// Party members are the limitation, and it is worth being plain about it.
-/// `obscure_nickname` masks their names before the record hits disk, so a
-/// name-keyed roster can only ever match the local player, whose name is stored
-/// intact. Each actor's `dbid` is kept for exactly this reason: a dbid-keyed
-/// roster resolves everyone, because a roster id survives being masked.
+/// Older saved records may already contain masked party names, so a name-keyed
+/// roster can only match names that the record still has in full. New local
+/// records retain full names. Each actor's `dbid` is kept so a dbid-keyed roster
+/// can resolve everyone, including older records whose names were masked.
 ///
 /// A name-and-server roster takes each actor's server from its `dbid`, else
 /// its own stated server, else the record's (the recording player's home
@@ -464,8 +463,7 @@ mod tests {
 
     #[test]
     fn opening_a_saved_fight_uses_the_roster_as_it_is_now() {
-        // "Misti" is the local player, stored unmasked. "Gr****e" is a party
-        // member, masked by obscure_nickname before the record was written.
+        // Simulate a legacy record where the party name was already masked.
         let mut record = record_with(vec![("Misti", 0), ("Gr****e", 0)]);
         let roster =
             Roster::parse(&build(KeyKind::Name, SALT, &["Misti".into()])).expect("roster");

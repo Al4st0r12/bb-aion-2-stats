@@ -361,7 +361,28 @@
     "phaseStagger": "已记录的失衡窗口",
     "phaseBroken": "量表已击破",
     "phaseMissed": "量表未击破",
-    "phaseKill": "已确认击败首领"
+    "phaseKill": "已确认击败首领",
+    "encounter": {
+      "kicker": "战斗概览",
+      "title": "战斗总览",
+      "note": "本地记录的队伍数据",
+      "duration": "战斗时长",
+      "groupDps": "队伍 DPS",
+      "groupHps": "队伍 HPS",
+      "damageTaken": "承受伤害",
+      "takenDps": "承受伤害 / 秒",
+      "deaths": "阵亡",
+      "deathLog": "阵亡时间线",
+      "deathAt": "于 {time} 阵亡",
+      "downTime": "倒地 {time}",
+      "stillDown": "战斗结束时仍未复活",
+      "notRecorded": "此场战斗未记录阵亡时间。",
+      "noDeaths": "没有记录到阵亡。",
+      "groupDpsTip": "已记录的队伍伤害除以战斗时长。",
+      "groupHpsTip": "已记录的队伍治疗量除以战斗时长。",
+      "takenDpsTip": "已记录的队伍承受伤害除以战斗时长。",
+      "buffHint": "在左侧选择一名队员，即可在下方时间线上查看其增益效果。"
+    }
   },
   "history": {
     "title": "战斗历史",

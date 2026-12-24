@@ -1,4 +1,13 @@
 # Änderungsprotokoll
+## 2.0.9 – Kampfverlauf-Übersicht
+
+- Der Kampfverlauf fasst Kampfdauer, Gruppen-DPS, Gruppen-HPS, erlittenen Schaden und erlittenen DPS übersichtlich zusammen.
+- Eine aufklappbare Todesübersicht zeigt aufgezeichnete Zeitpunkte und Wiederbelebungsdauer. Buffs bleiben über die bestehende Zeitachse pro Gruppenmitglied einsehbar.
+- Die Übersicht nutzt die verfügbare Breite neben dem Bossverlauf. Werte und Beschriftungen werden in der ausgewählten App-Sprache angezeigt.
+- Nicht erfasste Werte bleiben als „—“ gekennzeichnet.
+- Neue lokale Kampfaufzeichnungen speichern vollständige Spielernamen. Bereits maskierte ältere Aufzeichnungen bleiben unverändert.
+- Die lokalen Versionshinweise stehen in [release-notes/v2.0.9.md](release-notes/v2.0.9.md).
+
 ## 2.0.8 – PvP-Tracker und Heilalarm
 
 - Eigenständiger, verschiebbarer PvP-Tracker mit Sitzungs-Kills, Assists, Toden, erfassten Abyss-Punkten und letztem Todesrückblick.

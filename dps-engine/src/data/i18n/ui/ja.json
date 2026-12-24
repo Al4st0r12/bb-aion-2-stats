@@ -361,7 +361,28 @@
     "phaseStagger": "記録されたスタッガー区間",
     "phaseBroken": "ゲージ破壊",
     "phaseMissed": "ゲージ未破壊",
-    "phaseKill": "ボス撃破確認"
+    "phaseKill": "ボス撃破確認",
+    "encounter": {
+      "kicker": "戦闘サマリー",
+      "title": "戦闘概要",
+      "note": "ローカルで記録されたパーティーデータ",
+      "duration": "戦闘時間",
+      "groupDps": "パーティーDPS",
+      "groupHps": "パーティーHPS",
+      "damageTaken": "被ダメージ",
+      "takenDps": "被ダメージ / 秒",
+      "deaths": "戦闘不能",
+      "deathLog": "戦闘不能の記録",
+      "deathAt": "{time} に戦闘不能",
+      "downTime": "復帰まで {time}",
+      "stillDown": "戦闘終了時も戦闘不能",
+      "notRecorded": "この戦闘の戦闘不能時刻は記録されていません。",
+      "noDeaths": "戦闘不能の記録はありません。",
+      "groupDpsTip": "記録されたパーティー総ダメージを戦闘時間で割った値です。",
+      "groupHpsTip": "記録されたパーティー回復量を戦闘時間で割った値です。",
+      "takenDpsTip": "記録された被ダメージを戦闘時間で割った値です。",
+      "buffHint": "左側のメンバーを選択すると、下のタイムラインでバフを確認できます。"
+    }
   },
   "history": {
     "title": "戦闘履歴",

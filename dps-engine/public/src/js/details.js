@@ -86,6 +86,11 @@ const createDetailsUI = ({
   const supportButton = detailsPanel?.querySelector?.(".detailsSupportBtn");
   const supportSummary = detailsPanel?.querySelector?.(".detailsSupportSummary");
   const supportTable = supportSummary?.querySelector?.(".detailsSupportTable");
+  const encounterSummary = detailsPanel?.querySelector?.(".detailsEncounterSummary");
+  const encounterDeathButton = encounterSummary?.querySelector?.(".detailsEncounterDeaths");
+  const encounterDeathLog = encounterSummary?.querySelector?.(".detailsEncounterDeathLog");
+  const encounterDeathRows = encounterSummary?.querySelector?.(".detailsEncounterDeathRows");
+  let encounterDeathLogExpanded = false;
   const phaseTrack = detailsPanel?.querySelector?.(".detailsPhaseTrack");
   const phaseEmpty = detailsPanel?.querySelector?.(".detailsPhaseEmpty");
   const htmlReportButton = detailsPanel?.querySelector?.(".detailsHtmlReportBtn");
@@ -1048,6 +1053,7 @@ const createDetailsUI = ({
         (cjkRegex.test(name) ? " isCjk" : "") +
         (actorRow?.isSupporter ? " isSupporter" : "");
       nameEl.textContent = name;
+      nameEl.title = name;
       if (color) nameEl.style.color = color;
       // Combat power or gear score after the name, as in the meter.
       const statText = partyStatText(actorRow, getPartyStat?.());
@@ -3494,6 +3500,87 @@ const createDetailsUI = ({
     return `#${actorId}`;
   };
 
+  const resetFightOverview = () => {
+    encounterDeathLogExpanded = false;
+    if (encounterDeathLog) encounterDeathLog.hidden = true;
+    if (encounterDeathButton) encounterDeathButton.setAttribute("aria-expanded", "false");
+    encounterDeathRows?.replaceChildren?.();
+    encounterSummary?.querySelectorAll?.("[data-summary-value]")?.forEach((el) => { el.textContent = "—"; });
+  };
+
+  const renderFightOverview = (details) => {
+    const summarize = window.bbFightOverview?.summarizeFight;
+    if (!encounterSummary || typeof summarize !== "function") return;
+    const hasSelectedActor = Array.isArray(selectedAttackerIds) && selectedAttackerIds.length > 0;
+    const source = lastUnfilteredDetails || (hasSelectedActor ? null : details) || {};
+    const targets = selectedTargetId
+      ? detailsTargets.filter((target) => Number(target?.targetId) === Number(selectedTargetId))
+      : detailsTargets;
+    const summary = summarize({
+      details: source,
+      actors: [...detailsActors.values()],
+      durationMs: Number(historyRecord?.durationMs) || Number(details?.battleTimeMs) || 0,
+      observedDamage: detailsWorldBossAggregate(targets),
+    });
+    const set = (key, value) => {
+      const el = encounterSummary.querySelector(`[data-summary-value="${key}"]`);
+      if (el) el.textContent = value;
+    };
+    const perSecond = (value) => value === null || !Number.isFinite(value)
+      ? "—"
+      : `${formatDamageCompact(value)}${labelText("meter.dpsSuffix", "/s")}`;
+    set("duration", summary.durationMs === null ? "—" : ftlTime(summary.durationMs / 1000));
+    set("groupDps", perSecond(summary.groupDps));
+    set("partyHps", perSecond(summary.partyHps));
+    set("damageTaken", summary.damageTaken === null ? "—" : formatDamageCompact(summary.damageTaken));
+    set("damageTakenDps", perSecond(summary.damageTakenDps));
+    set("deathCount", summary.deathCount === null ? "—" : formatCount(summary.deathCount));
+
+    if (!encounterDeathRows) return;
+    encounterDeathRows.replaceChildren();
+    if (!summary.deathsKnown) {
+      const note = document.createElement("p");
+      note.className = "detailsEncounterEmpty";
+      note.textContent = labelText("details.encounter.notRecorded", "Death timestamps were not recorded for this fight.");
+      encounterDeathRows.appendChild(note);
+    } else if (summary.deaths.length === 0) {
+      const note = document.createElement("p");
+      note.className = "detailsEncounterEmpty";
+      note.textContent = labelText("details.encounter.noDeaths", "No deaths recorded.");
+      encounterDeathRows.appendChild(note);
+    } else {
+      for (const death of summary.deaths) {
+        const row = document.createElement("div");
+        row.className = "detailsEncounterDeathRow";
+        const name = document.createElement("strong");
+        name.className = "detailsEncounterDeathName";
+        name.textContent = resolveActorLabel(death.actorId);
+        const at = document.createElement("span");
+        at.className = "detailsEncounterDeathAt";
+        at.textContent = labelText("details.encounter.deathAt", "Died at {time}")
+          .replace("{time}", ftlTime(death.tsMs / 1000));
+        const down = document.createElement("span");
+        down.className = "detailsEncounterDownTime";
+        if (death.revivedMs !== null && death.revivedMs >= death.tsMs) {
+          down.textContent = labelText("details.encounter.downTime", "Down for {time}")
+            .replace("{time}", ftlTime((death.revivedMs - death.tsMs) / 1000));
+        } else {
+          down.textContent = labelText("details.encounter.stillDown", "Still down at fight end");
+        }
+        row.append(name, at, down);
+        encounterDeathRows.appendChild(row);
+      }
+    }
+    if (encounterDeathLog) encounterDeathLog.hidden = !encounterDeathLogExpanded;
+    if (encounterDeathButton) encounterDeathButton.setAttribute("aria-expanded", String(encounterDeathLogExpanded));
+  };
+
+  encounterDeathButton?.addEventListener("click", () => {
+    encounterDeathLogExpanded = !encounterDeathLogExpanded;
+    if (encounterDeathLog) encounterDeathLog.hidden = !encounterDeathLogExpanded;
+    encounterDeathButton.setAttribute("aria-expanded", String(encounterDeathLogExpanded));
+  });
+
   const getActorIdsByLabel = (label) => {
     const normalizedLabel = String(label ?? "").trim().toLowerCase();
     if (!normalizedLabel) return [];
@@ -3736,6 +3823,7 @@ const createDetailsUI = ({
   });
 
   const clearDetailsValues = () => {
+    if (typeof resetFightOverview === "function") resetFightOverview();
     for (let i = 0; i < statSlots.length; i++) statSlots[i].valueEl.textContent = "-";
     for (let i = 0; i < skillSlots.length; i++) {
       skillSlots[i].rowEl.style.display = "none";
@@ -3935,6 +4023,7 @@ const createDetailsUI = ({
     if (supportSummary && !supportSummary.hidden) syncSupportSummary();
     lastRow = row;
     lastDetails = details;
+    renderFightOverview(details);
     renderRest(details);
 
     // Unfiltered details are now fetched in parallel by refreshDetailsView,
@@ -4043,6 +4132,9 @@ const createDetailsUI = ({
 
     openedRowId = rowId;
     historyRecord = null;
+    lastDetails = null;
+    lastUnfilteredDetails = null;
+    if (typeof resetFightOverview === "function") resetFightOverview();
     if (htmlReportButton) htmlReportButton.hidden = true;
     if (supportSummary) supportSummary.hidden = true;
     supportButton?.classList?.remove?.("isActive");
@@ -4140,6 +4232,7 @@ const createDetailsUI = ({
     lastRow = null;
     lastDetails = null;
     lastUnfilteredDetails = null;
+    if (typeof resetFightOverview === "function") resetFightOverview();
     activeCompactMode = false;
     lastMeasuredNameWidth = 0;
     detailsPanel.style.removeProperty("width");

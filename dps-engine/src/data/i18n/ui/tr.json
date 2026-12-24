@@ -361,7 +361,28 @@
     "phaseStagger": "Kaydedilen stagger aralığı",
     "phaseBroken": "Gösterge kırıldı",
     "phaseMissed": "Gösterge kırılmadı",
-    "phaseKill": "Boss yenilgisi doğrulandı"
+    "phaseKill": "Boss yenilgisi doğrulandı",
+    "encounter": {
+      "kicker": "KARŞILAŞMA ÖZETİ",
+      "title": "Savaş özeti",
+      "note": "Yerel olarak kaydedilen grup verileri",
+      "duration": "Süre",
+      "groupDps": "Grup DPS",
+      "groupHps": "Grup HPS",
+      "damageTaken": "Alınan hasar",
+      "takenDps": "Alınan hasar / sn",
+      "deaths": "Ölümler",
+      "deathLog": "Ölüm zaman çizelgesi",
+      "deathAt": "{time} anında öldü",
+      "downTime": "{time} boyunca yerde",
+      "stillDown": "Savaş sonunda hâlâ yerde",
+      "notRecorded": "Bu savaş için ölüm zamanları kaydedilmedi.",
+      "noDeaths": "Kaydedilen ölüm yok.",
+      "groupDpsTip": "Kaydedilen grup hasarının savaş süresine bölünmüş hâli.",
+      "groupHpsTip": "Kaydedilen grup iyileştirmesinin savaş süresine bölünmüş hâli.",
+      "takenDpsTip": "Kaydedilen alınan hasarın savaş süresine bölünmüş hâli.",
+      "buffHint": "Zaman çizelgesinde güçlendirmelerini görmek için soldan bir grup üyesi seçin."
+    }
   },
   "history": {
     "title": "Savaş Geçmişi",

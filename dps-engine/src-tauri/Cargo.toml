@@ -1,6 +1,6 @@
 [package]
 name = "bb-aion-2-stats-dps"
-version = "2.0.8"
+version = "2.0.9"
 description = "BB-AION 2 Stats local DPS companion for AION 2"
 authors = ["Al4st0r12"]
 license = "GPL-3.0-only"

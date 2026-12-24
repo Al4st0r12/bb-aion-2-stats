@@ -433,10 +433,52 @@
               <header><strong data-i18n="details.supportView">Support</strong><span data-i18n="details.supportLocalNote">Values recorded locally for this fight</span></header>
               <div class="detailsSupportTable" role="table"></div>
             </section>
-            <section class="detailsPhaseTimeline" aria-label="Observed boss timeline">
-              <header><strong data-i18n="details.phaseTimeline">Boss timeline</strong><span data-i18n="details.phaseTimelineNote">Only recorded stagger windows and confirmed fight end are marked. Unknown phase changes stay unlabelled.</span></header>
-              <div class="detailsPhaseTrack" role="img" aria-label="Observed boss timeline"></div>
-              <p class="detailsPhaseEmpty" hidden data-i18n="details.phaseTimelineEmpty">No reliable boss phase markers were recorded for this fight.</p>
+            <section class="detailsEncounterDock" aria-label="Encounter summary and boss timeline">
+              <section class="detailsEncounterSummary" aria-label="Fight overview" data-i18n-aria-label="details.encounter.title">
+                <header class="detailsEncounterHeader">
+                  <div>
+                    <span class="detailsEncounterKicker" data-i18n="details.encounter.kicker">ENCOUNTER OVERVIEW</span>
+                    <strong data-i18n="details.encounter.title">Fight overview</strong>
+                  </div>
+                  <span class="detailsEncounterNote" data-i18n="details.encounter.note">Group values from recorded fight data</span>
+                </header>
+                <div class="detailsEncounterCards">
+                  <article class="detailsEncounterCard">
+                    <span data-i18n="details.encounter.duration">Duration</span>
+                    <strong data-summary-value="duration">—</strong>
+                  </article>
+                  <article class="detailsEncounterCard isPrimary" title="Group damage divided by fight duration" data-i18n-title="details.encounter.groupDpsTip">
+                    <span data-i18n="details.encounter.groupDps">Group DPS</span>
+                    <strong data-summary-value="groupDps">—</strong>
+                  </article>
+                  <article class="detailsEncounterCard isHealing" title="Recorded party healing divided by fight duration" data-i18n-title="details.encounter.groupHpsTip">
+                    <span data-i18n="details.encounter.groupHps">Party HPS</span>
+                    <strong data-summary-value="partyHps">—</strong>
+                  </article>
+                  <article class="detailsEncounterCard">
+                    <span data-i18n="details.encounter.damageTaken">Damage taken</span>
+                    <strong data-summary-value="damageTaken">—</strong>
+                  </article>
+                  <article class="detailsEncounterCard isWarning" title="Recorded damage taken divided by fight duration" data-i18n-title="details.encounter.takenDpsTip">
+                    <span data-i18n="details.encounter.takenDps">Damage taken / s</span>
+                    <strong data-summary-value="damageTakenDps">—</strong>
+                  </article>
+                  <button class="detailsEncounterCard detailsEncounterDeaths" type="button" aria-expanded="false" aria-controls="detailsEncounterDeathLog">
+                    <span data-i18n="details.encounter.deaths">Deaths</span>
+                    <strong data-summary-value="deathCount">—</strong>
+                  </button>
+                </div>
+                <p class="detailsEncounterHint" data-i18n="details.encounter.buffHint">Select a party member on the left to inspect their buffs in the timeline below.</p>
+                <section class="detailsEncounterDeathLog" id="detailsEncounterDeathLog" hidden aria-live="polite">
+                  <header><strong data-i18n="details.encounter.deathLog">Death timeline</strong></header>
+                  <div class="detailsEncounterDeathRows"></div>
+                </section>
+              </section>
+              <section class="detailsPhaseTimeline" aria-label="Observed boss timeline">
+                <header><strong data-i18n="details.phaseTimeline">Boss timeline</strong><span data-i18n="details.phaseTimelineNote">Only recorded stagger windows and confirmed fight end are marked. Unknown phase changes stay unlabelled.</span></header>
+                <div class="detailsPhaseTrack" role="img" aria-label="Observed boss timeline"></div>
+                <p class="detailsPhaseEmpty" hidden data-i18n="details.phaseTimelineEmpty">No reliable boss phase markers were recorded for this fight.</p>
+              </section>
             </section>
             <div class="detailsSection skillsSection isExpanded">
               <div class="detailsSectionContent">
@@ -1550,6 +1592,7 @@
     <script src="/src/js/skillIcons.js"></script>
     <script src="/src/js/buffTimeline.js"></script>
     <script src="/src/js/staggerPanel.js"></script>
+    <script src="/src/js/fightOverview.js?v=2081"></script>
     <script src="/src/js/details.js?v=2105a"></script>
     <script src="/src/js/fightReplay.js"></script>
     <script src="/src/js/fightCompare.js?v=2105a"></script>

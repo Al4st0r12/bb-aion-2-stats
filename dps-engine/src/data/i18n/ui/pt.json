@@ -361,7 +361,28 @@
     "phaseStagger": "Janela de stagger registrada",
     "phaseBroken": "Barra quebrada",
     "phaseMissed": "Barra não quebrada",
-    "phaseKill": "Derrota do chefe confirmada"
+    "phaseKill": "Derrota do chefe confirmada",
+    "encounter": {
+      "kicker": "RESUMO DO ENCONTRO",
+      "title": "Resumo do combate",
+      "note": "Dados do grupo registrados localmente",
+      "duration": "Duração",
+      "groupDps": "DPS do grupo",
+      "groupHps": "HPS do grupo",
+      "damageTaken": "Dano recebido",
+      "takenDps": "Dano recebido / s",
+      "deaths": "Mortes",
+      "deathLog": "Linha do tempo das mortes",
+      "deathAt": "Morreu em {time}",
+      "downTime": "Caído por {time}",
+      "stillDown": "Ainda caído no fim do combate",
+      "notRecorded": "Os horários das mortes não foram registrados neste combate.",
+      "noDeaths": "Nenhuma morte registrada.",
+      "groupDpsTip": "Dano registrado do grupo dividido pela duração do combate.",
+      "groupHpsTip": "Cura registrada do grupo dividida pela duração do combate.",
+      "takenDpsTip": "Dano recebido registrado dividido pela duração do combate.",
+      "buffHint": "Selecione um membro do grupo à esquerda para ver os bônus na linha do tempo."
+    }
   },
   "history": {
     "title": "Histórico de combates",
