@@ -6,7 +6,7 @@ BB-Aion 2 Stats zeigt dir unter Windows deine Charakterwerte, Ausrüstung, Seele
 
 [Zur Schritt-für-Schritt-Anleitung](#installation)
 
-[**Windows-Installer herunterladen · v2.1.0**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.0/BB-AION-2-Stats-Setup-2.1.0.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v2.1.1**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.1/BB-AION-2-Stats-Setup-2.1.1.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -24,6 +24,9 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 - Pet-Radar als eigenes Overlay: passende Monster in der Nähe mit Entfernung und Richtung, Entwicklungsstufe und fehlende Seelen je Pet. Benötigt das laufende DPS-Meter.
 - Pet-Karte mit den echten Gebietskarten, Spawnpunkten und eigener Position, ohne Internet nutzbar. Pet-Bilder kommen vom Bildserver von NCSOFT und lassen sich abschalten.
 - Pet-Sammlung mit Suche, Filtern, Fundorten, Favoriten und Farmzielen, lokal gespeichert und nach Server und Konto getrennt.
+- Favoriten-Alarm im Pet-Radar mit einstellbarem Ton, sobald ein Monster eines unfertigen Favoriten in der Nähe ist.
+- „Was lohnt sich jetzt?“ zeigt je Gebiet die Pets mit dem kürzesten Weg zur nächsten Stufe.
+- Die Profilhistorie bleibt vollständig erhalten. Die letzten 30 Tage werden detailliert gespeichert, ältere Tage mit jedem letzten Stand und Ausrüstungswechsel.
 - Eigenständiger, verschiebbarer PvP-Tracker mit Sitzungs-Kills, Assists, Toden, erfassten Abyss-Punkten und letztem Todesrückblick.
 - Optionaler Heilalarm im DPS-Meter, der Gruppen-HP nur bei erkanntem Kleriker anzeigt.
 - OD-Energie unter dem Servernamen neben dem Ping ablesen. Der Wert in Klammern zeigt die aufgeladene Energie. Abgedunkelte Werte stammen aus dem letzten gespeicherten Stand des Charakters auf diesem Server. Über die Kampfzeit in der Fußleiste lässt sich die Anzeige ein- und ausschalten.
@@ -81,8 +84,8 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ### 1. Windows-App installieren
 
-1. Lade den [Windows-Installer für BB-Aion 2 Stats 2.1.0](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.0/BB-AION-2-Stats-Setup-2.1.0.exe) herunter. Der Link startet den Download direkt. Du brauchst weder ein GitHub-Konto noch Programmierwerkzeuge.
-2. Öffne im Ordner **Downloads** die Datei **BB-AION-2-Stats-Setup-2.1.0.exe**. Windows kann einen unbekannten Herausgeber anzeigen, da der Installer unsigniert ist. Prüfe vor dem Fortfahren, ob die Datei aus dem oben verlinkten GitHub-Release stammt.
+1. Lade den [Windows-Installer für BB-Aion 2 Stats 2.1.1](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.1/BB-AION-2-Stats-Setup-2.1.1.exe) herunter. Der Link startet den Download direkt. Du brauchst weder ein GitHub-Konto noch Programmierwerkzeuge.
+2. Öffne im Ordner **Downloads** die Datei **BB-AION-2-Stats-Setup-2.1.1.exe**. Windows kann einen unbekannten Herausgeber anzeigen, da der Installer unsigniert ist. Prüfe vor dem Fortfahren, ob die Datei aus dem oben verlinkten GitHub-Release stammt.
 3. Wähle den Installationsordner oder übernimm den Vorschlag. Schließe die Installation ab und öffne **BB-AION 2 Stats** über das Startmenü.
 
 ### 2. Dein erstes Profil laden

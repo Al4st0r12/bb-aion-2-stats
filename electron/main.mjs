@@ -12,6 +12,7 @@ import { normalizeLanguage, profileLanguage, t } from "./i18n.mjs";
 import { notes, startNews } from "./news.mjs";
 import { createSettingsStore } from "./settings-store.mjs";
 import { writeFileAtomically } from "./atomic-file.mjs";
+import { cleanHistory, cleanHistoryItem, packHistory, safeImageUrl, thinHistory } from "./history.mjs";
 import { createPetPortraits, PORTRAIT_SCHEME } from "./pet-portraits.mjs";
 import { createPetService } from "./pet-service.mjs";
 import { cleanPetSettings } from "./pet-tracker.mjs";
@@ -23,7 +24,6 @@ const iconPath = join(here, "../assets/brand/app.ico");
 const supportedRegions = Object.keys(eventTimeZones);
 const soundExtensions = new Set([".wav", ".mp3", ".ogg"]);
 const maxSoundBytes = 10 * 1024 * 1024;
-const maxHistoryEntries = 365;
 const hourlyEventIntervalMs = 60 * 60_000;
 const defaults = {
   language: "de",
@@ -142,47 +142,6 @@ function cleanProfile(input) {
     region: region,
     refreshMinutes: refresh
   };
-}
-
-function safeImageUrl(value) {
-  try {
-    const url = new URL(String(value || ""));
-    if (url.protocol !== "https:" || (url.hostname !== "profileimg.plaync.com" && !url.hostname.endsWith(".playnccdn.com"))) return "";
-    return url.href.slice(0, 1200);
-  } catch { return ""; }
-}
-
-function cleanHistoryItem(input) {
-  if (!input || typeof input !== "object") return null;
-  const slotPos = Number.isSafeInteger(input.slotPos) ? input.slotPos : null;
-  return {
-    id: String(input.id || "").slice(0, 100),
-    slotPos: slotPos,
-    slotPosName: String(input.slotPosName || "Ausrüstung").slice(0, 80),
-    name: String(input.name || "Unbekanntes Item").slice(0, 120),
-    grade: String(input.grade || "").slice(0, 60),
-    enchantLevel: Number.isFinite(input.enchantLevel) ? Math.max(0, Math.min(100, Math.round(input.enchantLevel))) : 0,
-    exceedLevel: Number.isFinite(input.exceedLevel) ? Math.max(0, Math.min(100, Math.round(input.exceedLevel))) : 0,
-    itemLevel: Number.isFinite(input.itemLevel) ? Math.max(0, Math.min(100000, Math.round(input.itemLevel))) : null,
-    iconUrl: safeImageUrl(input.iconUrl)
-  };
-}
-
-function cleanHistory(input) {
-  if (!Array.isArray(input)) return [];
-  return input.slice(-maxHistoryEntries).map(function(snapshot) {
-    if (!snapshot || typeof snapshot !== "object" || !Number.isFinite(snapshot.at)) return null;
-    const at = Math.round(snapshot.at);
-    if (!Number.isSafeInteger(at) || Math.abs(at) > 8_640_000_000_000_000) return null;
-    const equipmentAvailable = snapshot.equipmentAvailable === true && Array.isArray(snapshot.equipment);
-    return {
-      at: Math.max(0, at),
-      combatPower: Number.isFinite(snapshot.combatPower) ? Math.max(0, Math.round(snapshot.combatPower)) : null,
-      gearScore: Number.isFinite(snapshot.gearScore) ? Math.max(0, Math.round(snapshot.gearScore)) : null,
-      equipmentAvailable: equipmentAvailable,
-      equipment: equipmentAvailable ? snapshot.equipment.slice(0, 40).map(cleanHistoryItem).filter(Boolean) : null
-    };
-  }).filter(Boolean);
 }
 
 function cleanProfileEntry(input, index) {
@@ -308,6 +267,12 @@ function cleanNotifications(input) {
 function store() {
   settingsStore ??= createSettingsStore({
     path: storagePath(), clean: cleanSettings,
+    encode: function(settings) {
+      return { ...settings, profiles: settings.profiles.map(function(entry) { return { ...entry, history: packHistory(entry.history) }; }) };
+    },
+    keepBefore: function(saved) {
+      return saved.profiles?.some(function(entry) { return Array.isArray(entry?.history) && entry.history.length > 0; }) ? "vor-2.1.1" : null;
+    },
     essential: function(settings) {
       return JSON.stringify(settings.profiles.map(function(entry) { return [entry.id, entry.label, entry.profile, entry.notes, entry.equipmentGoals]; }));
     }
@@ -701,7 +666,7 @@ function recordHistorySnapshot(entry, stats, fetchedAt) {
   }
   const equipmentChanges = compareHistoryEquipment(previous, snapshot);
   entry.history.push(snapshot);
-  entry.history = entry.history.slice(-maxHistoryEntries);
+  entry.history = thinHistory(entry.history);
   return {
     firstSnapshot: !previous,
     changes: valueChanges,
@@ -820,7 +785,7 @@ function createPetWindow(settings) {
     skipTaskbar: true, alwaysOnTop: true, title: "BB-AION 2 Stats · Pet-Radar", icon: iconPath,
     webPreferences: {
       preload: join(here, "preload.cjs"), contextIsolation: true,
-      nodeIntegration: false, sandbox: true, backgroundThrottling: true
+      nodeIntegration: false, sandbox: true, backgroundThrottling: true, autoplayPolicy: "no-user-gesture-required"
     }
   });
   petWindow = window;
@@ -916,7 +881,13 @@ async function startPetService() {
     onChange: function() { safeSend(mainWindow, "pets:changed"); void sendPetMap().catch(console.error); },
     onNotice: async function(notice) {
       const { petTracker, notifications } = await peekSettings();
-      if (!petTracker.notifyLevelUps || notifications.doNotDisturb || isInQuietHours(notifications, new Date())) return;
+      if (notifications.doNotDisturb || isInQuietHours(notifications, new Date())) return;
+      if (notice.kind === "near") {
+        // As loud as the event sounds; the radar window is the one that is open.
+        safeSend(petWindow, "pets:notice", { ...notice, volume: notifications.sound === "off" ? 0 : notifications.volume });
+        return;
+      }
+      if (!petTracker.notifyLevelUps) return;
       safeSend(petWindow, "pets:notice", notice);
       safeSend(mainWindow, "pets:notice", notice);
     }

@@ -17,10 +17,11 @@ export function createPetCollection({ api, getLanguage, showToast }) {
   const ui = {
     toggles: [byId("pet-radar-dashboard-button"), byId("pet-radar-button")], status: byId("pet-status"), summary: byId("pet-summary"),
     session: byId("pet-session"), list: byId("pet-list"), count: byId("pet-count"), more: byId("pet-more"), empty: byId("pet-list-empty"),
-    search: byId("pet-search"), genus: byId("pet-genus"), level: byId("pet-level"), region: byId("pet-region"), sort: byId("pet-order"), source: byId("pet-source")
+    search: byId("pet-search"), genus: byId("pet-genus"), level: byId("pet-level"), region: byId("pet-region"), sort: byId("pet-order"), source: byId("pet-source"),
+    worth: byId("pet-worth"), worthMap: byId("pet-worth-map"), worthList: byId("pet-worth-list")
   };
   const numeric = { opacity: ["pet-opacity", 100, " %"], fontScale: ["pet-font", 1, " %"], rowHeight: ["pet-row", 1, " px"], width: ["pet-width", 1, " px"], height: ["pet-height", 1, " px"] };
-  const checks = { locked: "pet-locked", clickThrough: "pet-click-through", onlyInGame: "pet-only-game", hideComplete: "pet-hide-complete", notifyLevelUps: "pet-notify", showArea: "pet-show-area", pictures: "pet-pictures" };
+  const checks = { locked: "pet-locked", clickThrough: "pet-click-through", onlyInGame: "pet-only-game", hideComplete: "pet-hide-complete", notifyLevelUps: "pet-notify", showArea: "pet-show-area", pictures: "pet-pictures", nearAlert: "pet-near-alert" };
   let settings = null;
   let data = null;
   let visible = false;
@@ -28,6 +29,8 @@ export function createPetCollection({ api, getLanguage, showToast }) {
   let again = false;
   let shown = PAGE;
   let openId = null;
+  // The region chosen by hand; until then the one you were in last.
+  let worthMap = null;
 
   function applySettings(value) {
     if (!value) return;
@@ -96,6 +99,42 @@ export function createPetCollection({ api, getLanguage, showToast }) {
     ] : [tr("Noch keine Seelen in dieser Session.")];
     ui.session.querySelector("p").textContent = parts.filter(Boolean).join(" · ");
     ui.session.querySelector("small").textContent = session.top.map((p) => p.name + " +" + p.count).join(", ");
+  }
+
+  function renderWorth() {
+    const maps = data.worth;
+    ui.worth.hidden = !maps.length;
+    if (!maps.length) return;
+    const map = maps.find((m) => m.id === worthMap) || maps.find((m) => m.id === data.here) || maps[0];
+    byId("pet-worth-title").textContent = tr("Was lohnt sich jetzt?");
+    ui.worth.querySelector("label span").textContent = tr("Gebiet");
+    ui.worth.querySelector("p").textContent = tr("Am schnellsten fertig: wenige fehlende Seelen, viele Spawns.");
+    if (document.activeElement !== ui.worthMap) {
+      ui.worthMap.replaceChildren(...maps.map((m) => { const o = el("option", "", m.name + " (" + number(m.open) + ")"); o.value = m.id; return o; }));
+      ui.worthMap.value = String(map.id);
+    }
+    const focus = [...ui.worthList.children].findIndex((node) => node.contains(document.activeElement));
+    ui.worthList.replaceChildren(...map.pets.map((pet) => {
+      const item = el("li");
+      const button = el("button");
+      button.type = "button";
+      const copy = el("span");
+      copy.append(el("strong", "", (pet.favourite ? "★ " : "") + pet.name), el("small", "", [pet.monster, tr("Level {level}", { level: pet.monsterLevel }), pet.zone].filter(Boolean).join(" · ")));
+      const facts = el("span", "pet-worth-facts");
+      facts.append(el("b", "", tr(pet.toMax === 1 ? "noch {count} Seele" : "noch {count} Seelen", { count: number(pet.toMax) })), el("small", "", tr("{count} Spawns", { count: number(pet.spawns) })));
+      button.append(petPortrait(pet), copy, facts);
+      button.addEventListener("click", () => {
+        for (const filter of [ui.genus, ui.level, ui.region]) filter.value = "";
+        ui.search.value = pet.name;
+        openId = pet.id;
+        shown = PAGE;
+        renderList();
+        ui.list.querySelector('[aria-expanded="true"]')?.scrollIntoView({ block: "center" });
+      });
+      item.append(button);
+      return item;
+    }));
+    if (focus >= 0) ui.worthList.children[focus]?.firstChild.focus({ preventScroll: true });
   }
 
   function fillFilters() {
@@ -218,6 +257,7 @@ export function createPetCollection({ api, getLanguage, showToast }) {
       fillFilters();
       renderStatus();
       renderSummary();
+      renderWorth();
       renderList();
       ui.source.textContent = tr("Katalog: {name}, {license}, Stand {date}. Spieldaten © NCSOFT.", { name: next.source.name, license: next.source.license, date: next.source.date });
     } finally {
@@ -238,6 +278,7 @@ export function createPetCollection({ api, getLanguage, showToast }) {
   for (const [key, id] of Object.entries(checks)) byId(id).addEventListener("change", (event) => { void save({ [key]: event.target.checked }); });
   byId("pet-radar-sort").addEventListener("change", (event) => { void save({ sort: event.target.value }); });
   for (const input of [ui.search, ui.genus, ui.level, ui.region, ui.sort]) input.addEventListener("input", () => { shown = PAGE; if (data) renderList(); });
+  ui.worthMap.addEventListener("change", () => { worthMap = Number(ui.worthMap.value); renderWorth(); });
   ui.more.addEventListener("click", () => { shown += PAGE; renderList(); });
   byId("pet-session-reset").addEventListener("click", () => { void api.resetPetSession(); });
   document.addEventListener("visibilitychange", () => { void refresh(); });

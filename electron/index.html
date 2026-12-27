@@ -231,6 +231,11 @@
           </header>
           <div id="pet-summary" class="pet-summary" data-no-translate="true" hidden></div>
           <div id="pet-session" class="pet-session"><div><strong>Farming-Session</strong><p data-no-translate="true"></p><small data-no-translate="true"></small></div><button id="pet-session-reset" class="secondary-button" type="button">Session neu starten</button></div>
+          <section id="pet-worth" class="pet-worth" data-no-translate="true" aria-labelledby="pet-worth-title" hidden>
+            <div class="pet-worth-head"><h4 id="pet-worth-title"></h4><label for="pet-worth-map"><span></span><select id="pet-worth-map"></select></label></div>
+            <p></p>
+            <ol id="pet-worth-list"></ol>
+          </section>
           <details class="pet-settings">
             <summary>Pet-Radar anpassen</summary>
             <div class="pet-settings-grid">
@@ -248,6 +253,7 @@
                 <label class="toggle-row"><span>Vollständig entwickelte Pets ausblenden</span><input id="pet-hide-complete" type="checkbox"></label>
                 <label class="toggle-row"><span>Weitere Pets des Gebiets im Radar anzeigen</span><input id="pet-show-area" type="checkbox"></label>
                 <label class="toggle-row"><span>Pet-Bilder von NCSOFT laden</span><input id="pet-pictures" type="checkbox"></label>
+                <label class="toggle-row"><span>Alarm, wenn ein Favorit in der Nähe ist</span><input id="pet-near-alert" type="checkbox"></label>
                 <label class="toggle-row"><span>Bei Stufenaufstiegen benachrichtigen</span><input id="pet-notify" type="checkbox"></label>
                 <label for="pet-radar-sort"><span>Radar sortieren nach</span><select id="pet-radar-sort"><option value="distance">Entfernung</option><option value="progress">Fortschritt</option><option value="missing">Wenigste fehlende Seelen</option></select></label>
               </div>

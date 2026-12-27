@@ -1,4 +1,13 @@
 # Änderungsprotokoll
+## 2.1.1 – Farmhilfe, Favoriten-Alarm und voller Verlauf
+
+- „Was lohnt sich jetzt?“ in der Pet-Sammlung: je Gebiet die Pets, die am schnellsten fertig sind (fehlende Seelen im Verhältnis zu den Spawns). Startet mit dem zuletzt besuchten Gebiet.
+- Favoriten-Alarm: Ton und Hinweis im Pet-Radar, sobald ein Monster eines unfertigen Favoriten in der Nähe ist. Beachtet Lautstärke, „Nicht stören“ und Ruhezeiten, abschaltbar.
+- Der Verlauf endet nicht mehr nach 365 Einträgen. Die letzten 30 Tage bleiben vollständig, ältere Tage behalten ihren letzten Stand und jede Ausrüstungsänderung.
+- `settings.json` ist deutlich kleiner (im Test 8 MB → 0,24 MB), Speichern geht entsprechend schneller. Die bisherige Datei bleibt einmalig als `settings.vor-2.1.1.json` erhalten.
+- Pet-Bereich, DPS-Meter-Schalter, Seelenbindung und Profilverlauf in allen neun Sprachen.
+- Die lokalen Versionshinweise stehen in [release-notes/v2.1.1.md](release-notes/v2.1.1.md).
+
 ## 2.1.0 – Pet-Radar, Pet-Sammlung und sichere Profile
 
 - Pet-Radar als eigenes Overlay: Fortschritt, fehlende Seelen und passende Monster mit Entfernung und Richtung. Größe, Schrift, Deckkraft, Fixierung und Klickdurchlass sind einstellbar.

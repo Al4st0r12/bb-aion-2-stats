@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { t as translate } from "../electron/i18n.mjs";
 import { createPetService } from "../electron/pet-service.mjs";
 import { createPetPortraits } from "../electron/pet-portraits.mjs";
-import { applyPetEvents, cleanPetSettings, cleanPetStore, cleanSpots, collectionView, createCatalog, learnSpots, locate, petMapView, petState, radarStatus, radarView } from "../electron/pet-tracker.mjs";
+import { applyPetEvents, cleanPetSettings, cleanPetStore, cleanSpots, collectionView, createCatalog, learnSpots, locate, nearAlerts, petMapView, petState, radarStatus, radarView, worthView } from "../electron/pet-tracker.mjs";
 
 const now = 50_000;
 
@@ -152,7 +152,7 @@ test("the collection view counts only pets that take souls", () => {
 });
 
 test("settings stay within their limits and damaged ones fall back", () => {
-  assert.deepEqual(cleanPetSettings(null), { enabled: false, opacity: 0.92, fontScale: 100, rowHeight: 58, width: 380, height: 420, locked: false, clickThrough: false, onlyInGame: false, hideComplete: true, sort: "distance", notifyLevelUps: true, showArea: true, pictures: true });
+  assert.deepEqual(cleanPetSettings(null), { enabled: false, opacity: 0.92, fontScale: 100, rowHeight: 58, width: 380, height: 420, locked: false, clickThrough: false, onlyInGame: false, hideComplete: true, sort: "distance", nearAlert: true, notifyLevelUps: true, showArea: true, pictures: true });
   const wild = cleanPetSettings({ opacity: 0, fontScale: 9999, width: "x", sort: "<b>", x: 1.4, y: 2 });
   assert.deepEqual([wild.opacity, wild.fontScale, wild.width, wild.sort, wild.x], [0.3, 150, 380, "distance", 1]);
 });
@@ -310,4 +310,41 @@ test("running alone, the monsters coming and going keep the place up to date", (
   }
   errors.sort((a, b) => a - b);
   assert.ok(errors[errors.length >> 1] < 20 && errors[Math.floor(errors.length * 0.95)] < 40, errors[errors.length >> 1] + " / " + errors[Math.floor(errors.length * 0.95)]);
+});
+
+test("what is worth it: fewest missing souls per spawn first, finished pets left out", () => {
+  const store = fresh();
+  feed(store, [list(1, A, catalog.collectable.map((p) => [p.id, 1]), [])]);
+  const collection = store.collections[0];
+  const before = worthView({ catalog, collection, language: "de" });
+  assert.equal(before.length, 4, "the four open regions");
+  for (const map of before) {
+    assert.ok(map.name && map.pets.length <= 12 && map.pets.length > 0);
+    map.pets.forEach((pet, i) => {
+      assert.ok(pet.spawns > 0 && pet.monster && pet.name && pet.toMax === 100);
+      if (i) assert.ok(pet.rounds >= map.pets[i - 1].rounds);
+    });
+  }
+  const first = before[0].pets[0];
+  collection.levels[first.id] = 3;
+  const next = worthView({ catalog, collection, language: "de" });
+  assert.ok(next.every((m) => m.pets.every((p) => p.id !== first.id)));
+  const last = next[0].pets.at(-1);
+  collection.levels[last.id] = 2; collection.points[last.id] = 74;
+  assert.equal(worthView({ catalog, collection, language: "de" })[0].pets[0].id, last.id, "one soul left goes to the top");
+  assert.deepEqual(worthView({ catalog, collection: null, language: "de" }), []);
+});
+
+test("a favourite nearby is announced once, and again only after it was away", () => {
+  const row = { id: 1, name: "Karpi", favourite: true, near: true, state: "partial", monsters: [{ name: "Karpfen" }], distance: 12, direction: "NO" };
+  const seen = new Map();
+  const at = (minutes, more) => nearAlerts({ position: "exact", rows: [{ ...row, ...more }] }, seen, minutes * 60_000);
+  assert.deepEqual(at(0), [{ kind: "near", pet: 1, name: "Karpi", monster: "Karpfen", distance: 12, direction: "NO", estimated: false }]);
+  assert.equal(at(1).length, 0);
+  assert.equal(at(2, { near: false }).length, 0);
+  assert.equal(at(3).length, 0, "only out of sight for a moment");
+  for (let m = 4; m < 20; m += 1) assert.equal(at(m).length, 0, "stays quiet while it is there");
+  assert.equal(at(25).length, 1);
+  assert.equal(at(60, { favourite: false }).length, 0);
+  assert.equal(at(60, { state: "complete" }).length, 0);
 });

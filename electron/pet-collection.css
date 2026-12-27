@@ -33,3 +33,13 @@
 .pet-details h5{margin:0 0 3px;font-size:12px}.pet-details ul{max-height:190px;margin:0;padding-left:17px;overflow:auto}.pet-details li+li{margin-top:4px}.pet-details p{margin:5px 0 0}
 #pet-more{display:block;min-height:36px;margin:14px auto 0;padding:0 18px;font-size:11px}#pet-more[hidden]{display:none}
 @media(max-width:1250px){.pet-filters{grid-template-columns:repeat(3,1fr)}}
+.pet-worth{padding:14px 0 16px;border-bottom:1px solid rgba(138,172,196,.14)}
+.pet-worth-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.pet-worth-head h4{margin:0;font-size:14px}
+.pet-worth-head label{display:flex;white-space:nowrap;align-items:center;gap:9px;color:var(--muted);font-size:11px}.pet-worth-head select{min-height:32px}
+.pet-worth>p{margin:3px 0 10px;color:var(--muted);font-size:11px}
+.pet-worth ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:7px;margin:0;padding:0;list-style:none}
+.pet-worth li button{display:grid;width:100%;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 10px;border:1px solid rgba(138,172,196,.16);border-radius:9px;background:rgba(9,24,39,.55);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pet-worth li button:hover{border-color:rgba(131,227,242,.5)}.pet-worth li button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.pet-worth .pet-portrait{width:42px;height:42px}
+.pet-worth strong,.pet-worth small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pet-worth strong{font-size:12px}.pet-worth small{margin-top:2px;color:var(--muted);font-size:10.5px}
+.pet-worth-facts{text-align:right}.pet-worth-facts b{color:var(--gold);font-size:12px;font-variant-numeric:tabular-nums}

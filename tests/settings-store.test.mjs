@@ -132,3 +132,25 @@ test("daily copies are limited to seven", async (t) => {
   assert.equal(names.length, 7);
   assert.equal(names.at(-1), "settings-2026-12-10.json");
 });
+
+test("a new form on disk: the old file is kept once, and the new one reads back", async (t) => {
+  const { folder, open, saved } = await setup(t, { ...two, note: "alt" });
+  const options = { encode: (s) => ({ ...s, form: 2 }), keepBefore: (s) => s.form === 2 ? null : "vorher" };
+  const store = open(options);
+  await store.mutate((s) => { s.note = "neu"; return s; });
+  assert.equal((await saved()).form, 2);
+  const kept = JSON.parse(await readFile(join(folder, "settings.vorher.json"), "utf8"));
+  assert.equal(kept.note, "alt");
+  const again = open(options);
+  assert.equal((await again.read()).note, "neu");
+  assert.equal(JSON.parse(await readFile(join(folder, "settings.vorher.json"), "utf8")).note, "alt", "never overwritten");
+});
+
+test("without that copy the old form stays", async (t) => {
+  const { folder, open, saved } = await setup(t, two);
+  const store = open({ encode: (s) => ({ ...s, form: 2 }), keepBefore: () => "fehlt/ordner" });
+  await store.mutate((s) => { s.note = "neu"; return s; });
+  assert.equal((await saved()).form, undefined);
+  assert.equal((await saved()).note, "neu");
+  assert.ok((await readdir(folder)).includes("settings.json"));
+});

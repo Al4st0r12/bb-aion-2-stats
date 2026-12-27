@@ -1,4 +1,5 @@
 import { copyFile, mkdir, readFile, readdir, unlink } from "node:fs/promises";
+import { constants } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { writeFileAtomically } from "./atomic-file.mjs";
 
@@ -39,6 +40,8 @@ export function createSettingsStore(options) {
   const read = options.readFile || readFile;
   const write = options.write || writeFileAtomically;
   const isValid = options.isValid || isValidSettings;
+  // How the state is written; clean() must read that form and the old one.
+  let encode = options.encode || null;
   const essential = options.essential || function() { return ""; };
   const folder = dirname(target);
   const stem = basename(target, ".json");
@@ -108,6 +111,13 @@ export function createSettingsStore(options) {
     const main = await inspect(target);
     if (main.state === "unreadable") throw new SettingsUnavailableError(main.error);
     if (main.state === "valid") {
+      // An older program can't read a new form: the last file it wrote is
+      // kept for good, and without that copy nothing is changed over.
+      const keep = options.keepBefore?.(main.value);
+      if (keep) {
+        try { await copyFile(target, join(folder, stem + "." + keep + ".json"), constants.COPYFILE_EXCL); }
+        catch (error) { if (error?.code !== "EEXIST") encode = null; }
+      }
       current = clean(main.value);
       currentText = main.text;
       // Backups are a safety net: a failure here must not block the program.
@@ -141,7 +151,7 @@ export function createSettingsStore(options) {
   }
 
   async function persist(next) {
-    const text = JSON.stringify(next, null, 2);
+    const text = encode ? JSON.stringify(encode(next)) : JSON.stringify(next, null, 2);
     if (text === currentText) return;
     if (currentText !== null && now() - lastBackupAt >= BACKUP_INTERVAL_MS) {
       await backUp(currentText);

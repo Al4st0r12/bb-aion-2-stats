@@ -2,7 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { writeFileAtomically } from "./atomic-file.mjs";
 import { createSettingsStore } from "./settings-store.mjs";
-import { activeCollection, applyPetEvents, cleanPetStore, cleanSpots, collectionView, createCatalog, emptySession, learnSpots, MAX_LEVEL, petMapView, radarView } from "./pet-tracker.mjs";
+import { activeCollection, applyPetEvents, cleanPetStore, cleanSpots, collectionView, createCatalog, emptySession, learnSpots, MAX_LEVEL, nearAlerts, petMapView, radarView } from "./pet-tracker.mjs";
 
 // Connects the pet tracker to the DPS meter through three small files in the
 // program's own data folder (see dps-engine/src-tauri/src/pet_bridge.rs), and
@@ -33,14 +33,18 @@ export async function createPetService(options) {
   // Size of the map pictures in assets/maps.
   const pictures = options.mapsPath ? JSON.parse(await readFile(options.mapsPath, "utf8")) : {};
   // Where you have seen pet monsters. Can be lost without harm.
-  const spots = cleanSpots((await readJson(paths.spots))?.spots, catalog);
+  const known = await readJson(paths.spots);
+  const spots = cleanSpots(known?.spots, catalog);
+  // The open region you were in last: what the "worth it" list starts with.
+  let here = pictures[known?.here] ? Number(known.here) : null;
+  const alerted = new Map();
   let spotsChanged = false;
   let spotsSavedAt = 0;
   async function saveSpots() {
     if (!spotsChanged) return;
     spotsChanged = false;
     spotsSavedAt = now();
-    await writeFileAtomically(paths.spots, JSON.stringify({ format: 1, spots })).catch((error) => console.error("Pet places:", error));
+    await writeFileAtomically(paths.spots, JSON.stringify({ format: 1, here, spots })).catch((error) => console.error("Pet places:", error));
   }
   const store = createSettingsStore({
     path: join(folder, "pet-collection.json"), clean: cleanPetStore, now,
@@ -65,6 +69,7 @@ export async function createPetService(options) {
   async function publish(force = false) {
     if (!enabled || stopped) return;
     const next = await view();
+    if ((await getSettings()).petTracker.nearAlert) for (const alert of nearAlerts(next, alerted, now())) onNotice?.(alert);
     const text = JSON.stringify(next);
     if (!force && text === lastView) return;
     lastView = text;
@@ -108,6 +113,8 @@ export async function createPetService(options) {
         const next = stamp ? await readJson(paths.live) : null;
         if (next || !stamp) { live = next; liveStamp = stamp; }
         if (next && learnSpots(spots, next, catalog)) spotsChanged = true;
+        const map = next?.around?.map;
+        if (pictures[map] && map !== here) { here = map; spotsChanged = true; onChange?.(); }
       }
       if (now() - spotsSavedAt >= SPOTS_SAVE_MS) await saveSpots();
       await publish();
@@ -151,7 +158,7 @@ export async function createPetService(options) {
     async collection() {
       const settings = await getSettings();
       // The tab also works with the radar off: then without who is playing.
-      return collectionView({ catalog, store: await store.peek(), live: enabled ? live : null, language: settings.language, now: now(), enabled });
+      return collectionView({ catalog, store: await store.peek(), live: enabled ? live : null, language: settings.language, now: now(), enabled, here });
     },
     async map(id) {
       const settings = await getSettings();

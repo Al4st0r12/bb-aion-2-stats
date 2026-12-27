@@ -81,6 +81,7 @@ export function cleanPetSettings(input) {
     sort: ["distance", "progress", "missing"].includes(input?.sort) ? input.sort : "distance",
     notifyLevelUps: input?.notifyLevelUps !== false,
     showArea: input?.showArea !== false,
+    nearAlert: input?.nearAlert !== false,
     pictures: input?.pictures !== false,
     ...point
   };
@@ -430,6 +431,54 @@ export function radarView({ catalog, store, live, settings, language, now, spots
   };
 }
 
+/**
+ * Favourites whose monsters have just come into view. `seen` remembers, per
+ * pet, when its monsters were last there: one that is only out of sight for a
+ * moment is not announced again.
+ */
+const ALERT_AGAIN_MS = 3 * 60_000;
+export function nearAlerts(view, seen, now) {
+  const alerts = [];
+  for (const row of view.rows) {
+    if (!row.favourite || !row.near || row.state === "complete") continue;
+    if (now - (seen.get(row.id) ?? -Infinity) > ALERT_AGAIN_MS) {
+      alerts.push({ kind: "near", pet: row.id, name: row.name, monster: row.monsters[0]?.name || "", distance: row.distance, direction: row.direction, estimated: view.position !== "exact" });
+    }
+    seen.set(row.id, now);
+  }
+  return alerts;
+}
+
+/**
+ * What is quickest to finish, per open region: the souls still missing over
+ * the spawns of the monster that has the most of them there. Every one of
+ * these monsters drops souls for sure (chance 100 %), but the game does not
+ * say how many, so this is an order, not a time.
+ */
+export function worthView({ catalog, collection, language, rows = 12 }) {
+  if (!collection) return [];
+  const maps = new Map();
+  for (const pet of catalog.collectable) {
+    const state = petState(collection, pet.id);
+    if (state.state === "complete") continue;
+    const best = new Map();
+    for (const drop of pet.drops) {
+      if (drop.at && drop.spawns && drop.spawns > (best.get(drop.map)?.spawns || 0)) best.set(drop.map, drop);
+    }
+    for (const [map, drop] of best) {
+      if (!maps.has(map)) maps.set(map, []);
+      maps.get(map).push({
+        id: pet.id, name: catalog.petName(pet, language), genus: pet.genus, ...state, monster: catalog.text(drop.name, language), monsterLevel: drop.level,
+        zone: catalog.text(drop.zones[0], language), spawns: drop.spawns, rounds: state.toMax / drop.spawns, favourite: collection.favourites.includes(pet.id)
+      });
+    }
+  }
+  return [...maps].map(([id, list]) => ({
+    id, name: catalog.mapName(id, language), open: list.length,
+    pets: list.sort((a, b) => a.rounds - b.rounds || a.toMax - b.toMax || a.id - b.id).slice(0, rows)
+  })).sort((a, b) => b.open - a.open || a.id - b.id);
+}
+
 /** The map of one pet: per region the places its monsters are known to spawn at, and you. */
 export function petMapView({ catalog, live, language, now, id, spots, pictures }) {
   const pet = catalog.byId.get(id);
@@ -454,7 +503,7 @@ export function petMapView({ catalog, live, language, now, id, spots, pictures }
   return { id: pet.id, name: catalog.petName(pet, language), genus: pet.genus, genusName: catalog.genusName(pet.genus, language), maps, chests: pet.chests.length };
 }
 
-export function collectionView({ catalog, store, live, language, now, enabled }) {
+export function collectionView({ catalog, store, live, language, now, enabled, here }) {
   const fresh = live && Math.abs(now - whole(live.at, 1e14)) <= LIVE_MAX_AGE_MS;
   const collection = activeCollection(store, fresh && live.who ? live : null);
   const pets = catalog.data.pets.filter((pet) => !pet.unreleased || (collection?.levels[pet.id] || 0) > 0).map((pet) => ({
@@ -489,6 +538,7 @@ export function collectionView({ catalog, store, live, language, now, enabled })
       top: Object.entries(session.souls).sort((a, b) => b[1] - a[1]).slice(0, 5)
         .map(([id, count]) => ({ id: Number(id), name: catalog.byId.has(Number(id)) ? catalog.petName(catalog.byId.get(Number(id)), language) : "#" + id, count }))
     },
+    worth: worthView({ catalog, collection, language }), here: here || null,
     source: catalog.data.source
   };
 }

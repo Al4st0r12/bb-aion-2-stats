@@ -161,12 +161,40 @@ for (const name of ["pointerup", "pointercancel"]) document.addEventListener(nam
 api.onPetView((value) => { view = value; if (pressed) waiting = true; else render(); });
 api.onPetSettings(applySettings);
 api.onLanguageChanged(applyLanguage);
+// Three rising notes, unlike the event sounds.
+let audio = null;
+function chime(volume) {
+  if (!(volume > 0)) return;
+  audio ??= new AudioContext();
+  const start = audio.currentTime + 0.02;
+  [784, 988, 1319].forEach((frequency, index) => {
+    const tone = audio.createOscillator();
+    const gain = audio.createGain();
+    const at = start + index * 0.13;
+    tone.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.01, volume / 100 * 0.35), at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.4);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(at);
+    tone.stop(at + 0.45);
+  });
+}
+function noticeText(notice) {
+  if (notice.kind === "near") {
+    const where = notice.distance === null ? "" : " · " + (notice.estimated ? "≈ " : "") + notice.distance + " m" + (notice.direction ? " " + t(language, notice.direction) : "");
+    return t(language, "{name} ist in der Nähe: {monster}", { name: notice.name, monster: notice.monster }) + where;
+  }
+  return t(language, notice.level === 1 ? "{name} freigeschaltet" : notice.complete ? "{name} hat die höchste Stufe erreicht" : "{name} ist jetzt Stufe {level}", { name: notice.name, level: notice.level });
+}
 api.onPetNotice((notice) => {
   const box = document.getElementById("radar-notice");
-  box.textContent = t(language, notice.level === 1 ? "{name} freigeschaltet" : notice.complete ? "{name} hat die höchste Stufe erreicht" : "{name} ist jetzt Stufe {level}", { name: notice.name, level: notice.level });
+  box.textContent = noticeText(notice);
+  box.dataset.kind = notice.kind || "level";
   box.hidden = false;
+  if (notice.kind === "near") chime(notice.volume);
   clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => { box.hidden = true; }, 6000);
+  noticeTimer = setTimeout(() => { box.hidden = true; }, notice.kind === "near" ? 10_000 : 6_000);
 });
 const initial = await api.loadPetRadar();
 if (initial) {

@@ -1,4 +1,5 @@
 import { translations } from "./translations.mjs";
+import { petTranslations } from "./pet-translations.mjs";
 
 const english = {
   // Pet tracker
@@ -7,6 +8,12 @@ const english = {
   "Pet-Radar": "Pet radar",
   "Pet-Sammlung": "Pet collection",
   "Pet-Radar anzeigen": "Show pet radar",
+  "Was lohnt sich jetzt?": "What is worth it now?",
+  "Am schnellsten fertig: wenige fehlende Seelen, viele Spawns.": "Quickest to finish: few souls missing, many spawns.",
+  "noch {count} Seele": "{count} soul left",
+  "noch {count} Seelen": "{count} souls left",
+  "Alarm, wenn ein Favorit in der Nähe ist": "Alert when a favorite is nearby",
+  "{name} ist in der Nähe: {monster}": "{name} is nearby: {monster}",
   "Weitere Pets des Gebiets im Radar anzeigen": "Show more pets of the area in the radar",
   "Pet-Bilder von NCSOFT laden": "Load pet pictures from NCSOFT",
   "Weitere Pets in diesem Gebiet ({count})": "More pets in this area ({count})",
@@ -1229,6 +1236,8 @@ const meterLabels = {
   }
 };
 for (const [lang, labels] of Object.entries(meterLabels)) Object.assign(dictionaries[lang], labels);
+// Fills gaps only: what a language already says stays.
+for (const [lang, texts] of Object.entries(petTranslations)) dictionaries[lang] = { ...texts, ...dictionaries[lang] };
 const templateKeys = [...new Set(Object.values(dictionaries).flatMap(Object.keys))]
   .filter(source => source.includes("{"))
   .sort((left, right) => right.length - left.length);

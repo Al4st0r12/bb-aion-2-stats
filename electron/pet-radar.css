@@ -45,3 +45,4 @@ li[data-state=complete] .bar i{background:var(--green)}
 body.through button:not(.body,.area-head){visibility:hidden}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 @media(max-width:340px){.tag{display:none}}
+.notice[data-kind=near]{color:var(--gold);font-weight:700}

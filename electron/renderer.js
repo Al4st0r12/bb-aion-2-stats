@@ -1059,7 +1059,10 @@ function renderHistoryChart(history) {
   const cutoff = historyRange === "all" ? 0 : Date.now() - Number(historyRange) * 24 * 60 * 60 * 1000;
   const values = history.filter(function(snapshot) {
     return Number.isFinite(snapshot[metric]) && Number.isFinite(snapshot.at) && snapshot.at >= cutoff;
-  }).slice(-365);
+  }).filter(function(_snapshot, index, all) {
+    // At most 365 points, spread over the whole range.
+    return all.length <= 365 || index === all.length - 1 || Math.floor(index * 364 / all.length) !== Math.floor((index - 1) * 364 / all.length);
+  });
   const rangeLabel = historyRange === "all" ? "gesamter Verlauf" : "letzte " + historyRange + " Tage";
   document.getElementById("history-chart-count").textContent = values.length + (values.length === 1 ? " Stand · " : " Stände · ") + rangeLabel;
   svg.replaceChildren();
