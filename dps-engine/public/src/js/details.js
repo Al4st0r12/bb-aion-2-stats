@@ -94,6 +94,35 @@ const createDetailsUI = ({
   const phaseTrack = detailsPanel?.querySelector?.(".detailsPhaseTrack");
   const phaseEmpty = detailsPanel?.querySelector?.(".detailsPhaseEmpty");
   const htmlReportButton = detailsPanel?.querySelector?.(".detailsHtmlReportBtn");
+  const htmlReportAnonButton = detailsPanel?.querySelector?.(".detailsHtmlReportAnonBtn");
+  let encounterAbnormalNames = null;
+  let encounterAbnormalLanguage = "";
+  let encounterAbnormalLoad = null;
+
+  const loadEncounterAbnormalNames = () => {
+    const language = window.i18n?.getLanguage?.() || "en";
+    if (encounterAbnormalNames && encounterAbnormalLanguage === language) return Promise.resolve(encounterAbnormalNames);
+    if (encounterAbnormalLoad && encounterAbnormalLanguage === language) return encounterAbnormalLoad;
+    encounterAbnormalLanguage = language;
+    encounterAbnormalLoad = Promise.resolve(window.i18n?.loadAbnormalNames?.())
+      .then((loaded) => {
+        encounterAbnormalNames = loaded?.names || {};
+        return encounterAbnormalNames;
+      })
+      .catch(() => {
+        encounterAbnormalNames = {};
+        return encounterAbnormalNames;
+      })
+      .finally(() => { encounterAbnormalLoad = null; });
+    return encounterAbnormalLoad;
+  };
+
+  const encounterBuffName = (track) => {
+    const id = Number(track?.id) || 0;
+    const name = encounterAbnormalNames?.[String(id)];
+    const skillName = Number(track?.skill) > 0 ? window.i18n?.getSkillName?.(Number(track.skill), "") : "";
+    return typeof name === "string" && name.trim() ? name : skillName || `#${id}`;
+  };
 
   const syncSupportSummary = () => {
     if (!supportTable) return;
@@ -181,9 +210,15 @@ const createDetailsUI = ({
   };
 
   const htmlEscape = (value) => String(value ?? "").replace(/[&<>\"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
-  const buildFightReportHtml = (record) => {
+  const buildFightReportHtml = async (record, anonymize = false) => {
     const actors = Array.isArray(record?.actors) ? record.actors : [];
     const details = record?.details || {};
+    const language = window.i18n?.getLanguage?.() || "de";
+    let abnormalNames = {};
+    try {
+      const loaded = await window.i18n?.loadAbnormalNames?.();
+      abnormalNames = loaded?.names || {};
+    } catch { /* An id fallback is still useful in an offline/older data package. */ }
     const byActor = new Map();
     for (const skill of Array.isArray(details.skills) ? details.skills : []) {
       const id = Number(skill.actorId);
@@ -197,12 +232,21 @@ const createDetailsUI = ({
     const deaths = Array.isArray(details.deaths) ? details.deaths : null;
     const duration = Math.max(0, Number(record.durationMs) || 0);
     const total = Math.max(0, Number(record.totalDamage) || 0);
-    const number = (value) => Number.isFinite(Number(value)) ? new Intl.NumberFormat(window.i18n?.getLanguage?.() || "de").format(Math.round(Number(value))) : "—";
+    const number = (value) => Number.isFinite(Number(value)) ? new Intl.NumberFormat(language).format(Math.round(Number(value))) : "—";
     const time = (ms) => {
       const totalSeconds = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
       return `${String(Math.floor(totalSeconds / 60)).padStart(2, "0")}:${String(totalSeconds % 60).padStart(2, "0")}`;
     };
-    const identity = (actor) => Number(actor.actorId) === Number(record.localActorId) ? `${actor.nickname || ""} · ${labelText("details.supportYou", "You")}` : (actor.nickname || `#${actor.actorId}`);
+    const anonymizedNames = new Map([...actors]
+      .sort((a, b) => Number(a.actorId) - Number(b.actorId))
+      .map((actor, index) => [Number(actor.actorId), `${labelText("details.reportAnonymousPlayer", "Player")} ${index + 1}`]));
+    const identity = (actor) => anonymize
+      ? anonymizedNames.get(Number(actor.actorId)) || labelText("details.reportAnonymousPlayer", "Player")
+      : Number(actor.actorId) === Number(record.localActorId)
+        ? `${actor.nickname || ""} · ${labelText("details.supportYou", "You")}`
+        : (actor.nickname || `#${actor.actorId}`);
+    const contributionRows = window.bbFightReportAnalysis?.damageContributions?.(details, actors) || [];
+    const contributionByActor = new Map(contributionRows.map((row) => [Number(row.actorId), row]));
     const actorRows = [...actors].sort((a, b) => (byActor.get(Number(b.actorId)) || 0) - (byActor.get(Number(a.actorId)) || 0)).map((actor) => {
       const id = Number(actor.actorId);
       const damage = byActor.get(id);
@@ -214,7 +258,44 @@ const createDetailsUI = ({
       return `<tr><td>${htmlEscape(identity(actor))}</td><td>${damage === undefined ? "—" : number(damage)}</td><td>${rate === null ? "—" : number(rate)}</td><td>${heal === undefined ? "—" : number(heal)}</td><td>${supportRate === null ? "—" : number(supportRate)}</td><td>${Number(actor.damageReceived) > 0 ? number(actor.damageReceived) : "—"}</td><td>${deathCount === null ? "—" : deathCount}</td><td>${received ? number(Number(received.shieldBlock || 0) + Number(received.perfectBlock || 0)) : "—"}</td><td>${received ? number(Number(received.parry || 0) + Number(received.perfectParry || 0)) : "—"}</td></tr>`;
     }).join("");
     const skills = (Array.isArray(details.skills) ? details.skills : []).slice().sort((a, b) => Number(b.dmg || 0) - Number(a.dmg || 0)).slice(0, 10)
-      .map((skill) => `<tr><td>${htmlEscape(skill.name || `Skill ${skill.code || ""}`)}</td><td>${htmlEscape(actors.find((actor) => Number(actor.actorId) === Number(skill.actorId))?.nickname || "—")}</td><td>${number(skill.dmg)}</td><td>${number(skill.time)}</td></tr>`).join("");
+      .map((skill) => `<tr><td>${htmlEscape(skill.name || `Skill ${skill.code || ""}`)}</td><td>${htmlEscape(identity(actors.find((actor) => Number(actor.actorId) === Number(skill.actorId)) || { actorId: skill.actorId }))}</td><td>${number(skill.dmg)}</td><td>${number(skill.time)}</td></tr>`).join("");
+    const contributionBars = contributionRows.map((row) => {
+      const actor = actors.find((item) => Number(item.actorId) === Number(row.actorId)) || { actorId: row.actorId };
+      return `<div class="share-row"><span>${htmlEscape(identity(actor))}</span><div class="share-track"><i style="width:${Math.max(0, Math.min(100, row.sharePct))}%"></i></div><b>${number(row.sharePct)}%</b></div>`;
+    }).join("");
+    const uptimeRows = Array.isArray(record?.buffs)
+      ? (window.bbFightReportAnalysis?.buffUptime?.(record.buffs, actors, duration) || []).map((row) => {
+        const actor = actors.find((item) => Number(item.actorId) === Number(row.actorId)) || { actorId: row.actorId };
+        const track = record.buffs.find((item) => Number(item.on) === Number(row.actorId) && Number(item.id) === Number(row.id));
+        const localizedName = abnormalNames[String(row.id)];
+        const skillName = Number(track?.skill) > 0 ? window.i18n?.getSkillName?.(Number(track.skill), "") : "";
+        const buffName = typeof localizedName === "string" && localizedName.trim() ? localizedName : skillName || `#${row.id}`;
+        return `<tr><td>${htmlEscape(identity(actor))}</td><td>${htmlEscape(buffName)}</td><td>${number(row.uptimeMs / 1000)} s</td><td>${row.percent < 1 ? "&lt;1%" : `${number(row.percent)}%`}</td></tr>`;
+      }).join("")
+      : "";
+    const uptimeContent = !Array.isArray(record?.buffs)
+      ? `<p class="empty">${htmlEscape(labelText("details.reportNoBuffData", "Buff uptime was not recorded for this fight."))}</p>`
+      : uptimeRows || `<p class="empty">${htmlEscape(labelText("details.reportNoBuffs", "No player buffs were recorded for this fight."))}</p>`;
+    const deathContent = !Array.isArray(deaths)
+      ? `<p class="empty">${htmlEscape(labelText("details.reportNoDeathData", "Death timestamps were not recorded for this fight."))}</p>`
+      : deaths.length === 0
+        ? `<p class="empty">${htmlEscape(labelText("details.reportNoDeaths", "No deaths were recorded."))}</p>`
+        : deaths.slice().sort((a, b) => Number(a.tsMs) - Number(b.tsMs)).map((death) => {
+          const actor = actors.find((item) => Number(item.actorId) === Number(death.actorId)) || { actorId: death.actorId };
+          const activeTracks = window.bbFightReportAnalysis?.activeBuffsAt?.(record.buffs, death.actorId, death.tsMs) || [];
+          const activeNames = activeTracks.map((track) => {
+            const name = abnormalNames[String(track.id)];
+            const skillName = Number(track.skill) > 0 ? window.i18n?.getSkillName?.(Number(track.skill), "") : "";
+            return typeof name === "string" && name.trim() ? name : skillName || `#${track.id}`;
+          });
+          const down = death.revivedMs !== null && death.revivedMs !== undefined && Number(death.revivedMs) >= Number(death.tsMs)
+            ? labelText("details.reportDownTime", "Down for {time}").replace("{time}", time(Number(death.revivedMs) - Number(death.tsMs)))
+            : labelText("details.reportStillDown", "Not recorded as revived before the fight ended");
+          const active = activeNames.length ? activeNames.join(", ")
+            : Array.isArray(record?.buffs) ? labelText("details.reportNoActiveBuffs", "No recorded buff was active")
+              : labelText("details.reportBuffDataUnavailable", "Buff data unavailable");
+          return `<tr><td>${htmlEscape(identity(actor))}</td><td>${time(death.tsMs)}</td><td>${htmlEscape(down)}</td><td>${htmlEscape(active)}</td></tr>`;
+        }).join("");
     const stagger = (Array.isArray(record.stagger) ? record.stagger : []).map((window) => {
       const outcome = String(window.result || window.ended || "").toLowerCase().includes("break") ? labelText("details.reportBreak", "Gauge broken") : labelText("details.reportMissed", "Gauge not broken");
       return `<tr><td>${time(window.start)}</td><td>${time(window.end)}</td><td>${htmlEscape(outcome)}</td><td>${number((window.hits || []).reduce((sum, hit) => sum + (Number(hit.value) || 0), 0))}</td></tr>`;
@@ -222,11 +303,14 @@ const createDetailsUI = ({
     const dungeon = Number(record.dungeonId) > 0 ? (window.i18n?.getDungeonLabel?.(Number(record.dungeonId)) || `#${record.dungeonId}`) : labelText("history.openWorld", "Open world");
     const outcome = record.killed === true ? labelText("history.killOne", "Kill") : record.killed === false ? labelText("history.wipe", "Wipe") : labelText("history.unconfirmed", "Unconfirmed");
     const title = record.bossName || `Boss #${record.targetId}`;
-    return `<!doctype html><html lang="${htmlEscape(window.i18n?.getLanguage?.() || "de")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${htmlEscape(title)} · BB-AION 2 Stats</title><style>
-      :root{color-scheme:dark;font-family:Segoe UI,Arial,sans-serif;background:#07111d;color:#e8f4f8}body{max-width:1100px;margin:0 auto;padding:32px 22px;background:radial-gradient(ellipse at 90% 0%,#123146 0,transparent 36%),#07111d}header{border-bottom:1px solid #264153;padding-bottom:18px;margin-bottom:20px}h1{margin:0 0 7px;font-size:26px}header p{margin:3px 0;color:#9eb4c3}.brand{color:#71dced;font-weight:800;letter-spacing:.14em;font-size:11px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.metric,section{border:1px solid #233d50;border-radius:11px;background:#0a1927;padding:14px}.metric span{display:block;color:#89a1b3;font-size:11px}.metric strong{display:block;margin-top:6px;color:#a8e8f2;font-size:20px}section{margin:12px 0}h2{font-size:15px;margin:0 0 12px;color:#edca7d}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px 7px;border-bottom:1px solid #1d3445}th{color:#91a9ba;font-size:10px;text-transform:uppercase;letter-spacing:.06em}td{font-variant-numeric:tabular-nums}footer{margin-top:24px;padding-top:12px;border-top:1px solid #22394a;color:#748ca0;font-size:10px}@media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}section{overflow-x:auto}}
-      </style></head><body><header><div class="brand">BB-AION · LOKALER KAMPFBERICHT</div><h1>${htmlEscape(title)}</h1><p>${htmlEscape(dungeon)} · ${htmlEscape(outcome)} · ${htmlEscape(new Date(Number(record.startTimeMs) || Date.now()).toLocaleString(window.i18n?.getLanguage?.() || "de"))}</p></header>
+    return `<!doctype html><html lang="${htmlEscape(language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${htmlEscape(title)} · BB-AION 2 Stats</title><style>
+      :root{color-scheme:dark;font-family:Segoe UI,Arial,sans-serif;background:#07111d;color:#e8f4f8}body{max-width:1100px;margin:0 auto;padding:32px 22px;background:radial-gradient(ellipse at 90% 0%,#123146 0,transparent 36%),#07111d}header{border-bottom:1px solid #264153;padding-bottom:18px;margin-bottom:20px}h1{margin:0 0 7px;font-size:26px}header p{margin:3px 0;color:#9eb4c3}.brand{color:#71dced;font-weight:800;letter-spacing:.14em;font-size:11px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.metric,section{border:1px solid #233d50;border-radius:11px;background:#0a1927;padding:14px}.metric span{display:block;color:#89a1b3;font-size:11px}.metric strong{display:block;margin-top:6px;color:#a8e8f2;font-size:20px}section{margin:12px 0}h2{font-size:15px;margin:0 0 12px;color:#edca7d}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px 7px;border-bottom:1px solid #1d3445}th{color:#91a9ba;font-size:10px;text-transform:uppercase;letter-spacing:.06em}td{font-variant-numeric:tabular-nums}.share-chart{display:grid;gap:8px}.share-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(100px,3fr) 48px;align-items:center;gap:10px;font-size:11px}.share-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.share-row>b{text-align:right;color:#b9e8ef;font-variant-numeric:tabular-nums}.share-track{height:9px;overflow:hidden;border-radius:9px;background:#142b3b}.share-track>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2385a0,#77dced);box-shadow:0 0 8px #48b8cd55}.empty{margin:0;color:#93a9b8;font-size:12px}.muted{margin:8px 0 0;color:#8298a9;font-size:10px}footer{margin-top:24px;padding-top:12px;border-top:1px solid #22394a;color:#748ca0;font-size:10px}@media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}section{overflow-x:auto}.share-row{grid-template-columns:minmax(90px,1fr) minmax(80px,2fr) 42px}}
+      </style></head><body><header><div class="brand">${htmlEscape(labelText("details.reportBrand", "BB-AION · LOCAL FIGHT REPORT"))}</div><h1>${htmlEscape(title)}</h1><p>${htmlEscape(dungeon)} · ${htmlEscape(outcome)} · ${htmlEscape(new Date(Number(record.startTimeMs) || Date.now()).toLocaleString(language))}</p>${anonymize ? `<p class="muted">${htmlEscape(labelText("details.reportAnonymized", "Player names have been anonymized."))}</p>` : ""}</header>
       <div class="metrics"><div class="metric"><span>${htmlEscape(labelText("details.reportDuration", "Fight duration"))}</span><strong>${time(duration)}</strong></div><div class="metric"><span>${htmlEscape(labelText("details.reportDamage", "Recorded damage"))}</span><strong>${number(total)}</strong></div><div class="metric"><span>${htmlEscape(labelText("details.reportDps", "Average party DPS"))}</span><strong>${duration > 0 ? number(total * 1000 / duration) : "—"}</strong></div><div class="metric"><span>${htmlEscape(labelText("details.reportPlayers", "Players recorded"))}</span><strong>${actors.length}</strong></div></div>
-      <section><h2>${htmlEscape(labelText("details.supportView", "Support and player summary"))}</h2><table><thead><tr>${["Player", "Damage", "DPS", "Healing", "HPS", "Taken", "Deaths", "Block", "Parry"].map((x) => `<th>${htmlEscape(x)}</th>`).join("")}</tr></thead><tbody>${actorRows || `<tr><td colspan="9">${htmlEscape(labelText("details.supportNoData", "No locally recorded details for this fight."))}</td></tr>`}</tbody></table></section>
+      <section><h2>${htmlEscape(labelText("details.reportDamageShare", "Recorded damage share"))}</h2>${contributionBars ? `<div class="share-chart">${contributionBars}</div>` : `<p class="empty">${htmlEscape(labelText("details.supportNoData", "No locally recorded details for this fight."))}</p>`}<p class="muted">${htmlEscape(labelText("details.reportDamageShareNote", "Shares use damage attributed to recorded player skills."))}</p></section>
+      <section><h2>${htmlEscape(labelText("details.supportView", "Support and player summary"))}</h2><table><thead><tr>${["details.reportPlayer", "details.reportDamage", "details.reportDps", "details.supportHealing", "details.supportHps", "details.supportTaken", "details.supportDeaths", "details.supportBlock", "details.supportParry"].map((key) => `<th>${htmlEscape(labelText(key, key.split(".").at(-1)))}</th>`).join("")}</tr></thead><tbody>${actorRows || `<tr><td colspan="9">${htmlEscape(labelText("details.supportNoData", "No locally recorded details for this fight."))}</td></tr>`}</tbody></table></section>
+      <section><h2>${htmlEscape(labelText("details.reportBuffUptime", "Recorded buff uptime"))}</h2><table><thead><tr><th>${htmlEscape(labelText("details.reportPlayer", "Player"))}</th><th>${htmlEscape(labelText("details.reportBuff", "Buff"))}</th><th>${htmlEscape(labelText("details.reportUptime", "Active time"))}</th><th>${htmlEscape(labelText("details.reportUptimePercent", "Uptime"))}</th></tr></thead><tbody>${uptimeRows || `<tr><td colspan="4">${uptimeContent}</td></tr>`}</tbody></table></section>
+      <section><h2>${htmlEscape(labelText("details.reportDeaths", "Death timeline"))}</h2><table><thead><tr><th>${htmlEscape(labelText("details.reportPlayer", "Player"))}</th><th>${htmlEscape(labelText("details.reportDeathAt", "Died at"))}</th><th>${htmlEscape(labelText("details.reportRecovery", "Recovery"))}</th><th>${htmlEscape(labelText("details.reportActiveBuffs", "Recorded buffs active at death"))}</th></tr></thead><tbody>${deathContent}</tbody></table></section>
       <section><h2>${htmlEscape(labelText("details.reportTopSkills", "Top damage skills"))}</h2><table><thead><tr><th>${htmlEscape(labelText("details.skills.skill", "Skill"))}</th><th>${htmlEscape(labelText("details.reportPlayer", "Player"))}</th><th>${htmlEscape(labelText("details.skills.dmg", "Damage"))}</th><th>${htmlEscape(labelText("details.skills.hits", "Hits"))}</th></tr></thead><tbody>${skills || `<tr><td colspan="4">—</td></tr>`}</tbody></table></section>
       ${stagger ? `<section><h2>${htmlEscape(labelText("details.reportBossMarkers", "Recorded boss stagger windows"))}</h2><table><thead><tr><th>${htmlEscape(labelText("details.reportStart", "Start"))}</th><th>${htmlEscape(labelText("details.reportEnd", "End"))}</th><th>${htmlEscape(labelText("details.reportResult", "Result"))}</th><th>${htmlEscape(labelText("details.stagger.title", "Stagger"))}</th></tr></thead><tbody>${stagger}</tbody></table></section>` : ""}
       <footer>${htmlEscape(labelText("details.reportLocalDisclaimer", "Generated from data already saved on this PC. Nothing was uploaded."))}</footer></body></html>`;
@@ -3537,6 +3621,15 @@ const createDetailsUI = ({
     set("deathCount", summary.deathCount === null ? "—" : formatCount(summary.deathCount));
 
     if (!encounterDeathRows) return;
+    if (Array.isArray(historyRecord?.buffs) && historyRecord.buffs.length
+      && (!encounterAbnormalNames || encounterAbnormalLanguage !== (window.i18n?.getLanguage?.() || "en"))) {
+      const requestSeq = openSeq;
+      loadEncounterAbnormalNames().then(() => {
+        if (requestSeq === openSeq && detailsPanel?.classList?.contains?.("open")) {
+          renderFightOverview(lastUnfilteredDetails || lastDetails || details);
+        }
+      });
+    }
     encounterDeathRows.replaceChildren();
     if (!summary.deathsKnown) {
       const note = document.createElement("p");
@@ -3568,6 +3661,21 @@ const createDetailsUI = ({
           down.textContent = labelText("details.encounter.stillDown", "Still down at fight end");
         }
         row.append(name, at, down);
+        const activeBuffs = window.bbFightReportAnalysis?.activeBuffsAt?.(historyRecord?.buffs, death.actorId, death.tsMs) || [];
+        if (activeBuffs.length) {
+          const buffList = document.createElement("div");
+          buffList.className = "detailsEncounterDeathBuffs";
+          const label = document.createElement("span");
+          label.textContent = `${labelText("details.reportActiveBuffs", "Recorded buffs active at death")}:`;
+          buffList.appendChild(label);
+          for (const track of activeBuffs) {
+            const badge = document.createElement("span");
+            badge.className = "detailsEncounterDeathBuff";
+            badge.textContent = encounterBuffName(track);
+            buffList.appendChild(badge);
+          }
+          row.appendChild(buffList);
+        }
         encounterDeathRows.appendChild(row);
       }
     }
@@ -4136,6 +4244,7 @@ const createDetailsUI = ({
     lastUnfilteredDetails = null;
     if (typeof resetFightOverview === "function") resetFightOverview();
     if (htmlReportButton) htmlReportButton.hidden = true;
+    if (htmlReportAnonButton) htmlReportAnonButton.hidden = true;
     if (supportSummary) supportSummary.hidden = true;
     supportButton?.classList?.remove?.("isActive");
     // A live fight: no comparison (it needs a saved fight's rows).
@@ -4241,6 +4350,7 @@ const createDetailsUI = ({
     }
     detailsPanel.classList.remove("open");
     if (htmlReportButton) htmlReportButton.hidden = true;
+    if (htmlReportAnonButton) htmlReportAnonButton.hidden = true;
     if (supportSummary) supportSummary.hidden = true;
     supportButton?.classList?.remove?.("isActive");
     historyRecord = null;
@@ -4268,6 +4378,7 @@ const createDetailsUI = ({
     detailsMode = "dmg";
     historyRecord = record;
     if (htmlReportButton) htmlReportButton.hidden = false;
+    if (htmlReportAnonButton) htmlReportAnonButton.hidden = false;
     if (supportSummary) supportSummary.hidden = true;
     supportButton?.classList?.remove?.("isActive");
     fightCompare?.reset();
@@ -4423,19 +4534,22 @@ const createDetailsUI = ({
     supportButton.classList.toggle("isActive", open);
     if (open) syncSupportSummary();
   });
-  htmlReportButton?.addEventListener?.("click", async () => {
+  const saveHtmlFightReport = async (anonymize, button) => {
     if (!historyRecord || !window.javaBridge?.saveFightReportHtml) return;
-    htmlReportButton.disabled = true;
+    button.disabled = true;
     const note = detailsPanel?.querySelector?.(".detailsScreenshotNote");
     try {
-      const path = await window.javaBridge.saveFightReportHtml(buildFightReportHtml(historyRecord));
+      const html = await buildFightReportHtml(historyRecord, anonymize);
+      const path = await window.javaBridge.saveFightReportHtml(html);
       if (note) note.textContent = labelText("details.reportSaved", "HTML report saved locally") + (path ? ` · ${path}` : "");
     } catch (error) {
       if (note) note.textContent = labelText("details.reportSaveError", "Could not save the local HTML report") + (error?.message ? ` · ${error.message}` : "");
     } finally {
-      htmlReportButton.disabled = false;
+      button.disabled = false;
     }
-  });
+  };
+  htmlReportButton?.addEventListener?.("click", () => saveHtmlFightReport(false, htmlReportButton));
+  htmlReportAnonButton?.addEventListener?.("click", () => saveHtmlFightReport(true, htmlReportAnonButton));
   const rerenderForMode = () => {
     if (!lastDetails) return;
     const ctx = buildPartyBarStats();

@@ -2,6 +2,8 @@ import { applyStaticTranslations, localeTag, normalizeLanguage, profileLanguage,
 import { isBrawlerClass, localizedClassName, resolveClassIcon, shouldUseProfileImage } from "./aion2-classes.mjs";
 import { evaluateSoulBindingGroup, getSoulBindingRecommendation, soulBindingSource } from "./soul-binding-recommendations.mjs";
 
+import { createPetCollection } from "./pet-collection.js";
+
 const api = window.bbAionStats;
 const form = document.getElementById("profile-form");
 const nameField = document.getElementById("profile-name");
@@ -86,6 +88,18 @@ function applyUiLanguage(value) {
 
 applyUiLanguage("de");
 document.getElementById("app-language").disabled = true;
+
+function showInfoToast(text) {
+  const toast = document.createElement("div");
+  toast.className = "event-toast";
+  const line = document.createElement("strong");
+  line.textContent = text;
+  toast.append(line);
+  toast.dataset.noTranslate = "true";
+  document.getElementById("toast-region").append(toast);
+  setTimeout(function() { toast.classList.add("leaving"); setTimeout(function() { toast.remove(); }, 280); }, 8000);
+}
+const petCollection = createPetCollection({ api: api, getLanguage: function() { return language; }, showToast: showInfoToast });
 
 function selectedProfile() {
   return {
@@ -2391,7 +2405,7 @@ document.getElementById("dps-meter-toggle-button").addEventListener("click", asy
           ? "Der DPS-Meter-Begleiter ist derzeit nur für Windows eingerichtet."
           : shouldRun
             ? "DPS-Meter konnte nicht gestartet werden. Bestätige die Windows-Abfrage oder starte BB-AION als Administrator."
-            : "DPS-Meter konnte nicht gestoppt werden. Bestätige die Windows-Abfrage.";
+            : "DPS-Meter konnte nicht gestoppt werden. Schließe es über sein eigenes Fenster.";
       showActionError(message);
       return;
     }
@@ -2504,6 +2518,7 @@ document.getElementById("equipment-filter-reset").addEventListener("click", func
 });
 
 function refreshLocaleViews() {
+  petCollection.languageChanged();
   renderProfiles();
   const entry = activeEntry();
   if (entry?.stats) renderStats(entry.stats, entry.fetchedAt, true);
@@ -2569,7 +2584,7 @@ document.getElementById("refresh-button").addEventListener("click", function() {
 document.getElementById("history-refresh-button").addEventListener("click", function() { void refreshProfile(false); });
 for (const tab of document.querySelectorAll(".view-tab")) {
   tab.addEventListener("click", function() {
-    const views = { dashboard: "dashboard-view", characters: "characters-view", history: "history-view", compare: "compare-view", workspace: "workspace-view" };
+    const views = { dashboard: "dashboard-view", characters: "characters-view", history: "history-view", compare: "compare-view", workspace: "workspace-view", pets: "pets-view" };
     activeView = views[tab.dataset.view] ? tab.dataset.view : "dashboard";
     for (const button of document.querySelectorAll(".view-tab")) {
       const active = button === tab;
@@ -2581,6 +2596,7 @@ for (const tab of document.querySelectorAll(".view-tab")) {
     if (tab.dataset.view === "characters") renderCharactersOverview();
     if (tab.dataset.view === "compare") renderProfileComparison();
     if (tab.dataset.view === "workspace") renderProfileWorkspace(false);
+    petCollection.setVisible(tab.dataset.view === "pets");
   });
 }
 for (const button of document.querySelectorAll("[data-history-metric]")) {
@@ -3064,6 +3080,14 @@ async function initialize() {
   applyDashboardPreferences(settings.dashboard);
   document.getElementById("app-language").disabled = false;
   activeProfileId = settings.activeProfileId;
+  petCollection.applySettings(settings.petTracker);
+  petCollection.languageChanged();
+  void api.loadSettingsRecovery().then(function(recovery) {
+    if (!recovery) return;
+    showInfoToast(recovery.restored
+      ? t(language, "Die Einstellungsdatei war beschädigt. {count} Profile wurden aus der Sicherung wiederhergestellt.", { count: recovery.profiles })
+      : t(language, "Die Einstellungsdatei war beschädigt und es gab keine Sicherung. Die alte Datei liegt als {file} im Programmdatenordner.", { file: recovery.damagedCopy }));
+  }).catch(console.error);
   renderProfiles();
   loadProfileForm(activeEntry());
   renderUpdateState(await api.loadUpdateState());

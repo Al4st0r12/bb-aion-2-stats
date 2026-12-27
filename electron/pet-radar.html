@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' bb-pet:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>BB-AION 2 Stats · Pet-Radar</title>
+  <link rel="stylesheet" href="typography.css">
+  <link rel="stylesheet" href="pet-emblem.css">
+  <link rel="stylesheet" href="pet-radar.css">
+  <script type="module" src="pet-radar.js"></script>
+</head>
+<body>
+  <main class="radar">
+    <header>
+      <span id="radar-dot" class="dot" data-status="no-meter"></span>
+      <div class="heading"><strong>Pet-Radar</strong><small id="radar-place"></small></div>
+      <button id="radar-lock" type="button" title="Position fixieren" aria-label="Position fixieren" aria-pressed="false">⌖</button>
+      <button id="radar-close" type="button" title="Pet-Radar ausschalten" aria-label="Pet-Radar ausschalten">×</button>
+    </header>
+    <p id="radar-status" class="status" role="status"></p>
+    <div id="radar-scroll">
+      <ul id="radar-list"></ul>
+      <button id="radar-area" class="area-head" type="button" aria-controls="radar-area-list" hidden></button>
+      <ul id="radar-area-list"></ul>
+      <p id="radar-more" class="more" hidden></p>
+    </div>
+    <div id="radar-notice" class="notice" role="status" hidden></div>
+  </main>
+</body>
+</html>

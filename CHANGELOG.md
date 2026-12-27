@@ -1,4 +1,25 @@
 # Änderungsprotokoll
+## 2.1.0 – Pet-Radar, Pet-Sammlung und sichere Profile
+
+- Pet-Radar als eigenes Overlay: Fortschritt, fehlende Seelen und passende Monster mit Entfernung und Richtung. Größe, Schrift, Deckkraft, Fixierung und Klickdurchlass sind einstellbar.
+- Das Radar listet auch die übrigen Pets des Gebiets, sortiert nach ungefährer Entfernung.
+- Klick auf ein Pet öffnet eine Karte mit den echten Gebietskarten von Verteron, Altgard und Reshanta, komplett lokal: rote Punkte für Spawnpunkte, ein blauer Punkt für dich.
+- „DPS-Meter stoppen“ schließt das DPS-Meter ohne Windows-Abfrage.
+- Monster in der Nähe werden wieder erkannt, auch wenn das Spiel das Format der Meldung ändert.
+- Entfernung, Richtung und Karte laufen fortlaufend mit. Zwischen den Positionsmeldungen des Spiels wird geschätzt und so gekennzeichnet.
+- Echte Pet-Porträts, bei Bedarf vom Bildserver von NCSOFT geladen und lokal gespeichert (abschaltbar).
+- Neuer Bereich „Pet-Sammlung“ mit Suche, Filtern, Fundorten, Favoriten, Farmzielen und Farming-Session.
+- Stufen und Seelen stammen ausschließlich aus Daten, die das DPS-Meter ohnehin liest. Unbekannte und ältere Werte sind gekennzeichnet. Sammlungen sind nach Server und Konto getrennt.
+- Profile, Notizen und Ziele: automatische Sicherungen und Wiederherstellung bei beschädigter `settings.json`. Eine gesperrte Datei wird nie überschrieben.
+- Speichervorgänge überschreiben sich nicht mehr gegenseitig. Die Einstellungen werden nicht mehr jede Sekunde neu von der Festplatte gelesen.
+- `npm start` verwendet `bb-aion-2-stats-dps.exe` statt der alten `a2tools-dps-meter.exe`.
+- Reiter ragen unten nicht mehr in den Event-Zeitplan.
+- Die lokalen Versionshinweise stehen in [release-notes/v2.1.0.md](release-notes/v2.1.0.md).
+
+## 2.0.10 – Kampfbericht und Buff-Analyse
+
+- Lokaler Entwicklungsstand, in 2.1.0 enthalten: [release-notes/v2.0.10.md](release-notes/v2.0.10.md).
+
 ## 2.0.9 – Kampfverlauf-Übersicht
 
 - Der Kampfverlauf fasst Kampfdauer, Gruppen-DPS, Gruppen-HPS, erlittenen Schaden und erlittenen DPS übersichtlich zusammen.

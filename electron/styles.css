@@ -187,7 +187,8 @@ footer{display:flex;align-items:center;gap:24px;margin-top:30px;padding:15px 0;b
 .view-profile-label{overflow:hidden;margin-left:auto;padding:0 9px;color:#7f96a8;font-size:9px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
 .content-view{min-width:0}
 .content-view .character-panel{min-height:100%}
-.history-panel{min-width:0;min-height:100%;padding:20px;background:radial-gradient(ellipse at 92% 0%,rgba(71,142,163,.12),transparent 36%),linear-gradient(140deg,rgba(14,29,44,.97),rgba(7,17,29,.95))}
+.profile-content>.history-panel,.profile-content>.content-view{flex:1 0 auto}
+.history-panel{min-width:0;padding:20px;background:radial-gradient(ellipse at 92% 0%,rgba(71,142,163,.12),transparent 36%),linear-gradient(140deg,rgba(14,29,44,.97),rgba(7,17,29,.95))}
 .history-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
 .history-panel-heading h3{margin:5px 0 3px;color:#eef4f7;font-size:21px;letter-spacing:-.03em}
 .history-identity{margin:0;color:#8da4b7;font-size:10px}

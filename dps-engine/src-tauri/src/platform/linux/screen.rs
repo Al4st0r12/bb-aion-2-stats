@@ -214,11 +214,10 @@ pub fn pick_image(_owner: &tauri::WebviewWindow, title: &str) -> Result<Option<P
         filter.add_mime_type("image/png");
         filter.add_mime_type("image/jpeg");
         filter.add_mime_type("image/webp");
-        dialog.add_filter(&filter);
-        let selected = (dialog.run() == gtk::ResponseType::Accept)
+        dialog.add_filter(filter);
+        (dialog.run() == gtk::ResponseType::Accept)
             .then(|| dialog.filename())
-            .flatten();
-        Ok(selected)
+            .flatten()
     })
-    .map_err(|_| "Could not open the image picker.".to_string())
+    .ok_or_else(|| "Could not open the image picker.".to_string())
 }

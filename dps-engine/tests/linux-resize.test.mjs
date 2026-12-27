@@ -4,7 +4,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../public/src/js/tauriBridge.js", import.meta.url), "utf8");
-const startup = source.slice(source.indexOf("  const { invoke }"), source.indexOf("  // Three windows"));
+const startup = source.slice(source.indexOf("  const { invoke }"), source.indexOf("  // The game overlay and its tool windows share this bundle"));
 const overlay = source.slice(source.indexOf("  // ===== Overlay resize handle"), source.indexOf("  // Startup diagnostics"));
 const tool = source.slice(source.indexOf("  // ===== Tool windows: drag by the header"), source.indexOf("  // Pre-fetch device list"));
 const tick = () => new Promise((resolve) => setImmediate(resolve));

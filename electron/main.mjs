@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, screen, shell, Tray } from "electron";
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, net, protocol, screen, shell, Tray } from "electron";
 import electronUpdater from "electron-updater";
 import { randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -10,7 +10,11 @@ import { getProfileImageDataUri } from "../build/profile-image-api.js";
 import { eventTimeZones, getEventSchedule } from "../src/event-schedule.mjs";
 import { normalizeLanguage, profileLanguage, t } from "./i18n.mjs";
 import { notes, startNews } from "./news.mjs";
+import { createSettingsStore } from "./settings-store.mjs";
 import { writeFileAtomically } from "./atomic-file.mjs";
+import { createPetPortraits, PORTRAIT_SCHEME } from "./pet-portraits.mjs";
+import { createPetService } from "./pet-service.mjs";
+import { cleanPetSettings } from "./pet-tracker.mjs";
 import { cleanObsDisplay, createObsServer, OBS_DPS_HEIGHT, OBS_DPS_WIDTH, OBS_HOST, OBS_PORT, obsBrowserUrl, obsDpsBrowserUrl } from "./obs-server.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -60,14 +64,22 @@ const overlayWindows = new Map();
 const overlayBoundsTimers = new Map();
 let obsServer = null;
 let obsServerError = "";
-let settingsWriteQueue = Promise.resolve();
+let settingsStore = null;
+let petService = null;
+let petWindow = null;
+let petBoundsTimer = null;
+let petMapWindow = null;
+let petMapId = null;
+let petMapSent = "";
+let petPortraits = null;
+let settingsSaved = false;
 
 function storagePath() { return join(app.getPath("userData"), "settings.json"); }
 
 function dpsEngineExecutable() {
   return app.isPackaged
     ? join(process.resourcesPath, "dps-meter", "BB-AION-2-Stats-DPS.exe")
-    : join(here, "../dps-engine/src-tauri/target/release/a2tools-dps-meter.exe");
+    : join(here, "../dps-engine/src-tauri/target/release/bb-aion-2-stats-dps.exe");
 }
 
 async function startDpsMeterWithElevation() {
@@ -94,38 +106,31 @@ async function getDpsMeterStatus() {
   const executable = dpsEngineExecutable();
   try { await stat(executable); } catch { return { ok: false, issue: "not-built", running: false }; }
   return new Promise(function(resolve) {
-    execFile("tasklist.exe", ["/FI", "IMAGENAME eq BB-AION-2-Stats-DPS.exe", "/FO", "CSV", "/NH"], {
+    execFile("tasklist.exe", ["/FI", "IMAGENAME eq " + basename(executable), "/FO", "CSV", "/NH"], {
       windowsHide: true,
       timeout: 5000,
       maxBuffer: 1024 * 32
     }, function(error, stdout) {
       if (error) resolve({ ok: false, issue: "status-failed", running: false });
-      else resolve({ ok: true, running: String(stdout || "").toLowerCase().includes('"bb-aion-2-stats-dps.exe"') });
+      else resolve({ ok: true, running: String(stdout || "").toLowerCase().includes('"' + basename(executable).toLowerCase() + '"') });
     });
   });
 }
 
-async function stopDpsMeterWithElevation() {
-  if (process.platform !== "win32") return { ok: false, issue: "unsupported" };
-  const executable = dpsEngineExecutable();
-  try { await stat(executable); } catch { return { ok: false, issue: "not-built" }; }
-
-  const encodedPath = Buffer.from(executable, "utf16le").toString("base64");
-  const stopScript = `$ErrorActionPreference = 'Stop'; $path = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('${encodedPath}')); $name = [IO.Path]::GetFileName($path); $targets = @(Get-CimInstance Win32_Process -Filter (\"Name='$name'\") | Where-Object { $_.ExecutablePath -and $_.ExecutablePath -ieq $path }); if ($targets.Count -eq 0) { exit 4 }; foreach ($target in $targets) { $process = Get-Process -Id $target.ProcessId -ErrorAction SilentlyContinue; if ($process) { [void]$process.CloseMainWindow() } }; Start-Sleep -Seconds 2; foreach ($target in $targets) { $stillRunning = Get-CimInstance Win32_Process -Filter (\"ProcessId=$($target.ProcessId)\") -ErrorAction SilentlyContinue; if ($stillRunning -and $stillRunning.ExecutablePath -ieq $path) { Stop-Process -Id $target.ProcessId -Force -ErrorAction SilentlyContinue } }; exit 0`;
-  const encodedStopScript = Buffer.from(stopScript, "utf16le").toString("base64");
-  const launcherScript = `$ErrorActionPreference = 'Stop'; $encoded = '${encodedStopScript}'; $child = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoLogo','-NoProfile','-WindowStyle','Hidden','-EncodedCommand',$encoded) -Verb RunAs -Wait -PassThru; exit $child.ExitCode`;
-  const encodedLauncher = Buffer.from(launcherScript, "utf16le").toString("base64");
-  return new Promise(function(resolve) {
-    execFile("powershell.exe", ["-NoLogo", "-NoProfile", "-WindowStyle", "Hidden", "-EncodedCommand", encodedLauncher], {
-      windowsHide: true,
-      timeout: 90000,
-      maxBuffer: 1024 * 32
-    }, function(error) {
-      if (!error) resolve({ ok: true });
-      else if (error.code === 4) resolve({ ok: false, issue: "not-running" });
-      else resolve({ ok: false, issue: "stop-failed" });
-    });
-  });
+// The meter runs with administrator rights, which this program can't end
+// without a Windows prompt. So it is asked to close itself (pet_bridge.rs).
+async function stopDpsMeter() {
+  const before = await getDpsMeterStatus();
+  if (!before.ok) return before;
+  if (!before.running) return { ok: false, issue: "not-running" };
+  try { await writeFileAtomically(join(app.getPath("userData"), "dps-stop.json"), JSON.stringify({ stop: Date.now() })); }
+  catch (error) { console.error("DPS meter stop:", error); return { ok: false, issue: "stop-failed" }; }
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await new Promise(function(resolve) { setTimeout(resolve, 500); });
+    const now = await getDpsMeterStatus();
+    if (now.ok && !now.running) return { ok: true };
+  }
+  return { ok: false, issue: "stop-failed" };
 }
 
 function cleanProfile(input) {
@@ -299,35 +304,22 @@ function cleanNotifications(input) {
   };
 }
 
-async function persistSettingsToDisk(settings) {
-  const target = storagePath();
-  await writeFileAtomically(target, JSON.stringify(settings, null, 2));
-}
-
-async function writeSettings(settings) {
-  const task = settingsWriteQueue.then(async function() {
-    const latest = await readSettings();
-    settings.language = latest.language;
-    await persistSettingsToDisk(settings);
+// One store for the whole program: see settings-store.mjs for the safety rules.
+function store() {
+  settingsStore ??= createSettingsStore({
+    path: storagePath(), clean: cleanSettings,
+    essential: function(settings) {
+      return JSON.stringify(settings.profiles.map(function(entry) { return [entry.id, entry.label, entry.profile, entry.notes, entry.equipmentGoals]; }));
+    }
   });
-  settingsWriteQueue = task.catch(function() {});
-  await task;
+  return settingsStore;
 }
+function mutateSettings(mutator) { return store().mutate(mutator); }
+function readSettings() { return store().read(); }
+// Shared state without a copy, for frequent reads. Never change it.
+function peekSettings() { return store().peek(); }
 
-async function mutateSettings(mutator) {
-  const task = settingsWriteQueue.then(async function() {
-    const settings = await readSettings();
-    const result = await mutator(settings);
-    if (result !== null) await persistSettingsToDisk(settings);
-    return result;
-  });
-  settingsWriteQueue = task.catch(function() {});
-  return task;
-}
-
-async function readSettings() {
-  let saved = {};
-  try { saved = JSON.parse(await readFile(storagePath(), "utf8")); } catch {}
+function cleanSettings(saved) {
   let profiles;
   if (Array.isArray(saved.profiles)) {
     profiles = saved.profiles.map(cleanProfileEntry);
@@ -350,6 +342,7 @@ async function readSettings() {
     overlay: cleanOverlay({ ...defaults.overlay, ...(saved.overlay || {}) }),
     obs: cleanObs(saved.obs || defaults.obs, profiles, activeProfileId),
     notifications: cleanNotifications({ ...defaults.notifications, ...(saved.notifications || {}) }),
+    petTracker: cleanPetSettings(saved.petTracker),
     lastNotified: saved.lastNotified && typeof saved.lastNotified === "object" ? saved.lastNotified : {},
     tutorialCompleted: saved.tutorialCompleted === true
   };
@@ -385,7 +378,7 @@ async function startObsServer() {
   if (obsServer?.listening) return;
   const server = createObsServer({
     root: join(here, ".."),
-    getSettings: readSettings,
+    getSettings: peekSettings,
     getEventSchedule: getEventSchedule
   });
   await new Promise(function(resolve, reject) {
@@ -560,15 +553,20 @@ function showMainWindow() {
 
 function createTray() {
   tray = new Tray(iconPath);
-  void readSettings().then(function(settings) { updateTrayLanguage(settings.language); });
+  void peekSettings().then(function(settings) { updateTray(settings); });
   tray.on("double-click", showMainWindow);
 }
 
-function updateTrayLanguage(language) {
+function updateTray(settings) {
   if (!tray) return;
+  const { language, petTracker } = settings;
   tray.setToolTip(t(language, "BB-AION 2 Stats läuft weiter"));
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: t(language, "BB-AION 2 Stats öffnen"), click: showMainWindow },
+    { type: "separator" },
+    // The way back when the radar lets every click through.
+    { label: t(language, "Pet-Radar anzeigen"), type: "checkbox", checked: petTracker.enabled, click: function() { void savePetSettings({ enabled: !petTracker.enabled }); } },
+    { label: t(language, "Klicks durch das Pet-Radar lassen"), type: "checkbox", checked: petTracker.clickThrough, enabled: petTracker.enabled, click: function() { void savePetSettings({ clickThrough: !petTracker.clickThrough }); } },
     { type: "separator" },
     { label: t(language, "Programm beenden"), click: function() { app.quit(); } }
   ]));
@@ -765,21 +763,24 @@ function saveOverlayBounds(profileId, window) {
     overlayBoundsTimers.delete(profileId);
     if (!window || window.isDestroyed()) return;
     try {
-      const settings = await readSettings();
       const bounds = window.getBounds();
-      settings.overlay.positions[profileId] = { x: bounds.x, y: bounds.y };
-      settings.overlay.width = bounds.width;
-      settings.overlay.height = bounds.height;
-      await writeSettings(settings);
+      await mutateSettings(function(settings) {
+        if (!getEntry(settings, profileId)) return null;
+        settings.overlay.positions[profileId] = { x: bounds.x, y: bounds.y };
+        settings.overlay.width = bounds.width;
+        settings.overlay.height = bounds.height;
+        return settings;
+      });
     } catch {}
   }, 250);
   overlayBoundsTimers.set(profileId, timer);
 }
 
 async function saveOverlaySettings(input) {
-  const settings = await readSettings();
-  settings.overlay = cleanOverlay({ ...settings.overlay, ...(input || {}) });
-  await writeSettings(settings);
+  const settings = await mutateSettings(function(current) {
+    current.overlay = cleanOverlay({ ...current.overlay, ...(input || {}) });
+    return current;
+  });
   for (const window of overlayWindows.values()) {
     if (!window.isDestroyed()) {
       window.setOpacity(settings.overlay.opacity);
@@ -788,6 +789,229 @@ async function saveOverlaySettings(input) {
   }
   return settings.overlay;
 }
+
+// ---- Pet radar -------------------------------------------------------------
+
+function petWindowBounds(settings) {
+  const { x, y, width, height } = settings;
+  const area = screen.getPrimaryDisplay().workArea;
+  const fits = Number.isFinite(x) && Number.isFinite(y) && screen.getAllDisplays().some(function(item) {
+    const a = item.workArea;
+    // The header must stay reachable, or the window can't be moved back.
+    return x + width > a.x + 60 && x < a.x + a.width - 60 && y >= a.y - 4 && y < a.y + a.height - 40;
+  });
+  return fits ? { x, y, width, height } : { x: area.x + 32, y: area.y + 120, width, height: Math.min(height, area.height - 140) };
+}
+
+function applyPetWindow(settings) {
+  const window = petWindow;
+  if (!window || window.isDestroyed()) return;
+  window.setOpacity(settings.opacity);
+  window.setMovable(!settings.locked);
+  window.setResizable(!settings.locked);
+  window.setIgnoreMouseEvents(settings.clickThrough);
+  safeSend(window, "pets:settings", settings);
+}
+
+function createPetWindow(settings) {
+  const window = new BrowserWindow({
+    ...petWindowBounds(settings), minWidth: 280, minHeight: 160, maxWidth: 720, maxHeight: 1000,
+    frame: false, transparent: true, backgroundColor: "#00000000", hasShadow: false, show: false,
+    skipTaskbar: true, alwaysOnTop: true, title: "BB-AION 2 Stats · Pet-Radar", icon: iconPath,
+    webPreferences: {
+      preload: join(here, "preload.cjs"), contextIsolation: true,
+      nodeIntegration: false, sandbox: true, backgroundThrottling: true
+    }
+  });
+  petWindow = window;
+  window.setAlwaysOnTop(true, "screen-saver");
+  window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  applyPetWindow(settings);
+  const remember = function() {
+    clearTimeout(petBoundsTimer);
+    petBoundsTimer = setTimeout(function() {
+      if (window.isDestroyed()) return;
+      void mutateSettings(function(current) {
+        Object.assign(current.petTracker, window.getBounds());
+        return current;
+      }).catch(console.error);
+    }, 300);
+  };
+  window.on("move", remember);
+  window.on("resize", remember);
+  window.on("blur", function() { void petService?.view().then(syncPetVisibility).catch(console.error); });
+  window.on("closed", function() { if (petWindow === window) petWindow = null; });
+  window.once("ready-to-show", function() { void petService?.view().then(syncPetVisibility).catch(console.error); });
+  void window.loadFile(join(here, "pet-radar.html"));
+}
+
+// "Only in the game": without the meter nothing says whether AION 2 is in
+// front, and the window with its hint stays. While our own windows are in
+// front it stays too, so it can be set up.
+async function syncPetVisibility(view) {
+  const window = petWindow;
+  if (!window || window.isDestroyed() || appIsQuitting) return;
+  const { petTracker } = await peekSettings();
+  const own = window.isFocused() || Boolean(mainWindow?.isFocused());
+  const visible = petTracker.enabled && (!petTracker.onlyInGame || own || view?.gameActive !== false);
+  if (window.isDestroyed()) return;
+  if (visible && !window.isVisible()) window.showInactive();
+  else if (!visible && window.isVisible()) window.hide();
+}
+
+let petRadarQueue = Promise.resolve();
+function syncPetRadar(settings) {
+  petRadarQueue = petRadarQueue.then(async function() {
+    if (!petService || appIsQuitting) return;
+    if (settings.enabled && (!petWindow || petWindow.isDestroyed())) createPetWindow(settings);
+    else if (!settings.enabled && petWindow && !petWindow.isDestroyed()) { petWindow.destroy(); petWindow = null; petMapWindow?.close(); }
+    applyPetWindow(settings);
+    await petService.setEnabled(settings.enabled);
+    await petService.publish(true);
+  }).catch(console.error);
+  return petRadarQueue;
+}
+
+async function savePetSettings(input) {
+  const settings = await mutateSettings(function(current) {
+    current.petTracker = cleanPetSettings({ ...current.petTracker, ...(input && typeof input === "object" ? input : {}) });
+    return current;
+  });
+  if ((input?.width !== undefined || input?.height !== undefined) && petWindow && !petWindow.isDestroyed()) {
+    petWindow.setResizable(true);
+    petWindow.setSize(settings.petTracker.width, settings.petTracker.height);
+  }
+  updateTray(settings);
+  safeSend(mainWindow, "pets:settings", settings.petTracker);
+  await syncPetRadar(settings.petTracker);
+  return settings.petTracker;
+}
+
+// Before the first window: a page only knows the picture addresses that were
+// there when it was loaded.
+function servePetPortraits() {
+  petPortraits = createPetPortraits({
+    folder: join(app.getPath("userData"), "pet-portraits"), assetsFolder: join(here, "../assets/pets"), catalogPath: join(here, "data/pet-catalog.json"),
+    fetch: function(url, options) { return net.fetch(url, options); },
+    shrink: function(png) {
+      const image = nativeImage.createFromBuffer(png);
+      return image.isEmpty() ? null : image.resize({ width: 128, height: 128, quality: "best" }).toPNG();
+    },
+    isAllowed: async function() { return (await peekSettings()).petTracker.pictures; }
+  });
+  protocol.handle(PORTRAIT_SCHEME, async function(request) {
+    const id = /^bb-pet:\/\/portrait\/([1-9]\d{3})$/.exec(request.url)?.[1];
+    const picture = id ? await petPortraits.get(Number(id)) : null;
+    return picture ? new Response(picture, { headers: { "content-type": "image/png", "cache-control": "max-age=86400" } }) : new Response(null, { status: 404 });
+  });
+}
+
+async function startPetService() {
+  petService = await createPetService({
+    folder: app.getPath("userData"), catalogPath: join(here, "data/pet-catalog.json"),
+    mapsPath: join(here, "data/map-areas.json"),
+    getSettings: peekSettings,
+    onView: function(view) { safeSend(petWindow, "pets:view", view); void syncPetVisibility(view).catch(console.error); },
+    onLive: function() { void sendPetMap().catch(console.error); },
+    onChange: function() { safeSend(mainWindow, "pets:changed"); void sendPetMap().catch(console.error); },
+    onNotice: async function(notice) {
+      const { petTracker, notifications } = await peekSettings();
+      if (!petTracker.notifyLevelUps || notifications.doNotDisturb || isInQuietHours(notifications, new Date())) return;
+      safeSend(petWindow, "pets:notice", notice);
+      safeSend(mainWindow, "pets:notice", notice);
+    }
+  });
+  await petService.start();
+  await syncPetRadar((await peekSettings()).petTracker);
+  // All of them once, so that every picture is there without the internet.
+  await petPortraits.getAll();
+}
+
+function isPetSender(event) {
+  return event.sender === mainWindow?.webContents || event.sender === petWindow?.webContents || event.sender === petMapWindow?.webContents;
+}
+
+// The small map of one pet, beside the window it was opened from.
+async function sendPetMap() {
+  if (!petMapWindow || petMapWindow.isDestroyed() || petMapId === null || !petService) return;
+  const pet = await petService.map(petMapId);
+  const text = JSON.stringify(pet);
+  if (!pet || text === petMapSent) return;
+  petMapSent = text;
+  safeSend(petMapWindow, "pets:map", pet);
+}
+function besideWindow(windows, width, height) {
+  const all = windows.filter(function(window) { return window && !window.isDestroyed() && window.isVisible(); }).map(function(window) { return window.getBounds(); });
+  // Beside all of them together, so that none is covered.
+  const from = all.length ? all.reduce(function(a, b) {
+    const x = Math.min(a.x, b.x);
+    const y = Math.min(a.y, b.y);
+    return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
+  }) : null;
+  const area = (from ? screen.getDisplayMatching(from) : screen.getPrimaryDisplay()).workArea;
+  const size = { width: Math.min(width, area.width), height: Math.min(height, area.height) };
+  if (!from) return { x: area.x + Math.round((area.width - size.width) / 2), y: area.y + Math.round((area.height - size.height) / 2), ...size };
+  const right = from.x + from.width + 8;
+  const x = right + size.width <= area.x + area.width ? right : Math.max(area.x, from.x - size.width - 8);
+  return { x, y: Math.max(area.y, Math.min(from.y, area.y + area.height - size.height)), ...size };
+}
+function openPetMap(id) {
+  if (!petService?.catalog.byId.has(id)) return false;
+  petMapId = id;
+  petMapSent = "";
+  if (petMapWindow && !petMapWindow.isDestroyed()) {
+    void sendPetMap().catch(console.error);
+    petMapWindow.show();
+    return true;
+  }
+  const window = new BrowserWindow({
+    ...besideWindow([petWindow], 440, 480), minWidth: 280, minHeight: 300,
+    frame: false, transparent: true, backgroundColor: "#00000000", hasShadow: false, show: false,
+    skipTaskbar: true, alwaysOnTop: true, title: "BB-AION 2 Stats · Pet-Karte", icon: iconPath,
+    webPreferences: { preload: join(here, "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  petMapWindow = window;
+  window.setAlwaysOnTop(true, "screen-saver");
+  window.webContents.setWindowOpenHandler(function() { return { action: "deny" }; });
+  window.on("closed", function() { if (petMapWindow === window) { petMapWindow = null; petMapId = null; } });
+  window.once("ready-to-show", function() { window.show(); });
+  void window.loadFile(join(here, "pet-map.html"));
+  return true;
+}
+
+ipcMain.handle("pets:map-open", function(event, id) {
+  // Only by a click on a pet in the radar.
+  return event.sender === petWindow?.webContents ? openPetMap(Number(id)) : false;
+});
+ipcMain.handle("pets:map-close", function(event) {
+  if (isPetSender(event) && petMapWindow && !petMapWindow.isDestroyed()) petMapWindow.close();
+});
+ipcMain.handle("pets:map", async function(event) {
+  if (event.sender !== petMapWindow?.webContents || !petService || petMapId === null) return null;
+  return { language: (await peekSettings()).language, pet: await petService.map(petMapId) };
+});
+ipcMain.handle("pets:radar", async function(event) {
+  if (!isPetSender(event) || !petService) return null;
+  const settings = await peekSettings();
+  return { settings: settings.petTracker, language: settings.language, view: await petService.view() };
+});
+ipcMain.handle("pets:collection", async function(event) {
+  return isPetSender(event) && petService ? petService.collection() : null;
+});
+ipcMain.handle("pets:save-settings", async function(event, input) {
+  return isPetSender(event) ? savePetSettings(input) : null;
+});
+ipcMain.handle("pets:favourite", async function(event, id, on) {
+  return isPetSender(event) && petService ? petService.setFavourite(Number(id), on === true) : false;
+});
+ipcMain.handle("pets:goal", async function(event, id, level) {
+  return isPetSender(event) && petService ? petService.setGoal(Number(id), Number(level)) : false;
+});
+ipcMain.handle("pets:reset-session", async function(event) {
+  if (!isPetSender(event) || !petService) return false;
+  await petService.resetSession();
+  return true;
+});
 
 async function importNotificationSound(eventId) {
   const settings = await readSettings();
@@ -806,13 +1030,15 @@ async function importNotificationSound(eventId) {
   const fileName = "custom-alert" + extension;
   await mkdir(folder, { recursive: true });
   await copyFile(source, join(folder, fileName));
-  if (["shugo", "invasion", "abyss"].includes(eventId)) settings.notifications.eventSounds[eventId] = "custom";
-  else settings.notifications.sound = "custom";
-  settings.notifications.customSoundFile = fileName;
-  settings.notifications.customSoundName = basename(source).slice(0, 120);
-  settings.notifications = cleanNotifications(settings.notifications);
-  await writeSettings(settings);
-  return { ok: true, notifications: settings.notifications };
+  const updated = await mutateSettings(function(current) {
+    if (["shugo", "invasion", "abyss"].includes(eventId)) current.notifications.eventSounds[eventId] = "custom";
+    else current.notifications.sound = "custom";
+    current.notifications.customSoundFile = fileName;
+    current.notifications.customSoundName = basename(source).slice(0, 120);
+    current.notifications = cleanNotifications(current.notifications);
+    return current;
+  });
+  return { ok: true, notifications: updated.notifications };
 }
 
 async function loadNotificationSound() {
@@ -938,7 +1164,8 @@ async function checkEventAlerts() {
   if (eventPollBusy) return;
   eventPollBusy = true;
   try {
-    const settings = await readSettings();
+    const shared = await peekSettings();
+    const settings = { ...shared, lastNotified: { ...shared.lastNotified } };
     const active = getActiveEntry(settings);
     const region = active?.profile.region || "eu";
     const now = new Date();
@@ -1002,13 +1229,21 @@ async function checkEventAlerts() {
     for (const [key, value] of Object.entries(settings.lastNotified)) {
       if (!Number.isFinite(value) || value < cutoff) { delete settings.lastNotified[key]; changed = true; }
     }
-    if (changed) await writeSettings(settings);
+    if (changed) await mutateSettings(function(current) {
+      current.lastNotified = settings.lastNotified;
+      return current;
+    });
     previousEventSchedule = schedule;
   } catch {}
   finally { eventPollBusy = false; }
 }
 
 ipcMain.handle("settings:load", async function() { return readSettings(); });
+ipcMain.handle("settings:recovery", async function(event) {
+  if (event.sender !== mainWindow?.webContents) return null;
+  await peekSettings();
+  return store().takeRecovery();
+});
 ipcMain.handle("settings:save-dashboard", async function(event, input) {
   if (event.sender !== mainWindow?.webContents) return { ok: false, error: "Dashboard-Einstellungen konnten nicht gespeichert werden." };
   const dashboard = cleanDashboard(input);
@@ -1024,16 +1259,21 @@ ipcMain.handle("settings:save-language", async function(event, value) {
     current.language = normalizeLanguage(value);
     return current;
   });
-  updateTrayLanguage(settings.language);
+  updateTray(settings);
   safeSend(mainWindow, "language:changed", settings.language);
+  safeSend(petWindow, "language:changed", settings.language);
+  safeSend(petMapWindow, "language:changed", settings.language);
+  void sendPetMap().catch(console.error);
+  void petService?.publish(true);
   for (const window of overlayWindows.values()) safeSend(window, "language:changed", settings.language);
   return { ok: true, settings: settings };
 });
 ipcMain.handle("tutorial:complete", async function(event) {
   if (event.sender !== mainWindow?.webContents) return false;
-  const settings = await readSettings();
-  settings.tutorialCompleted = true;
-  await writeSettings(settings);
+  await mutateSettings(function(settings) {
+    settings.tutorialCompleted = true;
+    return settings;
+  });
   return true;
 });
 ipcMain.handle("obs:load", async function(event) {
@@ -1108,63 +1348,71 @@ ipcMain.handle("updates:install", function(event) {
 });
 
 ipcMain.handle("profiles:create", async function() {
-  const settings = await readSettings();
-  let label = "Profil " + (settings.profiles.length + 1);
-  while (settings.profiles.some(function(entry) { return entry.label === label; })) label += " neu";
-  const entry = cleanProfileEntry({ id: randomUUID(), label: label }, settings.profiles.length);
-  settings.profiles.push(entry);
-  settings.activeProfileId = entry.id;
-  await writeSettings(settings);
-  return settings;
+  return mutateSettings(function(settings) {
+    let label = "Profil " + (settings.profiles.length + 1);
+    while (settings.profiles.some(function(entry) { return entry.label === label; })) label += " neu";
+    const entry = cleanProfileEntry({ id: randomUUID(), label: label }, settings.profiles.length);
+    settings.profiles.push(entry);
+    settings.activeProfileId = entry.id;
+    return settings;
+  });
 });
 
 ipcMain.handle("profiles:activate", async function(_event, profileId) {
-  const settings = await readSettings();
-  if (!getEntry(settings, String(profileId || ""))) return { ok: false, error: "Profil nicht gefunden." };
-  settings.activeProfileId = String(profileId);
-  await writeSettings(settings);
+  const settings = await mutateSettings(function(current) {
+    if (!getEntry(current, String(profileId || ""))) return null;
+    current.activeProfileId = String(profileId);
+    return current;
+  });
+  if (!settings) return { ok: false, error: "Profil nicht gefunden." };
   previousEventSchedule = null;
   return { ok: true, settings: settings };
 });
 
 ipcMain.handle("profiles:delete", async function(_event, profileId) {
-  const settings = await readSettings();
-  if (settings.profiles.length <= 1) return { ok: false, error: "Das letzte Profil kann nicht gelöscht werden." };
   const id = String(profileId || "");
-  if (!getEntry(settings, id)) return { ok: false, error: "Profil nicht gefunden." };
-  settings.profiles = settings.profiles.filter(function(entry) { return entry.id !== id; });
-  if (settings.activeProfileId === id) settings.activeProfileId = settings.profiles[0].id;
+  let error = "";
+  const settings = await mutateSettings(function(current) {
+    if (current.profiles.length <= 1) { error = "Das letzte Profil kann nicht gelöscht werden."; return null; }
+    if (!getEntry(current, id)) { error = "Profil nicht gefunden."; return null; }
+    current.profiles = current.profiles.filter(function(entry) { return entry.id !== id; });
+    if (current.activeProfileId === id) current.activeProfileId = current.profiles[0].id;
+    delete current.overlay.positions[id];
+    return current;
+  });
+  if (!settings) return { ok: false, error: error };
   const window = overlayWindows.get(id);
   if (window && !window.isDestroyed()) window.destroy();
   overlayWindows.delete(id);
-  delete settings.overlay.positions[id];
-  await writeSettings(settings);
   return { ok: true, settings: settings };
 });
 
 ipcMain.handle("settings:save-profile", async function(_event, input) {
-  const settings = await readSettings();
-  const profileId = String(input?.profileId || settings.activeProfileId);
-  const entry = getEntry(settings, profileId);
-  if (!entry) return { ok: false, error: "Profil nicht gefunden." };
-  const profile = cleanProfile(input?.profile || input || {});
-  const changed = profileIdentity(profile) !== profileIdentity(entry.profile);
-  entry.profile = profile;
-  entry.label = profile.name || entry.label;
-  if (changed) { entry.stats = null; entry.fetchedAt = null; entry.history = []; }
-  await writeSettings(settings);
+  const settings = await mutateSettings(function(current) {
+    const entry = getEntry(current, String(input?.profileId || current.activeProfileId));
+    if (!entry) return null;
+    const profile = cleanProfile(input?.profile || input || {});
+    const changed = profileIdentity(profile) !== profileIdentity(entry.profile);
+    entry.profile = profile;
+    entry.label = profile.name || entry.label;
+    if (changed) { entry.stats = null; entry.fetchedAt = null; entry.history = []; }
+    return current;
+  });
+  if (!settings) return { ok: false, error: "Profil nicht gefunden." };
   return { ok: true, settings: settings };
 });
 
 ipcMain.handle("profiles:save-workspace", async function(event, input) {
   if (event.sender !== mainWindow?.webContents) return { ok: false, error: "Profildaten konnten nicht gespeichert werden." };
-  const settings = await readSettings();
-  const entry = getEntry(settings, String(input?.profileId || ""));
-  if (!entry) return { ok: false, error: "Profil nicht gefunden." };
-  entry.notes = String(input?.notes || "").slice(0, 5000);
-  entry.equipmentGoals = cleanProfileEntry({ equipmentGoals: input?.equipmentGoals }, 0).equipmentGoals;
-  await writeSettings(settings);
-  return { ok: true, entry: entry, settings: settings };
+  const settings = await mutateSettings(function(current) {
+    const entry = getEntry(current, String(input?.profileId || ""));
+    if (!entry) return null;
+    entry.notes = String(input?.notes || "").slice(0, 5000);
+    entry.equipmentGoals = cleanProfileEntry({ equipmentGoals: input?.equipmentGoals }, 0).equipmentGoals;
+    return current;
+  });
+  if (!settings) return { ok: false, error: "Profil nicht gefunden." };
+  return { ok: true, entry: getEntry(settings, String(input.profileId)), settings: settings };
 });
 
 ipcMain.handle("profile:lookup", async function(_event, input) {
@@ -1284,9 +1532,10 @@ ipcMain.handle("overlay:save-bounds", async function(_event, profileId) {
 });
 
 ipcMain.handle("notifications:save", async function(_event, input) {
-  const settings = await readSettings();
-  settings.notifications = cleanNotifications({ ...settings.notifications, ...(input || {}) });
-  await writeSettings(settings);
+  const settings = await mutateSettings(function(current) {
+    current.notifications = cleanNotifications({ ...current.notifications, ...(input || {}) });
+    return current;
+  });
   return settings.notifications;
 });
 ipcMain.handle("notifications:get-displays", async function(event) {
@@ -1336,7 +1585,7 @@ ipcMain.handle("dps-meter:status", async function(event) {
 });
 ipcMain.handle("dps-meter:stop", async function(event) {
   if (event.sender !== mainWindow?.webContents) return { ok: false, issue: "unauthorized" };
-  return stopDpsMeterWithElevation();
+  return stopDpsMeter();
 });
 
 ipcMain.handle("website:open", async function(event) {
@@ -1350,14 +1599,26 @@ ipcMain.handle("github:open", async function(event) {
   return true;
 });
 
+protocol.registerSchemesAsPrivileged([{ scheme: PORTRAIT_SCHEME, privileges: { standard: true, secure: true } }]);
 app.setAppUserModelId("de.nightclubcity.bbaion2stats");
 if(!app.requestSingleInstanceLock())app.quit();
-else app.whenReady().then(function() {
+else app.whenReady().then(async function() {
   app.on("second-instance",showMainWindow);
+  try { await peekSettings(); }
+  catch (error) {
+    // Starting with empty profiles here would put the saved ones at risk.
+    console.error(error);
+    dialog.showErrorBox("BB-AION 2 Stats", "Deine gespeicherten Profile sind gerade von einem anderen Programm gesperrt oder nicht lesbar. Es wurde nichts verändert.\n\nBitte starte BB-AION 2 Stats gleich noch einmal.\n\nYour saved profiles are currently locked or unreadable. Nothing was changed. Please start the program again.");
+    app.exit(1);
+    return;
+  }
   configureAutoUpdater();
+  servePetPortraits();
   createMainWindow();
   createTray();
-  void readSettings().then(async function(settings) {
+  // The pet tracker must never keep the rest of the program from starting.
+  void startPetService().catch(function(error) { console.error("Pet tracker:", error); });
+  void peekSettings().then(async function(settings) {
     if (!settings.obs.enabled) return;
     try { await startObsServer(); }
     catch (error) { obsServerError = describeObsServerError(error); }
@@ -1370,12 +1631,20 @@ else app.whenReady().then(function() {
     else showMainWindow();
   });
 });
-app.on("before-quit", function() {
+app.on("before-quit", function(event) {
   appIsQuitting = true;
+  // Let a running save finish, at most three seconds.
+  if (!settingsSaved && settingsStore) {
+    event.preventDefault();
+    void Promise.race([
+      Promise.allSettled([settingsStore.close(), petService?.stop()]), new Promise(function(resolve) { setTimeout(resolve, 3000); })
+    ]).finally(function() { settingsSaved = true; app.quit(); });
+  }
   const obs = obsServer;
   obsServer = null;
   if (obs?.listening) obs.close();
   if (eventPollTimer) clearInterval(eventPollTimer);
   for (const timer of overlayBoundsTimers.values()) clearTimeout(timer);
+  clearTimeout(petBoundsTimer);
 });
 app.on("window-all-closed", function() {});

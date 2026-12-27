@@ -1,0 +1,5 @@
+Maps from AION2 Interactive Map, (c) 2025 Yihao Liu (tc-imba)
+https://github.com/aion2-interactive-map/aion2-interactive-map
+Licensed under CC BY-NC 4.0: https://creativecommons.org/licenses/by-nc/4.0/
+Changed: pictures joined and compressed. Map art (c) NCSOFT.
+These files are not covered by this program's GPL-3.0 license.

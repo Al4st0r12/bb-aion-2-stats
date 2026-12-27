@@ -371,6 +371,8 @@ impl StreamProcessor {
         if let Some(genus) = crate::capture::genus::parse(packet) {
             self.data_storage.note_genus(genus);
         }
+        // Pets, souls and the monsters around, for the BB-AION pet tracker.
+        self.data_storage.pets().frame(packet, crate::clock::now_ms(), || self.data_storage.local_player_id());
         // The field bosses on a map the player opened (boss timers).
         if let Some(map) = crate::capture::boss_map::parse(packet, crate::clock::now_ms()) {
             self.data_storage.note_boss_map(map);
@@ -1186,6 +1188,7 @@ impl StreamProcessor {
                 self.parse_player_spawn_name(data, i + 2);
             } else {
                 // 40/41 36 = summon/mob spawn
+                self.data_storage.pets().embedded_spawn(&data[i..], crate::clock::now_ms());
                 let mut real_id = id;
                 if real_id > 1_000_000 {
                     real_id = (real_id & 0x3FFF) | 0x4000;

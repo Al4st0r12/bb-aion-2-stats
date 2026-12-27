@@ -75,6 +75,8 @@ pub mod stream_overlay;
 pub mod backup;
 #[cfg(feature = "desktop")]
 mod npcap_setup;
+#[cfg(feature = "desktop")]
+mod pet_bridge;
 
 #[cfg(feature = "desktop")]
 mod app;

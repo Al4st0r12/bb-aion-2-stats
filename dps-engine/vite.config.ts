@@ -38,20 +38,23 @@ function freshPublic(): string | null {
   } catch {
     files = [];
   }
+  if (!files.length) {
+    // No git on this PC, or no repository: public/ as it is, without what
+    // earlier builds generated there (the plugin below writes both afresh).
+    const generated = /^(index\.html$|i18n\/|data\/)/;
+    const visit = (dir: string, rel = ""): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const childRel = rel ? `${rel}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) return visit(join(dir, entry.name), childRel);
+      return generated.test(childRel) ? [] : [`public/${childRel}`];
+    });
+    files = visit(join(root, "public"));
+  }
   // Newly added local BB-Aion UI modules may be intentionally untracked while
   // a private build is being tested. Include them in the package so a local
   // installer never ships an index.html that references a missing script.
-  const localBuildFiles = ["public/src/js/fightInsights.js", "public/src/js/nativePvpWindow.js", "public/src/js/fightOverview.js"];
+  const localBuildFiles = ["public/src/js/fightInsights.js", "public/src/js/nativePvpWindow.js", "public/src/js/fightOverview.js", "public/src/js/fightReportAnalysis.js"];
   for (const file of localBuildFiles) {
     if (!files.includes(file) && existsSync(join(root, file))) files.push(file);
-  }
-  if (!files.length) {
-    const visit = (dir: string, rel = ""): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const childRel = rel ? `${rel}/${entry.name}` : entry.name;
-      const childPath = join(dir, entry.name);
-      return entry.isDirectory() ? visit(childPath, childRel) : [`public/${childRel}`];
-    });
-    files = visit(join(root, "public"));
   }
   if (!files.includes("public/src/js/bb-enrage.js")) {
     throw new Error("Missing required tracker script public/src/js/bb-enrage.js in build inputs");

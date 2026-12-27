@@ -2,11 +2,13 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; frame-src http://127.0.0.1:48921; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: bb-pet:; media-src 'self' data:; connect-src 'none'; frame-src http://127.0.0.1:48921; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BB-AION 2 Stats</title>
   <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pet-emblem.css">
+  <link rel="stylesheet" href="pet-collection.css">
   <script type="module" src="renderer.js"></script>
 </head>
 <body>
@@ -32,10 +34,11 @@
       <div class="dps-meter-dashboard panel" aria-label="DPS-Meter-Steuerung">
         <div class="dps-meter-dashboard-copy">
           <div class="dps-meter-dashboard-title"><span class="dps-meter-live-dot" aria-hidden="true"></span><strong>DPS-Meter</strong><span id="dps-meter-status" class="dps-meter-status" data-state="checking" aria-live="polite">Status wird geprüft …</span></div>
-          <p>AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten oder Stoppen nach Administratorrechten.</p>
+          <p>AION-2-Kampfdaten bleiben lokal. Windows fragt beim Starten nach Administratorrechten.</p>
           <p id="dps-meter-feedback" class="dps-meter-feedback" role="status" aria-live="polite"></p>
         </div>
-        <button id="dps-meter-toggle-button" class="secondary-button dps-meter-toggle-button" type="button" aria-pressed="false"><span id="dps-meter-button-label">DPS-Meter starten</span><b aria-hidden="true">▶</b></button>
+        <div class="dps-meter-dashboard-actions"><button id="dps-meter-toggle-button" class="secondary-button dps-meter-toggle-button" type="button" aria-pressed="false"><span id="dps-meter-button-label">DPS-Meter starten</span><b aria-hidden="true">▶</b></button>
+        <button id="pet-radar-dashboard-button" class="secondary-button pet-radar-toggle" type="button" aria-pressed="false" disabled><span>Pet-Radar einschalten</span></button></div>
       </div>
     </section>
 
@@ -66,6 +69,7 @@
           <button id="history-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="history-view" data-view="history">Charakterverlauf</button>
           <button id="compare-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="compare-view" data-view="compare">Vergleich</button>
           <button id="workspace-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="workspace-view" data-view="workspace">Ziele &amp; Notizen</button>
+          <button id="pets-tab" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="pets-view" data-view="pets">Pet-Sammlung</button>
           <span id="active-profile-label" class="view-profile-label">Kein Profil ausgewählt</span>
         </nav>
         <div id="dashboard-view" class="content-view" role="tabpanel" aria-labelledby="overview-tab">
@@ -219,6 +223,49 @@
             </section>
           </div>
           <p class="history-footnote">Ausrüstungsziele und Notizen sind persönliche Einträge. Sie werden nicht automatisch aus dem Spiel abgeleitet oder mit AION 2 synchronisiert.</p>
+        </section>
+        <section id="pets-view" class="history-panel pets-panel panel" role="tabpanel" aria-labelledby="pets-tab" hidden>
+          <header class="history-panel-heading">
+            <div><h3>Pet-Sammlung</h3><p id="pet-status" class="pet-status" role="status">Pet-Daten werden geladen.</p></div>
+            <button id="pet-radar-button" class="secondary-button pet-radar-toggle" type="button" aria-pressed="false" disabled><span>Pet-Radar einschalten</span></button>
+          </header>
+          <div id="pet-summary" class="pet-summary" data-no-translate="true" hidden></div>
+          <div id="pet-session" class="pet-session"><div><strong>Farming-Session</strong><p data-no-translate="true"></p><small data-no-translate="true"></small></div><button id="pet-session-reset" class="secondary-button" type="button">Session neu starten</button></div>
+          <details class="pet-settings">
+            <summary>Pet-Radar anpassen</summary>
+            <div class="pet-settings-grid">
+              <div>
+                <label for="pet-opacity"><span>Deckkraft</span><input id="pet-opacity" type="range" min="30" max="100" step="1"><output id="pet-opacity-value"></output></label>
+                <label for="pet-font"><span>Schriftgröße</span><input id="pet-font" type="range" min="80" max="150" step="5"><output id="pet-font-value"></output></label>
+                <label for="pet-row"><span>Zeilenhöhe</span><input id="pet-row" type="range" min="44" max="88" step="2"><output id="pet-row-value"></output></label>
+                <label for="pet-width"><span>Breite</span><input id="pet-width" type="range" min="280" max="720" step="10"><output id="pet-width-value"></output></label>
+                <label for="pet-height"><span>Höhe</span><input id="pet-height" type="range" min="160" max="1000" step="10"><output id="pet-height-value"></output></label>
+              </div>
+              <div>
+                <label class="toggle-row"><span>Position fixieren</span><input id="pet-locked" type="checkbox"></label>
+                <label class="toggle-row"><span>Klicks durch das Pet-Radar lassen</span><input id="pet-click-through" type="checkbox"></label>
+                <label class="toggle-row"><span>Nur anzeigen, wenn AION 2 im Vordergrund ist</span><input id="pet-only-game" type="checkbox"></label>
+                <label class="toggle-row"><span>Vollständig entwickelte Pets ausblenden</span><input id="pet-hide-complete" type="checkbox"></label>
+                <label class="toggle-row"><span>Weitere Pets des Gebiets im Radar anzeigen</span><input id="pet-show-area" type="checkbox"></label>
+                <label class="toggle-row"><span>Pet-Bilder von NCSOFT laden</span><input id="pet-pictures" type="checkbox"></label>
+                <label class="toggle-row"><span>Bei Stufenaufstiegen benachrichtigen</span><input id="pet-notify" type="checkbox"></label>
+                <label for="pet-radar-sort"><span>Radar sortieren nach</span><select id="pet-radar-sort"><option value="distance">Entfernung</option><option value="progress">Fortschritt</option><option value="missing">Wenigste fehlende Seelen</option></select></label>
+              </div>
+            </div>
+            <p class="settings-hint">Das Pet-Radar braucht das laufende DPS-Meter. Klickdurchlass lässt sich hier und über das Symbol im Infobereich wieder ausschalten.</p>
+          </details>
+          <div class="pet-filters">
+            <label for="pet-search">Suche<input id="pet-search" type="search" maxlength="60" autocomplete="off" placeholder="Pet oder Monster"></label>
+            <label for="pet-genus">Familie<select id="pet-genus" data-no-translate="true"></select></label>
+            <label for="pet-level">Entwicklung<select id="pet-level"><option value="">Alle Stufen</option><option value="0">Fehlende Pets</option><option value="1">Stufe 1</option><option value="2">Stufe 2</option><option value="3">Stufe 3 (Maximum)</option><option value="open">Unvollständig oder fehlend</option><option value="favourite">Favoriten</option><option value="goal">Mit Farmziel</option></select></label>
+            <label for="pet-region">Gebiet<select id="pet-region" data-no-translate="true"></select></label>
+            <label for="pet-order">Sortieren<select id="pet-order"><option value="name">Name</option><option value="progress">Fortschritt</option><option value="missing">Wenigste fehlende Seelen</option><option value="genus">Familie</option></select></label>
+          </div>
+          <p id="pet-count" class="pet-count" data-no-translate="true"></p>
+          <ul id="pet-list" class="pet-list" data-no-translate="true"></ul>
+          <p id="pet-list-empty" class="history-empty" hidden>Keine Pets passen zu Suche oder Filtern.</p>
+          <button id="pet-more" class="secondary-button" type="button" hidden>Weitere Pets anzeigen</button>
+          <p id="pet-source" class="history-footnote" data-no-translate="true"></p>
         </section>
       </div>
     </section>

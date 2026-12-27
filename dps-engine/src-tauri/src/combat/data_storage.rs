@@ -654,6 +654,8 @@ pub struct DataStorage {
     /// Genus window opens; the app seeds it from what it kept
     /// (`character_sheets`), so a fight has it from the login on.
     genus: Mutex<(u64, Option<(Option<String>, crate::capture::genus::Genus)>)>,
+    /// Your pets and the monsters around you (`capture::pets`).
+    pets: crate::capture::pets::Feed,
     /// Your skills' levels and chosen specialities (`capture::skills`), with
     /// the character they were read for and a number that moves on each
     /// change. The game sends both at login and on each map load.
@@ -1145,6 +1147,7 @@ impl DataStorage {
             death_recaps: Mutex::new(DeathRecaps::default()),
             loot_rolls: Mutex::new(Default::default()),
             genus: Mutex::new((0, None)),
+            pets: Default::default(),
             skills: Mutex::new((0, None)),
             loot: Mutex::new(Default::default()),
             gathering: Mutex::new(Default::default()),
@@ -1672,6 +1675,22 @@ impl DataStorage {
     /// (#213: 10 of 10 logins; 5 of 5 here, 6-9 s before the self record).
     /// Unlike `53 20`, which some players never get, it always comes; it
     /// names no one.
+    pub fn pets(&self) -> &crate::capture::pets::Feed {
+        &self.pets
+    }
+
+    /// The character playing, for the pet tracker: None until the game has
+    /// named one with a server, and while a login is under way.
+    pub fn pet_owner(&self) -> Option<crate::capture::pets::Who> {
+        const LOGIN_MS: i64 = 60_000;
+        let inner = self.inner.read();
+        if inner.login_started.is_some_and(|at| (0..LOGIN_MS).contains(&(now_ms() - at))) || inner.self_server == 0 {
+            return None;
+        }
+        let name = inner.local_character_name.as_deref()?.trim();
+        (!name.is_empty()).then(|| crate::capture::pets::Who { name: name.to_string(), server: inner.self_server })
+    }
+
     pub fn note_login_start(&self) {
         tracing::info!("login started");
         self.inner.write().login_started = Some(now_ms());

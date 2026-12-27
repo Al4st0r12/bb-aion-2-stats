@@ -1,0 +1,6 @@
+.pet-portrait{--genus:#83e3f2;position:relative;display:grid;flex:none;place-items:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--genus),transparent 45%);border-radius:9px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--genus),transparent 72%),rgba(7,18,30,.95) 78%)}
+.pet-portrait svg{width:66%;height:66%;fill:color-mix(in srgb,var(--genus),transparent 82%);stroke:var(--genus);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pet-portrait[data-genus=fera] svg path:last-child{stroke-width:3.2}
+.pet-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-genus=cogni]{--genus:#83c7f7}[data-genus=fera]{--genus:#f0a06e}[data-genus=natura]{--genus:#8fdc9a}[data-genus=varian]{--genus:#c9a2f2}[data-genus=special]{--genus:#edca7d}
+.pet-pips{display:inline-flex;gap:3px}.pet-pips i{width:6px;height:6px;border:1px solid var(--genus,#83e3f2);border-radius:50%;opacity:.5}.pet-pips i[data-on=true]{background:var(--genus,#83e3f2);opacity:1}

@@ -4768,6 +4768,14 @@ pub fn run() {
                     })
                     .ok();
             }
+            // Pets and souls for the BB-AION desktop app's pet tracker.
+            {
+                let app = app.handle().clone();
+                crate::pet_bridge::start(data_storage.clone(), &app_data_dir, move || {
+                    let quitting = app.clone();
+                    let _ = app.run_on_main_thread(move || quit_app(quitting));
+                });
+            }
             // Each character's stats and Genus, kept across restarts and
             // logins (see character_sheets): Genus comes only when its window
             // opens, so a fight and a plugin get it from here.

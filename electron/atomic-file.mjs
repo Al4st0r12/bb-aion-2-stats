@@ -20,7 +20,8 @@ export async function writeFileAtomically(target, contents, options = {}) {
   const temp = `${target}.${process.pid}.${makeId()}.tmp`;
   let mayExist = true;
   try {
-    await fileOps.writeFile(temp, contents, { encoding: "utf8", flag: "wx" });
+    // flush: after a power cut the new name must never point at an empty file.
+    await fileOps.writeFile(temp, contents, { encoding: "utf8", flag: "wx", flush: true });
     for (let attempt = 0; ; attempt += 1) {
       try {
         await fileOps.rename(temp, target);
