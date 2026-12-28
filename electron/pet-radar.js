@@ -1,4 +1,4 @@
-import { applyStaticTranslations, localeTag, normalizeLanguage, t } from "./i18n.mjs";
+import { applyStaticTranslations, normalizeLanguage, t } from "./i18n.mjs";
 import { levelPips, petPortrait } from "./pet-emblem.mjs";
 
 const api = window.bbAionStats;
@@ -18,8 +18,6 @@ const el = (tag, className, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
-
-const distance = (m) => new Intl.NumberFormat(localeTag(language), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(m / 1000) + " km";
 
 function statusText() {
   if (!view) return "";
@@ -64,7 +62,7 @@ function row(pet, far) {
   } else if (pet.monsters.length) {
     body.append(el("div", "detail", pet.monsters.map((m) => m.name + (m.count > 1 ? " ×" + m.count : "")).join(", ")));
   }
-  const side = el("div", "side");
+  item.append(petPortrait(pet), body);
   if (!far) {
     const star = el("button", "star", pet.favourite ? "★" : "☆");
     star.type = "button";
@@ -72,24 +70,8 @@ function row(pet, far) {
     star.setAttribute("aria-label", t(language, pet.favourite ? "Favorit lösen" : "Als Favorit anheften"));
     star.title = star.getAttribute("aria-label");
     star.addEventListener("click", () => { void api.setPetFavourite(pet.id, !pet.favourite); });
-    side.append(star);
+    item.append(star);
   }
-  if (far ? pet.distance !== null : pet.near) {
-    const estimated = far || view.position === "estimated";
-    side.append(el("span", "distance" + (estimated ? " estimated" : ""), pet.distance === null ? "—" : (estimated ? "≈ " : "") + (far && pet.distance >= 1000 ? distance(pet.distance) : pet.distance + " m")));
-    if (pet.direction) {
-      const way = el("span", "way");
-      const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      arrow.setAttribute("viewBox", "0 0 12 12");
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", "M6 1 10 11 6 8.500 2 11Z");
-      path.setAttribute("transform", "rotate(" + pet.degrees + " 6 6)");
-      arrow.append(path);
-      way.append(arrow, t(language, pet.direction));
-      side.append(way);
-    }
-  }
-  item.append(petPortrait(pet), body, side);
   return item;
 }
 
@@ -98,7 +80,7 @@ const drawn = new WeakMap();
 function update(target, pets, far) {
   const before = new Map([...target.children].map((node) => [node.dataset.pet, node]));
   pets.forEach((pet, index) => {
-    const content = JSON.stringify([pet, language, view.position]);
+    const content = JSON.stringify([pet, language]);
     let node = before.get(String(pet.id));
     if (!node || drawn.get(node) !== content) {
       const next = row(pet, far);
@@ -130,7 +112,7 @@ function render() {
   area.head.setAttribute("aria-expanded", String(more.rows.length > 0));
   area.head.textContent = (more.rows.length ? "▾ " : "▸ ") + t(language, "Weitere Pets in diesem Gebiet ({count})", { count: more.count });
   area.more.hidden = !more.rows.length || more.count <= more.rows.length;
-  area.more.textContent = t(language, "und {count} weiter entfernte", { count: more.count - more.rows.length });
+  area.more.textContent = t(language, "und {count} weitere", { count: more.count - more.rows.length });
   scroll.scrollTop = top;
   list.hidden = view.rows.length === 0;
 }
@@ -182,8 +164,7 @@ function chime(volume) {
 }
 function noticeText(notice) {
   if (notice.kind === "near") {
-    const where = notice.distance === null ? "" : " · " + (notice.estimated ? "≈ " : "") + notice.distance + " m" + (notice.direction ? " " + t(language, notice.direction) : "");
-    return t(language, "{name} ist in der Nähe: {monster}", { name: notice.name, monster: notice.monster }) + where;
+    return t(language, "{name} ist in der Nähe: {monster}", { name: notice.name, monster: notice.monster });
   }
   return t(language, notice.level === 1 ? "{name} freigeschaltet" : notice.complete ? "{name} hat die höchste Stufe erreicht" : "{name} ist jetzt Stufe {level}", { name: notice.name, level: notice.level });
 }

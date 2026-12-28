@@ -78,7 +78,7 @@ export function cleanPetSettings(input) {
     clickThrough: input?.clickThrough === true,
     onlyInGame: input?.onlyInGame === true,
     hideComplete: input?.hideComplete !== false,
-    sort: ["distance", "progress", "missing"].includes(input?.sort) ? input.sort : "distance",
+    sort: input?.sort === "progress" ? "progress" : "missing",
     notifyLevelUps: input?.notifyLevelUps !== false,
     showArea: input?.showArea !== false,
     nearAlert: input?.nearAlert !== false,
@@ -275,12 +275,7 @@ export function createCatalog(data) {
   };
 }
 
-const directions = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"];
-// To the metre only when your place is sure.
-const metresShown = (distance, place) => place.estimated ? Math.max(5, Math.round(distance / 5) * 5) : Math.round(distance);
 const metres = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) / 100;
-// Degrees clockwise from north; the game's north is -y.
-const bearing = (a, b) => (Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI + 360) % 360;
 
 // Where you are. The game states it when you fight, dodge, mount, glide,
 // teleport or change maps, never for running alone. In between, the monsters
@@ -348,10 +343,9 @@ export function activeCollection(store, live) {
   return store.collections.find((c) => c.id === store.activeId) || null;
 }
 
-// Pets of the map you are on whose monsters are not in view. How far is only
-// known roughly: from one known spawn per monster and the places you have
-// seen it at (`spots`).
-function areaRows({ catalog, collection, settings, language, map, place, spots, skip }) {
+// Pets of the map you are on whose monsters are not in view, each with the
+// monster that has the most spawns there; the fewest missing souls first.
+function areaRows({ catalog, collection, settings, language, map, skip }) {
   const rows = [];
   for (const pet of catalog.data.pets) {
     if (skip.has(pet.id) || pet.unreleased) continue;
@@ -359,25 +353,23 @@ function areaRows({ catalog, collection, settings, language, map, place, spots, 
     if (!drops.length) continue;
     const state = petState(collection, pet.id);
     if (state.state === "complete" && settings.hideComplete) continue;
-    const best = drops.map((drop) => {
-      const points = [drop.at, ...(spots?.[drop.npc] || [])].filter(Boolean);
-      const at = place && points.reduce((a, b) => !a || metres(place.pos, b) < metres(place.pos, a) ? b : a, null);
-      return { drop, at, distance: at ? metres(place.pos, at) : null };
-    }).sort((a, b) => (a.distance ?? 1e9) - (b.distance ?? 1e9))[0];
-    const degrees = best.at ? bearing(place.pos, best.at) : null;
+    const best = drops.reduce((a, b) => (b.spawns || 0) > (a.spawns || 0) ? b : a);
     rows.push({
       id: pet.id, name: catalog.petName(pet, language), genus: pet.genus, genusName: catalog.genusName(pet.genus, language), ...state,
-      monster: catalog.text(best.drop.name, language),
-      zone: catalog.text(best.drop.zones[0], language),
-      distance: best.distance === null ? null : metresShown(best.distance, place),
-      direction: degrees === null ? null : directions[Math.round(degrees / 45) % 8], degrees: degrees === null ? null : Math.round(degrees) % 360
+      monster: catalog.text(best.name, language), zone: catalog.text(best.zones[0], language)
     });
   }
-  rows.sort((a, b) => (a.distance ?? 1e9) - (b.distance ?? 1e9) || b.total - a.total || a.id - b.id);
+  rows.sort((a, b) => orders[settings.sort](a, b) || a.id - b.id);
   return { count: rows.length, rows: settings.showArea ? rows.slice(0, AREA_ROWS) : [] };
 }
 
-export function radarView({ catalog, store, live, settings, language, now, spots }) {
+const last = (value) => value ?? Infinity;
+const orders = {
+  missing: (a, b) => (last(a.toMax) > last(b.toMax)) - (last(a.toMax) < last(b.toMax)),
+  progress: (a, b) => b.total - a.total
+};
+
+export function radarView({ catalog, store, live, settings, language, now }) {
   const status = radarStatus({ enabled: settings.enabled, live, store, now });
   const fresh = status !== "off" && status !== "no-meter";
   const collection = activeCollection(store, fresh ? live : null);
@@ -387,11 +379,10 @@ export function radarView({ catalog, store, live, settings, language, now, spots
   for (const npc of around?.npcs || []) {
     const entry = catalog.byNpc.get(npc.npc);
     if (!entry) continue;
-    const distance = place ? metres(place.pos, npc.pos) : null;
-    if (distance !== null && distance > FORGET_M) continue;
+    if (place && metres(place.pos, npc.pos) > FORGET_M) continue;
     for (const pet of entry.pets) {
       if (!near.has(pet.id)) near.set(pet.id, []);
-      near.get(pet.id).push({ npc: npc.npc, distance, degrees: place ? bearing(place.pos, npc.pos) : null, drop: entry.drop });
+      near.get(pet.id).push({ npc: npc.npc, drop: entry.drop });
     }
   }
   const favourites = new Set(collection?.favourites || []);
@@ -402,31 +393,21 @@ export function radarView({ catalog, store, live, settings, language, now, spots
     const state = petState(collection, id);
     const favourite = favourites.has(id);
     if (state.state === "complete" && settings.hideComplete && !favourite) return null;
-    const monsters = (near.get(id) || []).sort((a, b) => (a.distance ?? 1e9) - (b.distance ?? 1e9));
+    const monsters = near.get(id) || [];
     const kinds = new Map();
-    for (const m of monsters) kinds.set(m.npc, { ...(kinds.get(m.npc) || { name: catalog.text(m.drop.name, language), level: m.drop.level, count: 0, distance: m.distance }), count: (kinds.get(m.npc)?.count || 0) + 1 });
-    const nearest = monsters[0];
+    for (const m of monsters) kinds.set(m.npc, { ...(kinds.get(m.npc) || { name: catalog.text(m.drop.name, language), level: m.drop.level, count: 0 }), count: (kinds.get(m.npc)?.count || 0) + 1 });
     return {
       id, name: catalog.petName(pet, language), genus: pet.genus, genusName: catalog.genusName(pet.genus, language), ...state,
       favourite, goal: collection?.goals[id] || 0, farming: farmed.includes(id), near: monsters.length,
-      monsters: [...kinds.values()].slice(0, 3),
-      distance: nearest?.distance != null ? Math.round(nearest.distance) : null,
-      direction: nearest?.degrees != null && nearest.distance >= 1 ? directions[Math.round(nearest.degrees / 45) % 8] : null,
-      degrees: nearest?.degrees != null ? Math.round(nearest.degrees) : null
+      monsters: [...kinds.values()].sort((a, b) => b.count - a.count).slice(0, 3)
     };
   }).filter(Boolean);
-  const last = (value) => value ?? Infinity;
-  const order = {
-    distance: (a, b) => last(a.distance) - last(b.distance) || b.near - a.near,
-    progress: (a, b) => b.total - a.total || last(a.distance) - last(b.distance),
-    missing: (a, b) => last(a.toMax) - last(b.toMax) || last(a.distance) - last(b.distance)
-  }[settings.sort];
-  rows.sort((a, b) => b.favourite - a.favourite || order(a, b) || a.id - b.id);
+  // What is in view comes before favourites that are not.
+  rows.sort((a, b) => b.favourite - a.favourite || (b.near > 0) - (a.near > 0) || orders[settings.sort](a, b) || a.id - b.id);
   return {
-    status, rows, area: around?.map ? areaRows({ catalog, collection, settings, language, map: around.map, place, spots, skip: new Set(rows.map((row) => row.id)) }) : { count: 0, rows: [] },
+    status, rows, area: around?.map ? areaRows({ catalog, collection, settings, language, map: around.map, skip: new Set(rows.map((row) => row.id)) }) : { count: 0, rows: [] },
     map: fresh && around?.map ? catalog.mapName(around.map, language) || null : null, mapId: around?.map || null,
     character: fresh ? live.who?.name || null : null, syncedAt: collection?.syncedAt || null,
-    position: place ? (place.estimated ? "estimated" : "exact") : "unknown",
     gameActive: fresh ? live.gameActive === true : null
   };
 }
@@ -442,7 +423,7 @@ export function nearAlerts(view, seen, now) {
   for (const row of view.rows) {
     if (!row.favourite || !row.near || row.state === "complete") continue;
     if (now - (seen.get(row.id) ?? -Infinity) > ALERT_AGAIN_MS) {
-      alerts.push({ kind: "near", pet: row.id, name: row.name, monster: row.monsters[0]?.name || "", distance: row.distance, direction: row.direction, estimated: view.position !== "exact" });
+      alerts.push({ kind: "near", pet: row.id, name: row.name, monster: row.monsters[0]?.name || "" });
     }
     seen.set(row.id, now);
   }

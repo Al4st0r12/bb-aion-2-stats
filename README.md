@@ -6,7 +6,7 @@ BB-Aion 2 Stats zeigt dir unter Windows deine Charakterwerte, Ausrüstung, Seele
 
 [Zur Schritt-für-Schritt-Anleitung](#installation)
 
-[**Windows-Installer herunterladen · v2.1.1**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.1/BB-AION-2-Stats-Setup-2.1.1.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v2.1.2**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.2/BB-AION-2-Stats-Setup-2.1.2.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -21,7 +21,8 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 ## Funktionen
 
 - Optionales DPS-Meter-Fenster im BB-AION-Design. Spielpakete und Kämpfe werden lokal verarbeitet und gespeichert. Kein Konto und keine Kampf-Uploads. Das Fenster lässt sich über die DPS-Meter-Steuerung auf dem Hauptbildschirm öffnen und startet nie automatisch mit der Windows-App.
-- Pet-Radar als eigenes Overlay: passende Monster in der Nähe mit Entfernung und Richtung, Entwicklungsstufe und fehlende Seelen je Pet. Benötigt das laufende DPS-Meter.
+- Pet-Radar als eigenes Overlay: passende Monster in der Nähe, Entwicklungsstufe und fehlende Seelen je Pet. Ein Klick zeigt die Spawnpunkte auf der Karte. Benötigt das laufende DPS-Meter.
+- Pet-Radar zeigt keine Entfernungs- oder Richtungswerte mehr an. Sortierung nach fehlenden Seelen oder Fortschritt.
 - Pet-Karte mit den echten Gebietskarten, Spawnpunkten und eigener Position, ohne Internet nutzbar. Pet-Bilder kommen vom Bildserver von NCSOFT und lassen sich abschalten.
 - Pet-Sammlung mit Suche, Filtern, Fundorten, Favoriten und Farmzielen, lokal gespeichert und nach Server und Konto getrennt.
 - Favoriten-Alarm im Pet-Radar mit einstellbarem Ton, sobald ein Monster eines unfertigen Favoriten in der Nähe ist.
@@ -84,8 +85,8 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ### 1. Windows-App installieren
 
-1. Lade den [Windows-Installer für BB-Aion 2 Stats 2.1.1](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.1/BB-AION-2-Stats-Setup-2.1.1.exe) herunter. Der Link startet den Download direkt. Du brauchst weder ein GitHub-Konto noch Programmierwerkzeuge.
-2. Öffne im Ordner **Downloads** die Datei **BB-AION-2-Stats-Setup-2.1.1.exe**. Windows kann einen unbekannten Herausgeber anzeigen, da der Installer unsigniert ist. Prüfe vor dem Fortfahren, ob die Datei aus dem oben verlinkten GitHub-Release stammt.
+1. Lade den [Windows-Installer für BB-Aion 2 Stats 2.1.2](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.2/BB-AION-2-Stats-Setup-2.1.2.exe) herunter. Der Link startet den Download direkt. Du brauchst weder ein GitHub-Konto noch Programmierwerkzeuge.
+2. Öffne im Ordner **Downloads** die Datei **BB-AION-2-Stats-Setup-2.1.2.exe**. Windows kann einen unbekannten Herausgeber anzeigen, da der Installer unsigniert ist. Prüfe vor dem Fortfahren, ob die Datei aus dem oben verlinkten GitHub-Release stammt.
 3. Wähle den Installationsordner oder übernimm den Vorschlag. Schließe die Installation ab und öffne **BB-AION 2 Stats** über das Startmenü.
 
 ### 2. Dein erstes Profil laden

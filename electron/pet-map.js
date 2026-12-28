@@ -75,7 +75,6 @@ function place() {
   if (me) put(me, map.me.pos);
   explain(map, width, height);
 }
-const metres = (a, b) => Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 100);
 // What the picked dot is, in a small box beside it.
 function explain(map, width, height) {
   const info = byId("map-info");
@@ -91,7 +90,6 @@ function explain(map, width, height) {
     lines.push(spawn.name + " · " + t(language, "Level {level}", { level: spawn.level }), spawn.zone,
       t(language, seen ? "Hier hast du das Monster schon gesehen" : "Bekannter Spawnpunkt"),
       [spawn.count ? t(language, "{count} Spawns", { count: spawn.count }) : "", spawn.chance ? t(language, "Chance {chance}", { chance: spawn.chance }) : ""].filter(Boolean).join(" · "));
-    if (map.me) lines.push((map.me.estimated ? "≈ " : "") + t(language, "{count} m von dir entfernt", { count: metres(pos, map.me.pos) }));
   }
   info.replaceChildren(...lines.filter(Boolean).map((line, index) => {
     const node = document.createElement(index ? "span" : "strong");

@@ -1,4 +1,11 @@
 # Änderungsprotokoll
+## 2.1.2 – Pet-Radar ohne Meterangaben
+
+- Meter- und Richtungsangaben sind aus dem Pet-Radar, dem Favoriten-Alarm und der Karte entfernt, weil sie nicht zuverlässig stimmten.
+- Ein Klick auf ein Pet im Radar zeigt wie bisher seine Spawnpunkte auf der Karte.
+- Das Radar sortiert nach fehlenden Seelen oder Fortschritt statt nach Entfernung. Favoriten und Pets mit Monstern in der Nähe stehen oben.
+- Die lokalen Versionshinweise stehen in [release-notes/v2.1.2.md](release-notes/v2.1.2.md).
+
 ## 2.1.1 – Farmhilfe, Favoriten-Alarm und voller Verlauf
 
 - „Was lohnt sich jetzt?“ in der Pet-Sammlung: je Gebiet die Pets, die am schnellsten fertig sind (fehlende Seelen im Verhältnis zu den Spawns). Startet mit dem zuletzt besuchten Gebiet.

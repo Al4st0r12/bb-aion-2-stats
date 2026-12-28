@@ -108,7 +108,7 @@ test("status never calls old or missing data live", () => {
   assert.equal(status(live({ session: 101 })), "saved", "a new run has not confirmed it yet");
 });
 
-test("the radar groups monsters by pet with distance and direction, hides complete pets and keeps favourites", () => {
+test("the radar groups monsters by pet, hides complete pets and keeps favourites", () => {
   const store = fresh();
   const krall = data.pets.find((p) => p.id === 1002);
   const other = data.pets.find((p) => p.id === 1003);
@@ -119,19 +119,19 @@ test("the radar groups monsters by pet with distance and direction, hides comple
   const view = (more, l = live({ around })) => radarView({ catalog, store, live: l, settings: settings(more), language: "de", now: 50_000 });
   const [row, ...rest] = view().rows;
   assert.equal(rest.length, 0, "one row per pet, the complete one hidden");
-  assert.deepEqual([row.id, row.near, row.distance, row.direction, row.toNext, row.toMax], [1002, 2, 10, "O", 15, 90]);
+  assert.deepEqual([row.id, row.near, row.toNext, row.toMax], [1002, 2, 15, 90]);
   assert.equal(row.name, "Fronarbeiter (Krall)");
   assert.equal(view().map, "Verteron");
   assert.equal(view({ hideComplete: false }).rows.length, 2);
   store.collections[0].favourites = [1003, 1010];
   assert.deepEqual(view().rows.map((r) => r.id), [1003, 1010, 1002], "favourites first, also when not around");
-  assert.equal(view().rows[1].distance, null);
+  for (const shown of view().rows) assert.ok(!("distance" in shown || "direction" in shown), "no distances in the radar");
   store.collections[0].favourites = [];
   assert.equal(view({}, live({ around: { map: 1110, me: around.me, npcs: [] } })).rows.length, 0, "gone after a zone change");
   assert.equal(view({}, live({ around, at: 30_000 })).rows.length, 0, "old surroundings are not shown");
 });
 
-test("an estimated position is marked, and none gives no distance", () => {
+test("an estimated position is marked, and monsters show without one", () => {
   assert.equal(locate({ me: null, npcs: [] }, 0), null);
   assert.equal(locate({ me: { pos: [0, 0, 0], at: 0 }, npcs: [] }, 1_000).estimated, false);
   assert.equal(locate({ me: { pos: [0, 0, 0], at: 0 }, npcs: [] }, 60_000).estimated, true);
@@ -139,7 +139,7 @@ test("an estimated position is marked, and none gives no distance", () => {
   const store = fresh();
   const krall = data.pets.find((p) => p.id === 1002).drops[0].npc;
   const [row] = radarView({ catalog, store, live: live({ around: { map: 1010, me: null, npcs: [npc(1, krall, 5, 5)] } }), settings: settings(), language: "en", now: 50_000 }).rows;
-  assert.deepEqual([row.distance, row.direction, row.state, row.toMax], [null, null, "unknown", null], "unknown progress is not shown as zero");
+  assert.deepEqual([row.near, row.state, row.toMax], [1, "unknown", null], "unknown progress is not shown as zero");
 });
 
 test("the collection view counts only pets that take souls", () => {
@@ -152,9 +152,9 @@ test("the collection view counts only pets that take souls", () => {
 });
 
 test("settings stay within their limits and damaged ones fall back", () => {
-  assert.deepEqual(cleanPetSettings(null), { enabled: false, opacity: 0.92, fontScale: 100, rowHeight: 58, width: 380, height: 420, locked: false, clickThrough: false, onlyInGame: false, hideComplete: true, sort: "distance", nearAlert: true, notifyLevelUps: true, showArea: true, pictures: true });
+  assert.deepEqual(cleanPetSettings(null), { enabled: false, opacity: 0.92, fontScale: 100, rowHeight: 58, width: 380, height: 420, locked: false, clickThrough: false, onlyInGame: false, hideComplete: true, sort: "missing", nearAlert: true, notifyLevelUps: true, showArea: true, pictures: true });
   const wild = cleanPetSettings({ opacity: 0, fontScale: 9999, width: "x", sort: "<b>", x: 1.4, y: 2 });
-  assert.deepEqual([wild.opacity, wild.fontScale, wild.width, wild.sort, wild.x], [0.3, 150, 380, "distance", 1]);
+  assert.deepEqual([wild.opacity, wild.fontScale, wild.width, wild.sort, wild.x], [0.3, 150, 380, "missing", 1]);
 });
 
 test("every text of the pet windows has an English translation", async () => {
@@ -203,22 +203,18 @@ test("the service follows the meter's files, saves the collection and signals th
   await again.stop();
 });
 
-test("the radar lists the other pets of the area, nearest first", () => {
+test("the radar lists the other pets of the area, fewest missing souls first", () => {
   const store = fresh();
-  feed(store, [list(1, A, [[1002, 3]])]);
+  feed(store, [list(1, A, [[1002, 3]], [[1003, 4]])]);
   const krall = catalog.byId.get(1003).drops.find((d) => d.map === 1010) || catalog.data.pets.find((p) => p.id !== 1002 && p.drops.some((d) => d.map === 1010)).drops.find((d) => d.map === 1010);
-  const view = (settings_, spots) => radarView({ catalog, store, live: live({ around: { map: 1010, me: { pos: [krall.at[0], krall.at[1], 0], at: now }, npcs: [] } }), settings: { ...settings(), ...settings_ }, language: "de", now, spots });
+  const view = (settings_) => radarView({ catalog, store, live: live({ around: { map: 1010, me: { pos: [krall.at[0], krall.at[1], 0], at: now }, npcs: [] } }), settings: { ...settings(), ...settings_ }, language: "de", now });
   const { area } = view({});
   assert.ok(area.count > 40 && area.rows.length === 40);
-  assert.equal(area.rows[0].distance, 0);
+  assert.equal(area.rows[0].id, 1003);
   assert.ok(area.rows.every((r) => r.level === 0), "the pet's level, not the monster's");
-  assert.ok(area.rows.every((r, i) => !i || r.distance >= area.rows[i - 1].distance));
+  assert.ok(area.rows.every((r, i) => !i || r.toMax >= area.rows[i - 1].toMax && !("distance" in r)));
   assert.ok(!area.rows.some((r) => r.id === 1002), "complete pets stay hidden");
   assert.deepEqual(view({ showArea: false }).area, { count: area.count, rows: [] });
-  // A place you have seen the monster at counts too.
-  const last = area.rows.at(-1);
-  const npc = catalog.byId.get(last.id).drops.find((d) => d.map === 1010).npc;
-  assert.equal(view({}, { [npc]: [[krall.at[0], krall.at[1]]] }).area.rows.find((r) => r.id === last.id).distance, 0);
 });
 
 test("the map of a pet holds its spawns, the ones seen and you", () => {
@@ -335,11 +331,16 @@ test("what is worth it: fewest missing souls per spawn first, finished pets left
   assert.deepEqual(worthView({ catalog, collection: null, language: "de" }), []);
 });
 
+test("the old sorting by distance becomes the one by missing souls", () => {
+  assert.equal(cleanPetSettings({ sort: "distance" }).sort, "missing");
+  assert.equal(cleanPetSettings({ sort: "progress" }).sort, "progress");
+});
+
 test("a favourite nearby is announced once, and again only after it was away", () => {
-  const row = { id: 1, name: "Karpi", favourite: true, near: true, state: "partial", monsters: [{ name: "Karpfen" }], distance: 12, direction: "NO" };
+  const row = { id: 1, name: "Karpi", favourite: true, near: true, state: "partial", monsters: [{ name: "Karpfen" }] };
   const seen = new Map();
   const at = (minutes, more) => nearAlerts({ position: "exact", rows: [{ ...row, ...more }] }, seen, minutes * 60_000);
-  assert.deepEqual(at(0), [{ kind: "near", pet: 1, name: "Karpi", monster: "Karpfen", distance: 12, direction: "NO", estimated: false }]);
+  assert.deepEqual(at(0), [{ kind: "near", pet: 1, name: "Karpi", monster: "Karpfen" }]);
   assert.equal(at(1).length, 0);
   assert.equal(at(2, { near: false }).length, 0);
   assert.equal(at(3).length, 0, "only out of sight for a moment");

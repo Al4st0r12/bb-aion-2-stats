@@ -63,7 +63,7 @@ export async function createPetService(options) {
 
   async function view() {
     const settings = await getSettings();
-    return radarView({ catalog, store: await store.peek(), live, settings: settings.petTracker, language: settings.language, now: now(), spots });
+    return radarView({ catalog, store: await store.peek(), live, settings: settings.petTracker, language: settings.language, now: now() });
   }
   // Only what the player can see changing goes to the window.
   async function publish(force = false) {
