@@ -24,10 +24,10 @@ async function readJson(path) {
 }
 
 export async function createPetService(options) {
-  const { folder, getSettings, onView, onLive, onChange, onNotice } = options;
+  const { folder, getSettings, onView, onLive, onChange, onNotice, onDesign } = options;
   const now = options.now || Date.now;
   const paths = {
-    control: join(folder, "pet-control.json"), live: join(folder, "pet-live.json"), events: join(folder, "pet-events.json"), spots: join(folder, "pet-spots.json")
+    control: join(folder, "pet-control.json"), live: join(folder, "pet-live.json"), events: join(folder, "pet-events.json"), spots: join(folder, "pet-spots.json"), design: join(folder, "dps-design.json")
   };
   const catalog = createCatalog(JSON.parse(await readFile(options.catalogPath, "utf8")));
   // Size of the map pictures in assets/maps.
@@ -54,6 +54,9 @@ export async function createPetService(options) {
   let live = null;
   let liveStamp = 0;
   let eventsStamp = 0;
+  // The DPS meter's design; it stays when the meter is closed.
+  let design = "";
+  let designStamp = 0;
   let enabled = false;
   let stopped = false;
   let timers = [];
@@ -104,6 +107,18 @@ export async function createPetService(options) {
     finally { eventsBusy = false; }
   }
 
+  async function pollDesign() {
+    const stamp = (await stat(paths.design).catch(() => null))?.mtimeMs || 0;
+    if (stamp === designStamp) return;
+    const file = stamp ? await readJson(paths.design) : null;
+    if (stamp && !file) return;
+    designStamp = stamp;
+    const next = /^[a-z]{3,20}$/.test(file?.theme) ? file.theme : "";
+    if (next === design) return;
+    design = next;
+    onDesign?.(design);
+  }
+
   async function pollLive() {
     if (liveBusy || stopped) return;
     liveBusy = true;
@@ -116,6 +131,7 @@ export async function createPetService(options) {
         const map = next?.around?.map;
         if (pictures[map] && map !== here) { here = map; spotsChanged = true; onChange?.(); }
       }
+      await pollDesign();
       if (now() - spotsSavedAt >= SPOTS_SAVE_MS) await saveSpots();
       await publish();
       onLive?.();
@@ -155,6 +171,7 @@ export async function createPetService(options) {
       if (on) await pollLive();
     },
     view, publish,
+    design: () => design,
     async collection() {
       const settings = await getSettings();
       // The tab also works with the radar off: then without who is playing.

@@ -6,6 +6,10 @@ Der BB-AION-2.0.0-Stand wurde am 16.12.2026 veröffentlicht. BB-AION-Anpassungen
 
 Version 2.1.0 (27.12.2026) ergänzt `src-tauri/src/capture/pets.rs` und `src-tauri/src/pet_bridge.rs`. Sie lesen Pet-Liste, Seelen, Monster in Reichweite und die eigene Position aus den bereits erfassten Spielpaketen und übergeben sie als lokale Dateien an die Windows-App. Die Paketaufbauten stammen aus „Shugo's Ledger“ (taengu/A2Tools-Plugins, GPL-3.0).
 
+Version 2.1.3 (28.12.2026) ergänzt den Kampfbericht (`public/src/js/fightReport.js`, `fightReportModel.js`, `src/bb-report.css`), sechs Designs (`src/bb-designs.css`) und die Hilfe in den Einstellungen (`public/src/js/settingsHelp.js`, `src/bb-help.css`). Der Rust-Teil speichert je Tod die letzten Monstertreffer (`DeathPoint.hits`). Geändert sind außerdem `details.js`, `fightReplay.js`, `fightCompare.js`, `buffTimeline.js`, `core.js`, `tauriBridge.js` und die Sprachdateien.
+
+Version 2.1.3 zeichnet außerdem die ersten sechs Designs neu und ergänzt drei Designs mit eigenen Figuren (`src/mascots`, erzeugt von `tools/build-mascots.py` im Hauptprojekt, GPL-3.0-only) und den Befehl `bb_design`, der den Namen des Designs als `dps-design.json` an die Windows-App übergibt.
+
 ## Umfang der Windows-Ausgabe
 
 Der Windows-Build verwendet die Cargo-Features `desktop,bb-public-profile` ohne das optionale `online`-Cargo-Feature. A2Tools-Konten, Uploads, Berichte, Cloud-Overlaydienste und deren Online-Updateprüfung sind damit nicht Bestandteil des Builds. Die optionale Charakterklassenerkennung fragt öffentliche NC-Profile ab. Kampfdaten und Einstellungen bleiben lokal. Interne Schlüssel und Datenformate mit früheren Produktpräfixen werden zur Kompatibilität mit vorhandenen lokalen Einstellungen und Kampfverläufen beibehalten.

@@ -107,3 +107,14 @@ test("a fight saved without hit times cannot be replayed", () => {
   rec.details.skills.forEach((s) => { s.hitTimestamps = []; });
   assert.equal(buildReplayModel(rec).damageTimed, false);
 });
+
+test("a chosen part of the fight holds only its own hits and deaths", () => {
+  const cut = cutReplayAt(buildReplayModel(record()), 7_000, 4_000);
+  assert.equal(cut.battleTime, 3_000);
+  const row = (code) => cut.details.skills.find((s) => s.code === code);
+  assert.deepEqual([row(100).time, row(100).dmg, [...row(100).hitTimestamps].join()], [1, 250, "6000"]);
+  assert.deepEqual([row(200).time, row(200).dmg, row(200).crit], [1, 200, 1]);
+  assert.equal(row(300), undefined, "a row without times has no place in a part");
+  assert.deepEqual(cut.details.deaths.map((d) => d.tsMs), [4_000]);
+  assert.equal(cut.worldBossObservedDamage, null);
+});

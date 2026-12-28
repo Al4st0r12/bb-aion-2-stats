@@ -1719,11 +1719,11 @@
     "fightResetLabel": "전투 데이터 자동 초기화",
     "fightResetValue": "마지막 전투 활동 후 1분 30초가 지나면 이전 전투 데이터를 지웁니다.",
     "changeImage": "이미지 변경",
-    "themeAbyssNote": "발광 선이 있는 전술 프레임",
-    "themeShugoNote": "청동 장식 프레임",
-    "themeDimensionNote": "엇갈린 레이어와 균열 테두리",
-    "themeFrostNote": "수정 테두리와 서리 유리",
-    "themeEmeraldNote": "조각된 석재와 사원 부조",
+    "themeAbyssNote": "육각 무늬와 밝은 소나 막대의 잠수 콘솔",
+    "themeShugoNote": "새겨진 청동과 윤나는 금빛 막대",
+    "themeDimensionNote": "깨진 유리, 빛나는 균열, 칼날 모양 막대",
+    "themeFrostNote": "고드름, 눈 결정, 깎은 얼음 막대",
+    "themeEmeraldNote": "덩굴이 뒤덮은 비취 판",
     "imageProcessing": "이미지 준비 중…",
     "recognizingCharacter": "캐릭터를 확인하는 중",
     "waitingForServer": "서버 확인 중",
@@ -1733,6 +1733,278 @@
     "previewPlayer": "내 캐릭터",
     "previewSample": "예시 값 · 미리보기 전용",
     "themeCrimson": "진홍의 선봉",
-    "themeCrimsonNote": "짙은 붉은 패널과 선홍빛 강조, 은은한 금색 디테일"
+    "themeCrimsonNote": "발톱 자국과 베인 막대, 나는 금색",
+    "themeNebula": "성운",
+    "themeNebulaNote": "별하늘과 부드러운 캡슐, 보라에서 분홍으로 변하는 막대",
+    "themeTerminal": "네온 터미널",
+    "themeTerminalNote": "고정폭 글꼴, 주사선, 분할된 막대",
+    "themeChronicle": "전쟁 연대기",
+    "themeChronicleNote": "가죽 장정 속 양피지와 잉크",
+    "themeForge": "용의 대장간",
+    "themeForgeNote": "각진 철과 갈라진 용암 막대",
+    "themeSakura": "벚꽃",
+    "themeSakuraNote": "둥근 모양과 연분홍, 흩날리는 꽃잎",
+    "themeClear": "선명하게",
+    "themeClearNote": "장식 없는 최고 대비, 색각 이상에도 적합",
+    "themeVoltfox": "폭풍 여우",
+    "themeVoltfoxNote": "폭풍의 전령 볼타: 막대마다 번개",
+    "themeLantern": "나방 등불",
+    "themeLanternNote": "야시장의 루마: 종이 등불 같은 막대",
+    "themeReef": "해파리 산호초",
+    "themeReefNote": "해파리 모자를 쓴 퀼라: 물이 찬 막대"
+  },
+  "report": {
+    "tab": {
+      "overview": "개요",
+      "skills": "스킬",
+      "timeline": "타임라인·버프",
+      "deaths": "사망",
+      "compare": "비교"
+    },
+    "unknown": "알 수 없음",
+    "everyone": "전체",
+    "you": "나",
+    "focusHint": "클릭하면 이 플레이어의 스킬, 버프, 분석을 표시합니다",
+    "kpi": {
+      "duration": "시간",
+      "groupDps": "파티 DPS",
+      "rank": "{count}명 중 {rank}위 · {share}",
+      "active": "활동 시간",
+      "activeHint": "생존 중",
+      "deaths": "사망",
+      "notRecorded": "기록 없음",
+      "lost": "약 {amount} 피해 손실",
+      "noDeaths": "사망자 없음"
+    },
+    "scope": {
+      "whole": "전체 전투",
+      "part": "선택 구간"
+    },
+    "help": {
+      "active": "살아 있는 동안 공격한 시간의 비율입니다. 2.5초가 넘는 공백은 대기로 계산합니다.",
+      "lost": "추정치: 쓰러진 시간 × 생존 중 자신의 DPS.",
+      "taken": "전체 전투만 기록되어 선택 구간에서는 비어 있습니다."
+    },
+    "nav": {
+      "hint": "드래그하여 구간 선택",
+      "label": "전투 중 피해량, 사망 및 마커",
+      "whole": "전체",
+      "first": "처음 30초",
+      "burst": "최고 30초",
+      "last": "마지막 30초"
+    },
+    "death": {
+      "of": "{name} 사망",
+      "unknown": "이 전투의 사망은 기록되지 않았습니다.",
+      "none": "아무도 죽지 않았습니다. 완벽한 전투!",
+      "summary": "사망 {count}회 · 약 {lost} 피해 손실",
+      "killers": "가장 잦은 마지막 타격:",
+      "stayed": "끝까지 쓰러짐",
+      "down": "{time}초 쓰러짐",
+      "cost": "약 {amount} 피해 손실",
+      "show": "타임라인에서 보기",
+      "lastHit": "마지막 타격",
+      "before": "{time}초 전",
+      "noHits": "이 사망 전 피격 기록이 없습니다. 2.1.3 버전부터 저장됩니다.",
+      "buffs": "활성 버프:"
+    },
+    "find": {
+      "heading": "주요 분석",
+      "hint": "{name} 기준, 전체 전투",
+      "noDeaths": {
+        "title": "사망자 없음",
+        "text": "파티 전원이 끝까지 생존했습니다."
+      },
+      "deathsCost": {
+        "title": "사망 {count}회로 피해의 약 {percent} 손실",
+        "text": "파티 전체로 약 {lost} 감소."
+      },
+      "ownDeaths": {
+        "title": "{name}: {time} 쓰러짐",
+        "text": "{count}회 사망, 약 {lost} 피해 손실."
+      },
+      "aboveMedian": {
+        "title": "평소보다 {percent} 높음",
+        "text": "이 보스와의 최근 {count}회 전투와 비교."
+      },
+      "belowMedian": {
+        "title": "평소보다 {percent} 낮음",
+        "text": "이 보스와의 최근 {count}회 전투와 비교."
+      },
+      "lessActive": {
+        "title": "{name}의 공격 시간 {percent}",
+        "text": "{otherName}은(는) {otherPercent}. 공백을 줄이면 피해가 늘어납니다."
+      },
+      "veryActive": {
+        "title": "{name}의 공격 시간 {percent}",
+        "text": "대기 시간이 거의 없습니다."
+      },
+      "buffGap": {
+        "title": "{buff}: {name} {percent}에 그침",
+        "text": "{otherName}은(는) 전투의 {otherPercent} 동안 유지했습니다."
+      },
+      "staggerMissed": {
+        "title": "무력화 게이지 {total}회 중 {count}회 실패",
+        "text": "클릭하면 각자의 기여도를 볼 수 있습니다."
+      },
+      "staggerAll": {
+        "title": "모든 무력화 성공 ({total})",
+        "text": "파티가 모든 기회를 살렸습니다."
+      },
+      "topSkill": {
+        "title": "{skill}이(가) 피해의 {percent}",
+        "text": "이 전투에서 {name}의 최고 스킬."
+      },
+      "strongest": {
+        "title": "최고 구간: {from} – {to}",
+        "text": "파티 DPS {dps}."
+      }
+    },
+    "col": {
+      "player": "플레이어",
+      "dps": "DPS",
+      "share": "비율",
+      "active": "활동",
+      "crit": "치명타",
+      "heal": "치유",
+      "taken": "받은 피해",
+      "deaths": "사망",
+      "skill": "스킬"
+    },
+    "group": {
+      "heading": "파티",
+      "hint": "플레이어를 클릭해 집중 분석",
+      "part": "{from} – {to} 구간만"
+    },
+    "skills": {
+      "heading": "주요 스킬: {name}",
+      "all": "전체 스킬"
+    },
+    "buffs": {
+      "heading": "버프: {name}",
+      "hint": "전체 전투 대비 비율",
+      "all": "전체 버프",
+      "none": "기록된 지속 버프가 없습니다."
+    },
+    "notes": {
+      "heading": "내 메모",
+      "hint": "이 PC에만 저장",
+      "placeholder": "잘된 점과 다음에 바꿀 점은?",
+      "time": "시점 (분:초)",
+      "marker": "마커 (예: 2페이즈)",
+      "add": "추가",
+      "remove": "마커 {name} 삭제"
+    },
+    "compare": {
+      "none": "이 보스와의 이전 전투 기록이 없습니다. 다음 전투부터 비교할 수 있습니다.",
+      "with": "비교 대상",
+      "best": "최고 기록",
+      "failed": "이 전투를 불러오지 못했습니다.",
+      "loading": "전투 불러오는 중…",
+      "this": "이번 전투",
+      "other": "이전 전투",
+      "diff": "차이",
+      "dpsDiff": "DPS 차이",
+      "figures": "나 자신과의 비교",
+      "note": "파티, 장비, 보스 패턴도 결과에 영향을 줍니다.",
+      "curve": "시간별 내 피해량",
+      "skills": "차이의 원인",
+      "skillsHint": "스킬별 DPS와 분당 타격",
+      "perMinute": "분당 {count}",
+      "modeHistory": "내 이전 전투",
+      "modePlayers": "이 전투의 두 플레이어"
+    },
+    "vs": {
+      "myDps": "내 DPS",
+      "groupDps": "파티 DPS",
+      "duration": "시간",
+      "share": "내 비율",
+      "active": "활동 시간",
+      "crit": "치명타",
+      "back": "후방 공격",
+      "myDeaths": "내 사망",
+      "groupDeaths": "파티 사망"
+    },
+    "tools": {
+      "buffsOf": "표시:",
+      "columns": "열:",
+      "columnsHint": "개별 열은 오른쪽 위 톱니바퀴에서 선택합니다.",
+      "compare": "비교:"
+    },
+    "columns": {
+      "simple": "간단히",
+      "combat": "전투",
+      "all": "전체"
+    }
+  },
+  "help": {
+    "title": "도움말",
+    "intro": "자주 묻는 질문에 대한 답변입니다. 설정 옆 물음표는 그 설정을 설명합니다.",
+    "always": "모든 설명 항상 표시",
+    "explain": "설명",
+    "search": "설정 찾기",
+    "nothing": "결과가 없습니다. 다른 단어로 찾아보세요.",
+    "goTo": "“{name}”(으)로 이동",
+    "location": "서버 / 지역 (선택)",
+    "pages": {
+      "connection": "미터가 게임과 캐릭터를 찾는 방법입니다. 보통 자동으로 인식됩니다.",
+      "meter": "전투 중 표시 내용, 숨김 조건, 버튼을 정합니다.",
+      "appearance": "언어, 글꼴, 크기, 투명도입니다. 전체 디자인은 디자인 메뉴에 있습니다.",
+      "damageNumbers": "미터와 별개로 내 타격을 게임 위에 숫자로 표시합니다.",
+      "keybinds": "게임 중에도 작동하는 단축키입니다. 칸을 클릭하고 원하는 조합을 누르세요.",
+      "advanced": "훈련, 저장된 전투, 문제 해결용입니다. 그대로 두어도 됩니다."
+    },
+    "tips": {
+      "location": "캐릭터 카드에만 표시됩니다. 비워 두면 감지된 서버를 사용합니다.",
+      "dpsSuffix": "“13k” 대신 “13k/s”로 표시합니다. 값은 같습니다.",
+      "healAlert": "힐러용: HP가 낮은 파티원을 미터에 표시합니다.",
+      "healThreshold": "알림을 표시할 HP 기준입니다. 대부분 50%가 적당하며, 높이면 더 일찍 자주 알립니다.",
+      "layoutButton": "모든 요소를 한 번에 옮길 수 있게 하는 버튼을 추가합니다.",
+      "language": "미터, 전투 보고서, 스킬 이름의 언어입니다.",
+      "theme": "피해 막대의 색입니다. “직업 색상”은 직업마다 색이 다릅니다. 일부 디자인은 자체 막대를 우선 사용합니다.",
+      "meterLayout": "미터가 차지하는 공간입니다. 슬림 레이아웃은 작은 화면에 적합합니다.",
+      "barGap": "플레이어 사이 간격입니다. 넓으면 여유롭고 좁으면 미터가 짧아집니다.",
+      "bold": "굵게 표시할 글자입니다. 밝은 배경이나 멀리서 볼 때 유용합니다.",
+      "imageFor": "모든 캐릭터용 또는 현재 캐릭터 전용 이미지입니다. 전용 이미지가 우선합니다.",
+      "crop": "“채우기”는 전체를 덮고 가장자리를 자릅니다. “전체 이미지”는 모두 보이지만 여백이 생길 수 있습니다.",
+      "zoom": "이미지를 확대합니다. 그다음 미리보기에서 원하는 위치로 끄세요.",
+      "rotation": "이미지를 회전합니다. 0°가 똑바른 상태입니다.",
+      "overlay": "이미지의 선명도입니다. 숫자가 잘 안 보이면 낮추세요.",
+      "damageNumbers": "게임 위 숫자를 켭니다. 아래 설정은 켜져 있을 때만 적용됩니다.",
+      "keyReload": "미터를 비웁니다. 저장된 전투는 기록에 남습니다.",
+      "keyToggle": "미터를 숨기거나 다시 표시합니다. 숨겨도 계속 기록합니다.",
+      "keyLock": "잠그면 클릭이 게임으로 전달됩니다. 같은 키로 해제합니다.",
+      "keyLayout": "미터와 추가 창 배치를 시작하고 끝냅니다."
+    },
+    "answers": {
+      "empty": {
+        "q": "미터에 아무것도 표시되지 않아요",
+        "a": "1. 적을 공격하세요. 첫 타격 후에 표시됩니다.\n2. “보스” 모드에서는 보스만 집계합니다. 미터 하단의 대상을 “전체”로 바꿔 확인하세요.\n3. VPN 사용 시 자동 감지를 끄고 VPN 어댑터를 선택한 뒤 게임에서 지역을 한 번 이동하세요."
+      },
+      "unknown": {
+        "q": "내 캐릭터가 인식되지 않아요",
+        "a": "게임은 접속하거나 지역을 이동할 때 이름을 보냅니다. 접속 전에 미터를 켜거나 지역을 이동하세요.\n그래도 안 되면 게임과 똑같이 이름을 입력하세요."
+      },
+      "clicks": {
+        "q": "게임 대신 미터가 클릭돼요",
+        "a": "잠금 버튼을 켜세요. 잠그면 모든 클릭이 게임으로 전달됩니다."
+      },
+      "gone": {
+        "q": "미터가 저절로 사라져요",
+        "a": "“미터 숨기기 또는 닫기” 옵션이 켜져 있습니다. 비전투, 파티 없음, 다른 창이 앞에 있을 때 숨겨질 수 있습니다."
+      },
+      "small": {
+        "q": "숫자가 잘 안 보여요",
+        "a": "굵은 글씨를 켜고 배경 불투명도를 높이세요.\n디자인 중 “선명하게”가 대비가 가장 높습니다."
+      },
+      "fights": {
+        "q": "이전 전투는 어디에서 보나요?",
+        "a": "미터 위쪽의 두루마리 아이콘을 누르고 전투를 선택하면 보고서가 열립니다.\n작은 피해 곡선을 드래그하면 그 구간만 볼 수 있습니다."
+      },
+      "slow": {
+        "q": "미터를 켜면 게임이 끊겨요",
+        "a": "갱신 속도를 낮추고 떠오르는 숫자를 끄세요. 진단 로그도 필요할 때만 켜세요."
+      }
+    }
   }
 }

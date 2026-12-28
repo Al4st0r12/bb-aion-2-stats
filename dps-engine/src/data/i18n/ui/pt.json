@@ -1719,11 +1719,11 @@
     "fightResetLabel": "Limpeza automática da luta",
     "fightResetValue": "Os dados anteriores são limpos 1 min e 30 s após a última atividade de combate.",
     "changeImage": "Alterar imagem",
-    "themeAbyssNote": "Moldura tática com linhas luminosas",
-    "themeShugoNote": "Moldura ornamental de bronze",
-    "themeDimensionNote": "Camadas deslocadas e borda de fenda",
-    "themeFrostNote": "Bordas cristalinas e vidro fosco",
-    "themeEmeraldNote": "Pedra entalhada e relevo antigo",
+    "themeAbyssNote": "Console de mergulho com hexágonos e barras de sonar",
+    "themeShugoNote": "Bronze gravado com barras de ouro polido",
+    "themeDimensionNote": "Vidro estilhaçado, fenda brilhante e barras cortantes",
+    "themeFrostNote": "Pingentes de gelo, floco e barras de gelo lapidado",
+    "themeEmeraldNote": "Placas de jade cobertas de trepadeiras",
     "imageProcessing": "Preparando imagem…",
     "recognizingCharacter": "Detectando personagem",
     "waitingForServer": "Detectando servidor",
@@ -1733,6 +1733,278 @@
     "previewPlayer": "Seu personagem",
     "previewSample": "Valores de exemplo · apenas pré-visualização",
     "themeCrimson": "Vanguarda carmesim",
-    "themeCrimsonNote": "Painéis vermelho-escuros, detalhes escarlates e dourados"
+    "themeCrimsonNote": "Marcas de garra e barras cortadas, ouro para você",
+    "themeNebula": "Nebulosa",
+    "themeNebulaNote": "Céu estrelado, cápsulas suaves e barras do violeta ao rosa",
+    "themeTerminal": "Terminal neon",
+    "themeTerminalNote": "Fonte monoespaçada, linhas de tela e barras segmentadas",
+    "themeChronicle": "Crônica de guerra",
+    "themeChronicleNote": "Tinta em pergaminho, capa de couro",
+    "themeForge": "Forja do dragão",
+    "themeForgeNote": "Ferro chanfrado e barras de lava rachada",
+    "themeSakura": "Flor de cerejeira",
+    "themeSakuraNote": "Formas redondas, rosa suave e pétalas",
+    "themeClear": "Claro e direto",
+    "themeClearNote": "Contraste máximo sem enfeites, também para daltônicos",
+    "themeVoltfox": "Raposa da tempestade",
+    "themeVoltfoxNote": "Com Volta, mensageira da tempestade: raios em cada barra",
+    "themeLantern": "Lanterna da mariposa",
+    "themeLanternNote": "Com Luma do mercado noturno: barras como lanternas de papel",
+    "themeReef": "Recife das águas-vivas",
+    "themeReefNote": "Com Quilla sob sua água-viva: barras cheias de água"
+  },
+  "report": {
+    "tab": {
+      "overview": "Visão geral",
+      "skills": "Habilidades",
+      "timeline": "Linha do tempo e buffs",
+      "deaths": "Mortes",
+      "compare": "Comparar"
+    },
+    "unknown": "Desconhecido",
+    "everyone": "Todos",
+    "you": "Você",
+    "focusHint": "Clique para ver habilidades, buffs e destaques deste jogador",
+    "kpi": {
+      "duration": "Duração",
+      "groupDps": "DPS do grupo",
+      "rank": "{rank}º de {count} · {share}",
+      "active": "Tempo ativo",
+      "activeHint": "do tempo vivo",
+      "deaths": "Mortes",
+      "notRecorded": "Não registrado",
+      "lost": "≈ {amount} de dano perdido",
+      "noDeaths": "Ninguém morreu"
+    },
+    "scope": {
+      "whole": "Luta inteira",
+      "part": "Parte escolhida"
+    },
+    "help": {
+      "active": "Quanto do tempo vivo o jogador passou atacando. Pausas acima de 2,5 segundos contam como inatividade.",
+      "lost": "Estimativa: tempo caído vezes o próprio DPS enquanto vivo.",
+      "taken": "Registrado só para a luta inteira; vazio em uma parte."
+    },
+    "nav": {
+      "hint": "Arraste para escolher uma parte",
+      "label": "Dano ao longo da luta, com mortes e marcadores",
+      "whole": "Tudo",
+      "first": "Primeiros 30 s",
+      "burst": "Melhores 30 s",
+      "last": "Últimos 30 s"
+    },
+    "death": {
+      "of": "{name} morre",
+      "unknown": "As mortes não foram registradas nesta luta.",
+      "none": "Ninguém morreu. Luta limpa!",
+      "summary": "{count} mortes · ≈ {lost} de dano perdido",
+      "killers": "Último golpe mais frequente:",
+      "stayed": "caído até o fim",
+      "down": "{time} s caído",
+      "cost": "≈ {amount} de dano perdido",
+      "show": "Ver na linha do tempo",
+      "lastHit": "Último golpe",
+      "before": "{time} s antes",
+      "noHits": "Nenhum golpe registrado antes desta morte. Incluídos a partir da versão 2.1.3.",
+      "buffs": "Buffs ativos:"
+    },
+    "find": {
+      "heading": "O que se destaca",
+      "hint": "Para {name}, luta inteira",
+      "noDeaths": {
+        "title": "Ninguém morreu",
+        "text": "O grupo inteiro sobreviveu até o fim."
+      },
+      "deathsCost": {
+        "title": "{count} mortes custaram ≈ {percent} do dano",
+        "text": "Cerca de {lost} a menos para o grupo."
+      },
+      "ownDeaths": {
+        "title": "{name}: {time} no chão",
+        "text": "{count} morte(s), cerca de {lost} de dano perdido."
+      },
+      "aboveMedian": {
+        "title": "{percent} acima do seu normal",
+        "text": "Comparado às suas últimas {count} lutas contra este chefe."
+      },
+      "belowMedian": {
+        "title": "{percent} abaixo do seu normal",
+        "text": "Comparado às suas últimas {count} lutas contra este chefe."
+      },
+      "lessActive": {
+        "title": "{name} atacou {percent} do tempo",
+        "text": "{otherName} chegou a {otherPercent}. Pausas menores rendem mais dano."
+      },
+      "veryActive": {
+        "title": "{name} atacou {percent} do tempo",
+        "text": "Quase sem inatividade."
+      },
+      "buffGap": {
+        "title": "{buff}: só {percent} em {name}",
+        "text": "{otherName} teve por {otherPercent} da luta."
+      },
+      "staggerMissed": {
+        "title": "{count} de {total} barras de atordoamento não quebradas",
+        "text": "Clique para ver quanto cada um contribuiu."
+      },
+      "staggerAll": {
+        "title": "Todas as barras de atordoamento quebradas ({total})",
+        "text": "O grupo aproveitou todas as chances."
+      },
+      "topSkill": {
+        "title": "{skill} causou {percent} do dano",
+        "text": "A habilidade mais forte de {name} nesta luta."
+      },
+      "strongest": {
+        "title": "Fase mais forte: {from} – {to}",
+        "text": "O grupo fez {dps} ali."
+      }
+    },
+    "col": {
+      "player": "Jogador",
+      "dps": "DPS",
+      "share": "Parte",
+      "active": "Ativo",
+      "crit": "Crít.",
+      "heal": "Cura",
+      "taken": "Recebido",
+      "deaths": "Mortes",
+      "skill": "Habilidade"
+    },
+    "group": {
+      "heading": "O grupo",
+      "hint": "Clique em um jogador para focar nele",
+      "part": "Só {from} – {to}"
+    },
+    "skills": {
+      "heading": "Melhores habilidades: {name}",
+      "all": "Todas"
+    },
+    "buffs": {
+      "heading": "Buffs: {name}",
+      "hint": "Parte da luta inteira",
+      "all": "Todos",
+      "none": "Nenhum buff temporário registrado."
+    },
+    "notes": {
+      "heading": "Minhas notas",
+      "hint": "Só neste PC",
+      "placeholder": "O que deu certo? O que mudar?",
+      "time": "Momento (minutos:segundos)",
+      "marker": "Marcador, ex.: fase 2",
+      "add": "Adicionar",
+      "remove": "Remover marcador {name}"
+    },
+    "compare": {
+      "none": "Ainda não há lutas anteriores suas contra este chefe. A próxima poderá ser comparada com esta.",
+      "with": "Comparar com",
+      "best": "seu melhor",
+      "failed": "Não foi possível carregar esta luta.",
+      "loading": "Carregando a luta…",
+      "this": "Esta luta",
+      "other": "Luta anterior",
+      "diff": "Diferença",
+      "dpsDiff": "Diferença de DPS",
+      "figures": "Você contra você",
+      "note": "Grupo, equipamento e mecânicas também influenciam.",
+      "curve": "Seu dano ao longo do tempo",
+      "skills": "De onde vem a diferença",
+      "skillsHint": "DPS e golpes por minuto por habilidade",
+      "perMinute": "{count}/min",
+      "modeHistory": "Minhas lutas anteriores",
+      "modePlayers": "Dois jogadores desta luta"
+    },
+    "vs": {
+      "myDps": "Seu DPS",
+      "groupDps": "DPS do grupo",
+      "duration": "Duração",
+      "share": "Sua parte",
+      "active": "Tempo ativo",
+      "crit": "Acertos críticos",
+      "back": "Golpes pelas costas",
+      "myDeaths": "Suas mortes",
+      "groupDeaths": "Mortes do grupo"
+    },
+    "tools": {
+      "buffsOf": "Mostrar:",
+      "columns": "Colunas:",
+      "columnsHint": "Escolha colunas pela engrenagem no canto superior direito.",
+      "compare": "Comparar:"
+    },
+    "columns": {
+      "simple": "Simples",
+      "combat": "Combate",
+      "all": "Tudo"
+    }
+  },
+  "help": {
+    "title": "Ajuda",
+    "intro": "Respostas às perguntas mais comuns. O ponto de interrogação ao lado de um ajuste o explica.",
+    "always": "Mostrar sempre todas as explicações",
+    "explain": "Explicação",
+    "search": "Buscar um ajuste",
+    "nothing": "Nada encontrado. Tente outra palavra.",
+    "goTo": "Ir para “{name}”",
+    "location": "Servidor / região (opcional)",
+    "pages": {
+      "connection": "Como o medidor encontra seu jogo e personagem. Normalmente tudo é detectado sozinho.",
+      "meter": "O que o medidor mostra na luta, quando se oculta e quais botões tem.",
+      "appearance": "Idioma, fonte, tamanhos e opacidade. Os visuais completos ficam em “Design e imagem”.",
+      "damageNumbers": "Mostra seus golpes como números sobre o jogo, à parte do medidor.",
+      "keybinds": "Teclas que funcionam durante o jogo. Clique em um campo e pressione a combinação.",
+      "advanced": "Treino, lutas salvas e solução de problemas. Pode deixar tudo como está."
+    },
+    "tips": {
+      "location": "Aparece só no cartão do personagem. Vazio: usa o servidor detectado.",
+      "dpsSuffix": "Escreve “13k/s” em vez de “13k”. Só visual, o valor não muda.",
+      "healAlert": "Para curandeiros: mostra no medidor membros do grupo com pouco HP.",
+      "healThreshold": "A partir de quanto HP avisar. 50% serve para a maioria; mais alto avisa antes e com mais frequência.",
+      "layoutButton": "Adiciona um botão que libera tudo para mover.",
+      "language": "Idioma do medidor, do relatório e das habilidades.",
+      "theme": "Cores das barras de dano. “Cores de classe” dá uma para cada classe. Alguns designs trazem barras próprias, que têm prioridade.",
+      "meterLayout": "Quanto espaço o medidor ocupa. O layout compacto serve para telas pequenas.",
+      "barGap": "Espaço entre dois jogadores. Mais fica arejado, menos encurta o medidor.",
+      "bold": "Quais textos ficam em negrito. Ajuda em fundos claros ou de longe.",
+      "imageFor": "Uma imagem para todos ou só para o personagem atual. A própria tem prioridade.",
+      "crop": "“Preencher” cobre tudo e corta bordas. “Imagem inteira” mostra tudo e pode deixar faixas.",
+      "zoom": "Amplia a imagem. Depois arraste-a na prévia.",
+      "rotation": "Gira a imagem. 0° é reta.",
+      "overlay": "Intensidade da imagem. Reduza se os números ficarem difíceis de ler.",
+      "damageNumbers": "Ativa os números sobre o jogo. O resto só vale com isto ligado.",
+      "keyReload": "Limpa o medidor. As lutas salvas ficam no histórico.",
+      "keyToggle": "Oculta ou mostra o medidor. Continua registrando oculto.",
+      "keyLock": "Bloqueado, os cliques passam para o jogo. A mesma tecla desbloqueia.",
+      "keyLayout": "Inicia e encerra a organização do medidor e das janelas."
+    },
+    "answers": {
+      "empty": {
+        "q": "O medidor não mostra nada",
+        "a": "1. Acerte um inimigo: as linhas aparecem no primeiro golpe.\n2. No modo “Chefe” só chefes contam. Mude o alvo para “Todos” para testar.\n3. Com VPN, desative a detecção e escolha o adaptador dela; depois mude de área no jogo."
+      },
+      "unknown": {
+        "q": "Meu personagem não é reconhecido",
+        "a": "O jogo envia seu nome ao entrar ou mudar de área. Abra o medidor antes ou mude de área.\nSe não ajudar, digite seu nome igual ao do jogo."
+      },
+      "clicks": {
+        "q": "Clico no medidor em vez do jogo",
+        "a": "Ative o botão de bloqueio. Bloqueado, o medidor deixa passar todos os cliques."
+      },
+      "gone": {
+        "q": "O medidor some sozinho",
+        "a": "Alguma opção de “Ocultar ou fechar” está ligada: fora de combate, sem grupo ou atrás de outra janela."
+      },
+      "small": {
+        "q": "Tenho dificuldade para ler os números",
+        "a": "Ative o negrito e aumente a opacidade do fundo.\nO design “Claro e direto” tem o maior contraste."
+      },
+      "fights": {
+        "q": "Onde encontro lutas anteriores?",
+        "a": "Clique no pergaminho no topo do medidor e depois em uma luta para abrir o relatório.\nArraste sobre a curva pequena para ver só uma parte."
+      },
+      "slow": {
+        "q": "O jogo trava com o medidor",
+        "a": "Escolha uma atualização mais lenta e desative os números flutuantes e os registros de diagnóstico."
+      }
+    }
   }
 }

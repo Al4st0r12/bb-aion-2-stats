@@ -203,6 +203,23 @@ pub struct DeathPoint {
     /// stayed down to the end. The chart greys their line in between.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revived_ms: Option<i64>,
+    /// The last monster hits they took before it, oldest first. Empty when
+    /// none was seen, and in a fight saved before 2.1.3.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hits: Vec<DeathHit>,
+}
+
+/// A monster's hit on a player shortly before they died.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct DeathHit {
+    /// Ms from the fight's first hit, as the death's own time.
+    pub ts_ms: i64,
+    pub skill: i32,
+    pub damage: i64,
+    /// The monster's NPC code, 0 when not known.
+    #[serde(default)]
+    pub mob: i32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -52,6 +52,14 @@ const NEVER_MS: i64 = i64::MIN;
 /// Deaths kept for Details' DPS chart (`Inner::death_log`): far more than
 /// a session's fights need, small enough never to matter.
 const MAX_DEATHS: usize = 2_000;
+/// Monster hits on players kept for a death's last hits (`Inner::hits_taken`):
+/// some minutes of a raid's, about half a megabyte.
+const MAX_HITS_TAKEN: usize = 20_000;
+/// How far back a death's last hits go, and how late one may still arrive: the
+/// HP reading at 0 can come before the record of the hit that did it.
+const DEATH_HITS_MS: i64 = 10_000;
+const DEATH_HIT_LATE_MS: i64 = 400;
+const MAX_DEATH_HITS: usize = 12;
 /// How often, in damage records, unnamed party members are matched to the
 /// roster by class. A fight brings a few hundred records a second, so this
 /// names them within the first moments of combat.
@@ -794,6 +802,9 @@ struct Inner {
     /// (`42 36` flag 3) and party members' (`note_hp`). Details marks the
     /// players' on its DPS chart. The last `MAX_DEATHS` only.
     death_log: VecDeque<(i32, i64, Option<i64>)>,
+    /// Monster hits on players: (player, time, skill, damage, NPC code), for
+    /// what a player took before they died. The last `MAX_HITS_TAKEN` only.
+    hits_taken: VecDeque<(i32, i64, i32, i64, i32)>,
     /// The maps the player last opened, one per map (`capture::boss_map`),
     /// and a count that moves with each, for `boss_maps_since`.
     boss_maps: Vec<crate::capture::boss_map::BossMap>,
@@ -1068,6 +1079,7 @@ impl DataStorage {
                 hostile_target_ids: HashSet::new(),
                 dead_entity_ids: HashSet::new(),
                 death_log: VecDeque::new(),
+                hits_taken: VecDeque::new(),
                 boss_maps: Vec::new(),
                 boss_map_seq: 0,
                 abyss_artifacts: crate::capture::abyss_artifacts::ArtifactState { wars: Vec::new(), artifacts: Vec::new() },
@@ -2742,6 +2754,13 @@ impl DataStorage {
             self.capture_incoming(&inner, &pdp, false);
             if inner.known_player_ids.contains(&resolved_target) {
                 let dmg = pdp.total_damage() as i64;
+                if dmg > 0 && resolved_target == target_id {
+                    let mob = inner.mob_storage.get(&actor_id).copied().unwrap_or(0);
+                    inner.hits_taken.push_back((resolved_target, pdp.timestamp(), skill_code, dmg, mob));
+                    while inner.hits_taken.len() > MAX_HITS_TAKEN {
+                        inner.hits_taken.pop_front();
+                    }
+                }
                 if let Some(actor_data) = fight_of(&mut inner, resolved_target, Some(actor_id)) {
                     actor_data.damage_received += dmg;
                     actor_data.hits_received += 1;
@@ -3510,6 +3529,22 @@ impl DataStorage {
 
     pub fn deaths_between(&self, from: i64, to: i64) -> Vec<(i32, i64, Option<i64>)> {
         self.inner.read().death_log.iter().filter(|d| d.1 >= from && d.1 <= to).copied().collect()
+    }
+
+    /// The monster hits `player` took in the seconds before dying at `at` (ms),
+    /// oldest first: (time, skill, damage, NPC code).
+    pub fn hits_before_death(&self, player: i32, at: i64) -> Vec<(i64, i32, i64, i32)> {
+        let inner = self.inner.read();
+        let mut hits: Vec<_> = inner
+            .hits_taken
+            .iter()
+            .rev()
+            .filter(|h| h.0 == player && h.1 >= at - DEATH_HITS_MS && h.1 <= at + DEATH_HIT_LATE_MS)
+            .take(MAX_DEATH_HITS)
+            .map(|h| (h.1, h.2, h.3, h.4))
+            .collect();
+        hits.reverse();
+        hits
     }
 
     /// `id` left the world. Only a linked summon is marked: see

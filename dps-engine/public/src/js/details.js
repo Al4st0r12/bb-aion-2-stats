@@ -380,25 +380,8 @@ const createDetailsUI = ({
   const formatFightDateTime = (ms) => {
     const d = new Date(Number(ms));
     if (isNaN(d.getTime())) return "";
-    const yr = d.getFullYear();
-    const mo = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    const h24 = d.getHours();
-    const mm = String(d.getMinutes()).padStart(2, "0");
-    const lang = i18n?.lang ?? "en";
-    if (lang === "ko") {
-      const period = h24 < 12 ? "\uC624\uC804" : "\uC624\uD6C4"; // 오전/오후
-      const h12 = h24 % 12 || 12;
-      return `${yr}-${mo}-${day} @ ${period} ${h12}:${mm}`;
-    }
-    if (lang === "zh-Hans" || lang === "zh-Hant") {
-      const period = h24 < 12 ? "\u4E0A\u5348" : "\u4E0B\u5348"; // 上午/下午
-      const h12 = h24 % 12 || 12;
-      return `${yr}-${mo}-${day} @ ${period} ${h12}:${mm}`;
-    }
-    const period = h24 < 12 ? "AM" : "PM";
-    const h12 = h24 % 12 || 12;
-    return `${yr}-${mo}-${day} @ ${h12}:${mm} ${period}`;
+    const lang = window.i18n?.getLanguage?.() || "en";
+    return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(d);
   };
 
   const renderFightTitle = () => {
@@ -1070,7 +1053,8 @@ const createDetailsUI = ({
     // "All" bar
     const allBar = document.createElement("div");
     allBar.className = "detailsPartyBar" + (!selectedAttackerIds || selectedAttackerIds.length === 0 ? " isSelected" : "");
-    allBar.innerHTML = `<div class="detailsPartyBarFill" style="transform:none;width:100%"></div><div class="detailsPartyBarContent"><span class="detailsPartyBarName">All</span></div>`;
+    allBar.innerHTML = `<div class="detailsPartyBarFill" style="transform:none;width:100%"></div><div class="detailsPartyBarContent"><span class="detailsPartyBarName"></span></div>`;
+    allBar.querySelector(".detailsPartyBarName").textContent = labelText("details.all", "All");
     allBar.dataset.partyAll = "1";
     detailsPartyListEl.appendChild(allBar);
 
@@ -1252,17 +1236,16 @@ const createDetailsUI = ({
     const bar = event.target instanceof Element ? event.target.closest(".detailsPartyBar") : null;
     if (!bar || !detailsPartyListEl.contains(bar) || bar.dataset.others) return;
     const actorId = Number(bar.dataset.actorId);
-    if (bar.dataset.partyAll || !(actorId > 0) || selectedAttackerIds?.includes?.(actorId)) {
-      selectedAttackerIds = null;
-      selectedAttackerLabel = labelText("details.all", "All");
-    } else {
-      selectedAttackerIds = [actorId];
-      selectedAttackerLabel = bar.dataset.actorName || resolveActorLabel(actorId);
-    }
+    const all = bar.dataset.partyAll || !(actorId > 0) || selectedAttackerIds?.includes?.(actorId);
+    await selectPlayer(all ? null : actorId, bar.dataset.actorName);
+  });
+  const selectPlayer = async (actorId, name = "") => {
+    selectedAttackerIds = actorId ? [actorId] : null;
+    selectedAttackerLabel = actorId ? name || resolveActorLabel(actorId) : labelText("details.all", "All");
     const ctx = buildPartyBarStats();
     renderPartyBars(ctx?.stats || lastDetails?.perActorStats, ctx?.battleTimeMs || lastDetails?.battleTimeMs);
     await refreshDetailsView();
-  });
+  };
 
   // Hit results from the record's flags byte and hit type, after Front:
   // [column, skill field, shown as]. Misses and resists are not hits, so
@@ -4140,6 +4123,21 @@ const createDetailsUI = ({
     if (cacheRowId) {
       detailsCacheByRowId.set(cacheRowId, details);
     }
+    updateReport();
+  };
+
+  // The tabs over the window (fightReport.js), in the Details windows only:
+  // the panel beside the meter stays as it is.
+  let fightReport = null;
+  const updateReport = () => {
+    if (!fightReport || activeCompactMode) return;
+    const all = lastUnfilteredDetails || lastDetails;
+    if (!all) return;
+    fightReport.update(historyRecord ? { record: historyRecord } : {
+      record: null, durationMs: all.battleTimeMs, skills: all.skills, healSkills: all.healSkills, deaths: all.deaths,
+      actors: [...detailsActors.values()], buffs: liveBuffs?.buffs || null, stagger: fightStaggerWindows(),
+      targetId: buffTargetId(), meId: Number(window._dpsApp?.localPlayerId) || null,
+    });
   };
 
   // The rest of the page after the players and the totals. The first time a
@@ -4196,6 +4194,8 @@ const createDetailsUI = ({
         sectionsHeld = true;
       }
       sectionsHeld = false;
+      // Held, the skills could not follow a replay or a chosen part.
+      ftlReplay?.redraw?.();
       // Let the last section's layout and paint land, then animate.
       await nextFrame();
       await nextFrame();
@@ -4360,6 +4360,7 @@ const createDetailsUI = ({
     staggerPanel?.clear();
     resetFtlZoom();
     window._historyDetailsOverride = null;
+    fightReport?.clear();
     fightStartMs = 0;
     fightBossName = "";
     fightDungeonId = 0;
@@ -4607,6 +4608,7 @@ const createDetailsUI = ({
   let replaySkillsAt = 0;
   ftlReplay = window.fightReplay?.attach?.({
     advancePartyBars,
+    onRange: () => fightReport?.rangeLeft(),
     root: detailsPanel,
     timeline: fightTimeline,
     timelineScroll: fightTimelineScroll,
@@ -4690,6 +4692,31 @@ const createDetailsUI = ({
     isOpen: () => detailsPanel.classList.contains("open"),
   });
   fightCompare?.reset();
+
+  if (window.A2_VIEW === "details") {
+    fightReport = window.fightReport?.attach?.({
+      panel: detailsPanel,
+      amount: formatDamageCompact,
+      describe: describeActor,
+      buffName: (track) => buffTimeline?.nameOf?.(track) || encounterBuffName(track),
+      buffShown: (track) => buffTimeline?.isShown?.(track) ?? true,
+      selected: () => (selectedAttackerIds?.length === 1 ? Number(selectedAttackerIds[0]) : null),
+      selectPlayer: (id) => { if ((selectedAttackerIds?.[0] ?? null) !== id) void selectPlayer(id); },
+      setView: (view) => setFtlView(view),
+      replay: () => ftlReplay,
+      compare: (on) => fightCompare?.show?.(on),
+      // Hidden, the canvases had no size to draw to.
+      redraw: () => requestAnimationFrame(() => {
+        updateGridColumns();
+        if (!lastDetails) return;
+        renderDpsChart(lastDetails);
+        renderTimeline(lastDetails);
+        renderBuffs();
+        ftlReplay?.repaint?.();
+      }),
+    }) || null;
+    if (buffTimeline) buffTimeline.onTables = () => fightReport?.tablesLoaded();
+  }
 
   return { open, close, isOpen, isPinned, render, updateLabels, refresh, updateGridColumns, openHistoryFight, resetDetailsMode, refreshPartyStat, refreshParse, getChatResult };
 };

@@ -395,6 +395,7 @@ const createBuffTimeline = ({ root, describeActor = () => null }) => {
     }).finally(() => {
       namesPending = false;
       render();
+      api.onTables?.();
     });
   };
 
@@ -423,6 +424,7 @@ const createBuffTimeline = ({ root, describeActor = () => null }) => {
       .finally(() => {
         iconsPending = false;
         render();
+        api.onTables?.();
       });
   };
 
@@ -801,18 +803,23 @@ const createBuffTimeline = ({ root, describeActor = () => null }) => {
   });
   syncToolbar();
 
-  return {
+  const api = {
     // `next`: { tracks, durationMs, targetId, targetName, playerId, actorIds, older, loading }
     setData(next) {
       data = next;
       render();
     },
     render,
+    // For the fight report: a buff's name, and whether it is one to show.
+    // Both tables load on first use and `onTables` tells when one is there.
+    nameOf(track) { loadNames(); return buffName(track); },
+    isShown(track) { loadIcons(); return !hiddenAbnormals?.has(String(track.id)); },
     clear() {
       data = null;
       render();
     },
   };
+  return api;
 };
 
 window.createBuffTimeline = createBuffTimeline;

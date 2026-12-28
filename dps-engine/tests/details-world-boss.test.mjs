@@ -63,7 +63,7 @@ test("a party fight needs no local damage row, and aggregates respect target sel
 });
 
 const element = () => ({ style: {}, children: [], textContent: "",
-  set innerHTML(value) { this.children = []; }, appendChild(child) { this.children.push(child); } });
+  set innerHTML(value) { this.children = []; }, appendChild(child) { this.children.push(child); }, querySelector: () => element() });
 const statKeys = ["totalDamage", "contribution", "avgDps", "critRate"];
 const valueOf = (key, data) => String({ totalDamage: data.totalDmg, contribution: data.contributionPct,
   avgDps: data.totalDmg / 10, critRate: data.totalCritPct }[key]);

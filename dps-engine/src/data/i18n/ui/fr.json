@@ -1719,11 +1719,11 @@
     "fightResetLabel": "Nettoyage automatique du combat",
     "fightResetValue": "Les données précédentes sont effacées 1 min 30 après la dernière activité de combat.",
     "changeImage": "Changer l’image",
-    "themeAbyssNote": "Cadre tactique à lignes lumineuses",
-    "themeShugoNote": "Cadre ornemental en bronze",
-    "themeDimensionNote": "Plans décalés et bord de faille",
-    "themeFrostNote": "Bords cristallins et verre givré",
-    "themeEmeraldNote": "Pierre sculptée et relief ancien",
+    "themeAbyssNote": "Console de plongée, hexagones et barres sonar",
+    "themeShugoNote": "Bronze gravé et barres d’or poli",
+    "themeDimensionNote": "Verre brisé, faille luisante et barres tranchantes",
+    "themeFrostNote": "Stalactites, flocon et barres de glace taillée",
+    "themeEmeraldNote": "Dalles de jade couvertes de lianes",
     "imageProcessing": "Préparation de l’image…",
     "recognizingCharacter": "Personnage en cours de détection",
     "waitingForServer": "Détection du serveur",
@@ -1733,6 +1733,278 @@
     "previewPlayer": "Votre personnage",
     "previewSample": "Valeurs exemple · aperçu uniquement",
     "themeCrimson": "Avant-garde carmin",
-    "themeCrimsonNote": "Panneaux rouge profond, accents écarlates et touches dorées"
+    "themeCrimsonNote": "Griffures et barres tailladées, or pour vous",
+    "themeNebula": "Nébuleuse",
+    "themeNebulaNote": "Ciel étoilé, capsules douces, barres du violet au rose",
+    "themeTerminal": "Terminal néon",
+    "themeTerminalNote": "Police à chasse fixe, lignes d’écran et barres segmentées",
+    "themeChronicle": "Chronique de guerre",
+    "themeChronicleNote": "Encre sur parchemin, reliure en cuir",
+    "themeForge": "Forge du dragon",
+    "themeForgeNote": "Fer biseauté et barres de lave craquelée",
+    "themeSakura": "Fleur de cerisier",
+    "themeSakuraNote": "Formes rondes, rose tendre et pétales",
+    "themeClear": "Net et clair",
+    "themeClearNote": "Contraste maximal sans ornement, adapté au daltonisme",
+    "themeVoltfox": "Renarde d’orage",
+    "themeVoltfoxNote": "Avec Volta, messagère de l’orage : des éclairs partout",
+    "themeLantern": "Lanterne du papillon",
+    "themeLanternNote": "Avec Luma du marché de nuit : barres en lanternes de papier",
+    "themeReef": "Récif aux méduses",
+    "themeReefNote": "Avec Quilla sous sa méduse : barres remplies d’eau"
+  },
+  "report": {
+    "tab": {
+      "overview": "Aperçu",
+      "skills": "Compétences",
+      "timeline": "Chronologie et buffs",
+      "deaths": "Morts",
+      "compare": "Comparer"
+    },
+    "unknown": "Inconnu",
+    "everyone": "Tout le monde",
+    "you": "Vous",
+    "focusHint": "Cliquez pour voir les compétences, buffs et constats de ce joueur",
+    "kpi": {
+      "duration": "Durée",
+      "groupDps": "DPS du groupe",
+      "rank": "Rang {rank} sur {count} · {share}",
+      "active": "Temps actif",
+      "activeHint": "du temps en vie",
+      "deaths": "Morts",
+      "notRecorded": "Non enregistré",
+      "lost": "≈ {amount} dégâts perdus",
+      "noDeaths": "Aucune mort"
+    },
+    "scope": {
+      "whole": "Combat entier",
+      "part": "Partie choisie"
+    },
+    "help": {
+      "active": "Part du temps en vie passée à attaquer. Les pauses de plus de 2,5 secondes comptent comme inactivité.",
+      "lost": "Estimation : temps au sol multiplié par le DPS du joueur en vie.",
+      "taken": "Enregistré pour le combat entier seulement, donc vide pour une partie."
+    },
+    "nav": {
+      "hint": "Glissez pour choisir une partie",
+      "label": "Dégâts au fil du combat, avec morts et repères",
+      "whole": "Tout",
+      "first": "30 premières s",
+      "burst": "30 s les plus fortes",
+      "last": "30 dernières s"
+    },
+    "death": {
+      "of": "Mort de {name}",
+      "unknown": "Les morts n’ont pas été enregistrées pour ce combat.",
+      "none": "Personne n’est mort. Combat propre !",
+      "summary": "{count} morts · ≈ {lost} dégâts perdus",
+      "killers": "Dernier coup le plus fréquent :",
+      "stayed": "au sol jusqu’à la fin",
+      "down": "{time} s au sol",
+      "cost": "≈ {amount} dégâts perdus",
+      "show": "Voir dans la chronologie",
+      "lastHit": "Dernier coup",
+      "before": "{time} s avant",
+      "noHits": "Aucun coup enregistré avant cette mort. Les combats les incluent depuis la version 2.1.3.",
+      "buffs": "Buffs actifs :"
+    },
+    "find": {
+      "heading": "À retenir",
+      "hint": "Pour {name}, combat entier",
+      "noDeaths": {
+        "title": "Aucune mort",
+        "text": "Tout le groupe a survécu jusqu’à la fin."
+      },
+      "deathsCost": {
+        "title": "{count} morts ont coûté ≈ {percent} des dégâts",
+        "text": "Environ {lost} de moins pour le groupe."
+      },
+      "ownDeaths": {
+        "title": "{name} : {time} au sol",
+        "text": "{count} mort(s), environ {lost} dégâts perdus."
+      },
+      "aboveMedian": {
+        "title": "{percent} au-dessus de votre niveau habituel",
+        "text": "Par rapport à vos {count} derniers combats contre ce boss."
+      },
+      "belowMedian": {
+        "title": "{percent} sous votre niveau habituel",
+        "text": "Par rapport à vos {count} derniers combats contre ce boss."
+      },
+      "lessActive": {
+        "title": "{name} a attaqué {percent} du temps",
+        "text": "{otherName} a atteint {otherPercent}. Des pauses plus courtes donnent plus de dégâts."
+      },
+      "veryActive": {
+        "title": "{name} a attaqué {percent} du temps",
+        "text": "Presque aucune inactivité."
+      },
+      "buffGap": {
+        "title": "{buff} : seulement {percent} sur {name}",
+        "text": "{otherName} l’a eu {otherPercent} du combat."
+      },
+      "staggerMissed": {
+        "title": "{count} jauges de déséquilibre sur {total} non brisées",
+        "text": "Cliquez pour voir la contribution de chacun."
+      },
+      "staggerAll": {
+        "title": "Toutes les jauges de déséquilibre brisées ({total})",
+        "text": "Le groupe a saisi chaque occasion."
+      },
+      "topSkill": {
+        "title": "{skill} : {percent} des dégâts",
+        "text": "Meilleure compétence de {name} dans ce combat."
+      },
+      "strongest": {
+        "title": "Phase la plus forte : {from} – {to}",
+        "text": "Le groupe y a fait {dps}."
+      }
+    },
+    "col": {
+      "player": "Joueur",
+      "dps": "DPS",
+      "share": "Part",
+      "active": "Actif",
+      "crit": "Crit.",
+      "heal": "Soins",
+      "taken": "Subis",
+      "deaths": "Morts",
+      "skill": "Compétence"
+    },
+    "group": {
+      "heading": "Le groupe",
+      "hint": "Cliquez sur un joueur pour le mettre en avant",
+      "part": "Seulement {from} – {to}"
+    },
+    "skills": {
+      "heading": "Meilleures compétences : {name}",
+      "all": "Toutes"
+    },
+    "buffs": {
+      "heading": "Buffs : {name}",
+      "hint": "Part du combat entier",
+      "all": "Tous",
+      "none": "Aucun buff temporaire enregistré."
+    },
+    "notes": {
+      "heading": "Mes notes",
+      "hint": "Uniquement sur ce PC",
+      "placeholder": "Qu’est-ce qui a marché ? À changer ?",
+      "time": "Moment (minutes:secondes)",
+      "marker": "Repère, p. ex. phase 2",
+      "add": "Ajouter",
+      "remove": "Supprimer le repère {name}"
+    },
+    "compare": {
+      "none": "Aucun de vos combats précédents contre ce boss n’est enregistré. Le prochain pourra être comparé à celui-ci.",
+      "with": "Comparer avec",
+      "best": "votre meilleur",
+      "failed": "Impossible de charger ce combat.",
+      "loading": "Chargement du combat…",
+      "this": "Ce combat",
+      "other": "Combat précédent",
+      "diff": "Écart",
+      "dpsDiff": "Écart de DPS",
+      "figures": "Vous contre vous-même",
+      "note": "Groupe, équipement et mécaniques influent aussi.",
+      "curve": "Vos dégâts dans le temps",
+      "skills": "D’où vient l’écart",
+      "skillsHint": "DPS et coups par minute par compétence",
+      "perMinute": "{count}/min",
+      "modeHistory": "Mes combats précédents",
+      "modePlayers": "Deux joueurs de ce combat"
+    },
+    "vs": {
+      "myDps": "Votre DPS",
+      "groupDps": "DPS du groupe",
+      "duration": "Durée",
+      "share": "Votre part",
+      "active": "Temps actif",
+      "crit": "Coups critiques",
+      "back": "Coups dans le dos",
+      "myDeaths": "Vos morts",
+      "groupDeaths": "Morts du groupe"
+    },
+    "tools": {
+      "buffsOf": "Afficher :",
+      "columns": "Colonnes :",
+      "columnsHint": "Choisissez des colonnes avec l’engrenage en haut à droite.",
+      "compare": "Comparer :"
+    },
+    "columns": {
+      "simple": "Simple",
+      "combat": "Combat",
+      "all": "Tout"
+    }
+  },
+  "help": {
+    "title": "Aide",
+    "intro": "Réponses aux questions fréquentes. Le point d’interrogation à côté d’un réglage l’explique.",
+    "always": "Toujours afficher toutes les explications",
+    "explain": "Explication",
+    "search": "Chercher un réglage",
+    "nothing": "Aucun résultat. Essayez un autre mot.",
+    "goTo": "Aller à « {name} »",
+    "location": "Serveur / région (facultatif)",
+    "pages": {
+      "connection": "Comment le compteur trouve votre jeu et votre personnage. En général, tout est détecté automatiquement.",
+      "meter": "Ce que le compteur affiche en combat, quand il se masque et ses boutons.",
+      "appearance": "Langue, police, tailles et opacité. Les thèmes complets sont sous « Design et image ».",
+      "damageNumbers": "Affiche vos coups sous forme de nombres au-dessus du jeu, à part du compteur.",
+      "keybinds": "Raccourcis utilisables en jeu. Cliquez sur un champ, puis appuyez sur la combinaison.",
+      "advanced": "Entraînement, combats enregistrés et dépannage. Vous pouvez tout laisser tel quel."
+    },
+    "tips": {
+      "location": "Affiché seulement sur votre carte de personnage. Vide : le serveur détecté est utilisé.",
+      "dpsSuffix": "Écrit « 13k/s » au lieu de « 13k ». Purement visuel.",
+      "healAlert": "Pour les soigneurs : signale dans le compteur les membres du groupe à bas PV.",
+      "healThreshold": "Seuil de PV pour l’alerte. 50 % convient à la plupart des groupes ; plus haut alerte plus tôt et plus souvent.",
+      "layoutButton": "Ajoute un bouton qui déverrouille tout pour le déplacer.",
+      "language": "Langue du compteur, du rapport et des noms de compétences.",
+      "theme": "Couleurs des barres de dégâts. « Couleurs de classe » en donne une à chaque classe. Certains designs ont leurs propres barres, prioritaires.",
+      "meterLayout": "Place occupée par le compteur. La version compacte convient aux petits écrans.",
+      "barGap": "Espace entre deux joueurs. Plus : aéré ; moins : compteur plus court.",
+      "bold": "Textes en gras. Utile sur fond clair ou de loin.",
+      "imageFor": "Une image pour tous les personnages ou seulement l’actuel. Celle du personnage est prioritaire.",
+      "crop": "« Remplir » couvre tout et coupe les bords. « Image entière » montre tout, avec des bandes éventuelles.",
+      "zoom": "Agrandit l’image. Glissez-la ensuite dans l’aperçu.",
+      "rotation": "Fait pivoter l’image. 0° = droite.",
+      "overlay": "Intensité de l’image. Baissez-la si les chiffres deviennent difficiles à lire.",
+      "damageNumbers": "Active les nombres au-dessus du jeu. Le reste n’a d’effet que si c’est activé.",
+      "keyReload": "Vide le compteur. Les combats enregistrés restent dans l’historique.",
+      "keyToggle": "Masque ou réaffiche le compteur. L’enregistrement continue.",
+      "keyLock": "Verrouillé, les clics traversent le compteur. La même touche déverrouille.",
+      "keyLayout": "Démarre et termine le déplacement du compteur et de ses fenêtres."
+    },
+    "answers": {
+      "empty": {
+        "q": "Le compteur n’affiche rien",
+        "a": "1. Frappez un ennemi : les lignes apparaissent au premier coup.\n2. En mode « Boss », seuls les boss comptent. Passez la cible sur « Tous » pour tester.\n3. Avec un VPN, désactivez la détection et choisissez son adaptateur, puis changez de zone en jeu."
+      },
+      "unknown": {
+        "q": "Mon personnage n’est pas reconnu",
+        "a": "Le jeu envoie votre nom à la connexion ou au changement de zone. Lancez le compteur avant, ou changez de zone.\nSinon, saisissez votre nom exactement comme en jeu."
+      },
+      "clicks": {
+        "q": "Je clique sur le compteur au lieu du jeu",
+        "a": "Activez le bouton de verrouillage. Verrouillé, le compteur laisse passer tous les clics."
+      },
+      "gone": {
+        "q": "Le compteur disparaît tout seul",
+        "a": "Une option de « Masquer ou fermer » est active : hors combat, sans groupe ou derrière une autre fenêtre."
+      },
+      "small": {
+        "q": "Les chiffres sont difficiles à lire",
+        "a": "Activez le gras et augmentez l’opacité du fond.\nLe design « Net et clair » offre le meilleur contraste."
+      },
+      "fights": {
+        "q": "Où trouver mes anciens combats ?",
+        "a": "Cliquez sur le parchemin en haut du compteur, puis sur un combat pour ouvrir le rapport.\nGlissez sur la petite courbe pour n’en voir qu’une partie."
+      },
+      "slow": {
+        "q": "Le jeu saccade avec le compteur",
+        "a": "Choisissez une fréquence plus lente et désactivez les nombres flottants et les journaux de diagnostic."
+      }
+    }
   }
 }

@@ -745,7 +745,7 @@
       try {
         const w = window.__TAURI__.window.getCurrentWindow();
         w.show();
-        if (label !== "pvp") w.setFocus();
+        if (w.label !== "pvp") w.setFocus();
       } catch (e) {
         console.error("[BB-AION] revealSelf failed", e);
       }

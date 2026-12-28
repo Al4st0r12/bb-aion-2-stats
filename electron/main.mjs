@@ -877,6 +877,7 @@ async function startPetService() {
     mapsPath: join(here, "data/map-areas.json"),
     getSettings: peekSettings,
     onView: function(view) { safeSend(petWindow, "pets:view", view); void syncPetVisibility(view).catch(console.error); },
+    onDesign: function(design) { safeSend(petWindow, "pets:design", design); safeSend(petMapWindow, "pets:design", design); },
     onLive: function() { void sendPetMap().catch(console.error); },
     onChange: function() { safeSend(mainWindow, "pets:changed"); void sendPetMap().catch(console.error); },
     onNotice: async function(notice) {
@@ -959,12 +960,12 @@ ipcMain.handle("pets:map-close", function(event) {
 });
 ipcMain.handle("pets:map", async function(event) {
   if (event.sender !== petMapWindow?.webContents || !petService || petMapId === null) return null;
-  return { language: (await peekSettings()).language, pet: await petService.map(petMapId) };
+  return { language: (await peekSettings()).language, design: petService.design(), pet: await petService.map(petMapId) };
 });
 ipcMain.handle("pets:radar", async function(event) {
   if (!isPetSender(event) || !petService) return null;
   const settings = await peekSettings();
-  return { settings: settings.petTracker, language: settings.language, view: await petService.view() };
+  return { settings: settings.petTracker, language: settings.language, design: petService.design(), view: await petService.view() };
 });
 ipcMain.handle("pets:collection", async function(event) {
   return isPetSender(event) && petService ? petService.collection() : null;

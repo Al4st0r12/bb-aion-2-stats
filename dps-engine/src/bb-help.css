@@ -1,0 +1,26 @@
+/* Help in Settings (settingsHelp.js). */
+.settingsSearch { position:relative; margin:0 0 8px; }
+.settingsPanel .settingsSearchInput { box-sizing:border-box; width:100%; min-height:36px; padding:6px 11px; font:500 13px/1.3 var(--hud-ident,"Segoe UI",sans-serif); }
+.settingsSearchResults { position:fixed; z-index:40; width:330px; max-height:420px; padding:5px; overflow-y:auto; box-sizing:border-box; border:1px solid var(--bb-accent); border-radius:9px; background:color-mix(in srgb,var(--bb-card-base,#091b27) 92%,#000); box-shadow:0 14px 34px #000a; }
+.settingsSearchHit { display:grid; gap:1px; width:100%; padding:7px 10px; border:0; border-radius:6px; background:none; color:var(--bb-text,#eaf2f8); font:500 13px/1.3 var(--hud-ident,"Segoe UI",sans-serif); text-align:left; cursor:pointer; }
+.settingsSearchHit:hover,.settingsSearchHit:focus-visible { background:var(--bb-accent-soft); }
+.settingsSearchHit small { color:color-mix(in srgb,var(--bb-text,#eaf2f8) 68%,transparent); font-size:11.5px; }
+.settingsPanel .settingsHelpButton { flex:none; display:inline-grid; place-items:center; width:19px; height:19px; margin:0 auto 0 8px; padding:0; border:1px solid var(--bb-border); border-radius:50%; background:none; color:var(--bb-accent); font:700 11.5px/1 "Segoe UI",sans-serif; cursor:help; }
+.settingsPanel .settingsHelpButton:hover,.settingsPanel .settingsHelpButton[aria-expanded=true] { background:var(--bb-accent); color:#071019; }
+.settingsPanel .settingsInfo:has(.settingsHelpButton) { flex-direction:row; flex-wrap:wrap; align-items:center; }
+.settingsPanel .settingsHelpText { margin:0 0 9px; padding:8px 12px; border-left:3px solid var(--bb-accent); border-radius:0 7px 7px 0; background:var(--bb-accent-soft); color:color-mix(in srgb,var(--bb-text,#eaf2f8) 90%,transparent); font:450 12.5px/1.5 var(--hud-ident,"Segoe UI",sans-serif); }
+.settingsPanel .settingsHelpText:is([hidden],.isGone) { display:none; }
+.settingsPanel .settingsIntro { max-width:66ch; margin:0 0 12px; color:color-mix(in srgb,var(--bb-text,#eaf2f8) 78%,transparent); font:450 13px/1.55 var(--hud-ident,"Segoe UI",sans-serif); }
+.settingsPanel .isFound { animation:settingsFound 1.8s ease-out; }
+@keyframes settingsFound { 0%,45% { box-shadow:0 0 0 2px var(--bb-accent); background:var(--bb-accent-soft); } 100% { box-shadow:0 0 0 2px transparent; } }
+@media (prefers-reduced-motion:reduce) { .settingsPanel .isFound { animation:none; outline:2px solid var(--bb-accent); } }
+.settingsHelpAlways { display:flex; align-items:center; gap:10px; margin-bottom:14px; font:600 13px/1.4 var(--hud-ident,"Segoe UI",sans-serif); cursor:pointer; }
+.settingsHelpAlways input { width:17px; height:17px; margin:0; accent-color:var(--bb-accent); }
+.settingsAnswer { margin-bottom:8px; padding:0 14px; border:1px solid var(--bb-border); border-radius:var(--bb-radius,9px); background:color-mix(in srgb,var(--bb-card-base,#091b27) 74%,transparent); }
+.settingsAnswer summary { padding:12px 0; font:650 13.5px/1.4 var(--hud-ident,"Segoe UI",sans-serif); cursor:pointer; }
+.settingsAnswer[open] { padding-bottom:13px; }
+.settingsAnswer p { max-width:66ch; margin:0 0 8px; color:color-mix(in srgb,var(--bb-text,#eaf2f8) 86%,transparent); font:450 13px/1.55 var(--hud-ident,"Segoe UI",sans-serif); }
+.settingsPanel .settingsAnswer .settingsAction { padding:0 13px; }
+@media (max-width:620px) { .settingsSearch { flex:0 0 150px; margin:0; }  }
+.settingsPanel .settingsToggle:has(> .settingsHelpButton) > .settingsToggleLabel { flex:0 1 auto; }
+.settingsPanel .settingsHeader .settingsClose { margin-left:auto; }

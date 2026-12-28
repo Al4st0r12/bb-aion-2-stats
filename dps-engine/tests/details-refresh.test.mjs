@@ -62,7 +62,7 @@ function detailsView({ targetCount = 20, panelOpen = true } = {}) {
     selectedTargetId: null, selectedAttackerIds: [7], selectedAttackerLabel: "Actor 7", COMPACT_MAX_SKILLS: 5,
     detailsMode: "dmg", lastMeasuredNameWidth: 0, fightStartMs: 0, fightBossName: "", fightDungeonId: 0, historyRecord: null,
     htmlReportButton: null, htmlReportAnonButton: null, supportSummary: null, supportButton: null,
-    buffTimeline: null, staggerPanel: null, fightCompare: null, liveBuffs: null,
+    buffTimeline: null, staggerPanel: null, fightCompare: null, fightReport: null, liveBuffs: null,
     getSelectableTargets: () => targets,
     getTargetById: (id) => targets.find((target) => target.targetId === id),
     getTargetLabel: (target) => `Target ${target.targetId}`,

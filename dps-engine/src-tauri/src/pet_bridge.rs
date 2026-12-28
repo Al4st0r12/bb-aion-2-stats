@@ -10,6 +10,8 @@
 //!   them, numbered, rewritten when one comes.
 //! - `pet-live.json`: the map, your position and the monsters in range, at
 //!   four times a second, and only while the radar is on.
+//! - `dps-design.json`: the design chosen for the meter, `{ "format": 1, "theme": "abyss" }`,
+//!   so that the radar and its map wear it too.
 //! - `dps-stop.json`, written by the desktop app's "stop" button: the meter
 //!   closes itself, as by its own menu. It runs with administrator rights, so
 //!   the app could only end it through another Windows prompt.
@@ -46,6 +48,17 @@ pub fn start(storage: Arc<DataStorage>, app_data_dir: &Path, quit: impl Fn() + S
     if let Err(e) = spawned {
         tracing::warn!("The pet tracker's bridge did not start: {e}");
     }
+}
+
+/// Hands the meter's design to the desktop app; written only when it changes.
+pub fn write_design(app_data_dir: &Path, theme: &str) -> bool {
+    let Some(dir) = app_data_dir.parent().map(|p| p.join("bb-aion-2-stats-desktop")) else { return false };
+    let known = (3..=20).contains(&theme.len()) && theme.bytes().all(|b| b.is_ascii_lowercase());
+    if !known || !dir.is_dir() {
+        return false;
+    }
+    let (path, text) = (dir.join("dps-design.json"), json!({ "format": 1, "theme": theme }).to_string());
+    std::fs::read_to_string(&path).is_ok_and(|old| old == text) || crate::atomic_file::write(&path, text.as_bytes()).is_ok()
 }
 
 struct Bridge {
@@ -148,6 +161,21 @@ mod tests {
         bridge.tick(&storage, 40_000, || true);
         assert_eq!(read(&dir, "pet-live.json")["at"], 2_500, "the desktop app is gone: off");
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_design_goes_to_the_desktop_app_only_if_it_is_there() {
+        let root = std::env::temp_dir().join(format!("bb-pet-bridge-design-{}", std::process::id()));
+        let own = root.join("meter");
+        std::fs::create_dir_all(&own).unwrap();
+        assert!(!write_design(&own, "reef"), "no desktop app");
+        let dir = root.join("bb-aion-2-stats-desktop");
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(write_design(&own, "reef"));
+        assert_eq!(read(&dir, "dps-design.json"), json!({ "format": 1, "theme": "reef" }), "the app reads format 1 only");
+        assert!(!write_design(&own, "../x"));
+        assert_eq!(read(&dir, "dps-design.json")["theme"], "reef");
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

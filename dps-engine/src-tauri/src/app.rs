@@ -4001,6 +4001,12 @@ struct SelectedBackgroundImage {
     size_bytes: usize,
 }
 
+/// The meter's design, for the desktop app's pet radar.
+#[tauri::command]
+fn bb_design(app: tauri::AppHandle, theme: String) -> bool {
+    app.path().app_data_dir().is_ok_and(|dir| crate::pet_bridge::write_design(&dir, &theme))
+}
+
 #[tauri::command]
 fn bb_event_notice() -> Option<String> {
     use std::io::Read;
@@ -5777,6 +5783,7 @@ pub fn run() {
             capture_screenshot,
             default_screenshot_folder,
             choose_screenshot_folder,
+            bb_design,
             bb_event_notice,
             choose_background_image,
             start_drag,

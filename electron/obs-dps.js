@@ -190,7 +190,7 @@ function render(snapshot, connected) {
 function applyAppearance(appearance) {
   if (!appearance || typeof appearance !== "object") return;
   const card = document.getElementById("dps-card");
-  const allowedThemes = new Set(["abyss", "shugo", "dimension", "frost", "emerald", "crimson"]);
+  const allowedThemes = new Set(["abyss", "shugo", "dimension", "frost", "emerald", "crimson", "nebula", "terminal", "chronicle", "forge", "sakura", "clear", "voltfox", "lantern", "reef"]);
   card.dataset.bbTheme = allowedThemes.has(appearance.bbTheme) ? appearance.bbTheme : "abyss";
   for (const [key, property] of colorProperties) {
     const value = appearance.colors?.[key];

@@ -177,8 +177,14 @@ api.onPetNotice((notice) => {
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => { box.hidden = true; }, notice.kind === "near" ? 10_000 : 6_000);
 });
+function applyDesign(value) {
+  if (value) document.documentElement.dataset.design = value;
+  else delete document.documentElement.dataset.design;
+}
+api.onPetDesign(applyDesign);
 const initial = await api.loadPetRadar();
 if (initial) {
+  applyDesign(initial.design);
   applySettings(initial.settings);
   view = initial.view;
   applyLanguage(initial.language);

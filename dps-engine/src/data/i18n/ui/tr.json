@@ -1719,11 +1719,11 @@
     "fightResetLabel": "Otomatik dövüş temizliği",
     "fightResetValue": "Önceki dövüş verileri son etkinlikten 1 dakika 30 saniye sonra temizlenir.",
     "changeImage": "Görseli değiştir",
-    "themeAbyssNote": "Işıklı çizgilere sahip taktik çerçeve",
-    "themeShugoNote": "Bronz süslemeli çerçeve",
-    "themeDimensionNote": "Kaymış katmanlar ve yarık kenarı",
-    "themeFrostNote": "Kristal kenarlar ve buzlu cam",
-    "themeEmeraldNote": "Oyma taş ve tapınak kabartması",
+    "themeAbyssNote": "Dive console with hexagons and bright sonar bars",
+    "themeShugoNote": "Engraved bronze with bars of polished gold",
+    "themeDimensionNote": "Splintered glass, a glowing tear and blade-cut bars",
+    "themeFrostNote": "Icicles, a snow crystal and bars of cut ice",
+    "themeEmeraldNote": "Jade slabs overgrown with vines",
     "imageProcessing": "Görsel hazırlanıyor…",
     "recognizingCharacter": "Karakter algılanıyor",
     "waitingForServer": "Sunucu algılanıyor",
@@ -1733,6 +1733,278 @@
     "previewPlayer": "Karakteriniz",
     "previewSample": "Örnek değerler · yalnızca önizleme",
     "themeCrimson": "Kızıl Öncü",
-    "themeCrimsonNote": "Koyu kırmızı paneller, parlak kızıl vurgular ve altın ayrıntılar"
+    "themeCrimsonNote": "Claw marks and slashed bars, gold for you",
+    "themeNebula": "Nebula",
+    "themeNebulaNote": "Star field, soft capsules and bars from violet to pink",
+    "themeTerminal": "Neon terminal",
+    "themeTerminalNote": "Monospaced type, scan lines and segmented bars",
+    "themeChronicle": "War chronicle",
+    "themeChronicleNote": "Ink on parchment in a leather binding",
+    "themeForge": "Dragon forge",
+    "themeForgeNote": "Bevelled iron and bars of cracked lava",
+    "themeSakura": "Cherry blossom",
+    "themeSakuraNote": "Round shapes, soft pink and drifting petals",
+    "themeClear": "Plain and clear",
+    "themeClearNote": "Highest contrast, no ornament, also for colour-blind players",
+    "themeVoltfox": "Storm fox",
+    "themeVoltfoxNote": "With Volta, courier of the storm: lightning in every bar",
+    "themeLantern": "Moth lantern",
+    "themeLanternNote": "With Luma from the night market: bars like paper lanterns",
+    "themeReef": "Jellyfish reef",
+    "themeReefNote": "With Quilla under her jellyfish cap: bars filled with water"
+  },
+  "report": {
+    "tab": {
+      "overview": "Overview",
+      "skills": "Skills",
+      "timeline": "Timeline & buffs",
+      "deaths": "Deaths",
+      "compare": "Compare"
+    },
+    "unknown": "Unknown",
+    "everyone": "Everyone",
+    "you": "You",
+    "focusHint": "Click to show this player's skills, buffs and findings",
+    "kpi": {
+      "duration": "Duration",
+      "groupDps": "Group DPS",
+      "rank": "Rank {rank} of {count} · {share}",
+      "active": "Active time",
+      "activeHint": "of time alive",
+      "deaths": "Deaths",
+      "notRecorded": "Not recorded",
+      "lost": "≈ {amount} damage lost",
+      "noDeaths": "Nobody died"
+    },
+    "scope": {
+      "whole": "Whole fight",
+      "part": "Selected part"
+    },
+    "help": {
+      "active": "How much of their living time a player was attacking. Pauses longer than 2.5 seconds count as idle.",
+      "lost": "Estimate: time down multiplied by the player's own DPS while alive.",
+      "taken": "Recorded for the whole fight only, so it is empty for a selected part."
+    },
+    "nav": {
+      "hint": "Drag to choose a part",
+      "label": "Damage over the fight, with deaths and your markers",
+      "whole": "Whole fight",
+      "first": "First 30 s",
+      "burst": "Strongest 30 s",
+      "last": "Last 30 s"
+    },
+    "death": {
+      "of": "{name} dies",
+      "unknown": "Deaths were not recorded for this fight.",
+      "none": "Nobody died. Clean fight!",
+      "summary": "{count} deaths · ≈ {lost} damage lost",
+      "killers": "Most frequent last hit:",
+      "stayed": "down to the end",
+      "down": "down for {time} s",
+      "cost": "≈ {amount} damage lost",
+      "show": "Show in timeline",
+      "lastHit": "Last hit",
+      "before": "{time} s before",
+      "noHits": "No hits recorded before this death. Fights saved from version 2.1.3 on include them.",
+      "buffs": "Active buffs:"
+    },
+    "find": {
+      "heading": "What stands out",
+      "hint": "For {name}, whole fight",
+      "noDeaths": {
+        "title": "Nobody died",
+        "text": "The whole group stayed alive to the end."
+      },
+      "deathsCost": {
+        "title": "{count} deaths cost ≈ {percent} of the damage",
+        "text": "About {lost} less for the group."
+      },
+      "ownDeaths": {
+        "title": "{name}: {time} on the ground",
+        "text": "{count}× died, about {lost} damage lost."
+      },
+      "aboveMedian": {
+        "title": "{percent} above your usual",
+        "text": "Compared with your last {count} fights against this boss."
+      },
+      "belowMedian": {
+        "title": "{percent} below your usual",
+        "text": "Compared with your last {count} fights against this boss."
+      },
+      "lessActive": {
+        "title": "{name} attacked {percent} of the time",
+        "text": "{otherName} reached {otherPercent}. Shorter pauses bring more damage."
+      },
+      "veryActive": {
+        "title": "{name} attacked {percent} of the time",
+        "text": "Hardly any idle time."
+      },
+      "buffGap": {
+        "title": "{buff}: only {percent} on {name}",
+        "text": "{otherName} had it {otherPercent} of the fight."
+      },
+      "staggerMissed": {
+        "title": "{count} of {total} stagger gauges not broken",
+        "text": "Click to see who dealt how much stagger."
+      },
+      "staggerAll": {
+        "title": "Every stagger gauge broken ({total})",
+        "text": "The group used every chance."
+      },
+      "topSkill": {
+        "title": "{skill} made {percent} of the damage",
+        "text": "{name}'s strongest skill in this fight."
+      },
+      "strongest": {
+        "title": "Strongest phase: {from} – {to}",
+        "text": "The group did {dps} there."
+      }
+    },
+    "col": {
+      "player": "Player",
+      "dps": "DPS",
+      "share": "Share",
+      "active": "Active",
+      "crit": "Crit",
+      "heal": "Healing",
+      "taken": "Taken",
+      "deaths": "Deaths",
+      "skill": "Skill"
+    },
+    "group": {
+      "heading": "The group",
+      "hint": "Click a player to focus on them",
+      "part": "Only {from} – {to}"
+    },
+    "skills": {
+      "heading": "Top skills: {name}",
+      "all": "All skills"
+    },
+    "buffs": {
+      "heading": "Buffs: {name}",
+      "hint": "Share of the whole fight",
+      "all": "All buffs",
+      "none": "No timed buffs recorded."
+    },
+    "notes": {
+      "heading": "My notes",
+      "hint": "Only on this PC",
+      "placeholder": "What went well? What next time?",
+      "time": "Time (minutes:seconds)",
+      "marker": "Marker, e.g. Phase 2",
+      "add": "Add",
+      "remove": "Remove marker {name}"
+    },
+    "compare": {
+      "none": "No earlier fight of yours against this boss is saved yet. The next one can be compared with this one.",
+      "with": "Compare with",
+      "best": "your best",
+      "failed": "This fight could not be loaded.",
+      "loading": "Loading the fight …",
+      "this": "This fight",
+      "other": "Earlier fight",
+      "diff": "Difference",
+      "dpsDiff": "DPS difference",
+      "figures": "You against yourself",
+      "note": "Group, gear and boss mechanics also change the result.",
+      "curve": "Your damage over time",
+      "skills": "Where the difference comes from",
+      "skillsHint": "DPS and hits per minute of each skill",
+      "perMinute": "{count}/min",
+      "modeHistory": "My earlier fights",
+      "modePlayers": "Two players of this fight"
+    },
+    "vs": {
+      "myDps": "Your DPS",
+      "groupDps": "Group DPS",
+      "duration": "Duration",
+      "share": "Your share",
+      "active": "Active time",
+      "crit": "Critical hits",
+      "back": "Hits from behind",
+      "myDeaths": "Your deaths",
+      "groupDeaths": "Group deaths"
+    },
+    "tools": {
+      "buffsOf": "Show:",
+      "columns": "Columns:",
+      "columnsHint": "Pick single columns with the gear at the top right.",
+      "compare": "Compare:"
+    },
+    "columns": {
+      "simple": "Simple",
+      "combat": "Combat",
+      "all": "Everything"
+    }
+  },
+  "help": {
+    "title": "Help",
+    "intro": "Answers to the most common questions. The question mark beside a setting explains just that one.",
+    "always": "Always show all explanations",
+    "explain": "Explanation",
+    "search": "Find a setting",
+    "nothing": "Nothing found. Try another word.",
+    "goTo": "Go to “{name}”",
+    "location": "Server / region (optional)",
+    "pages": {
+      "connection": "How the meter finds your game and your character. Usually everything here is found on its own.",
+      "meter": "What the meter shows during a fight, when it hides and which buttons it has.",
+      "appearance": "Language, type, sizes and see-through. The complete looks are under “Design & image”.",
+      "damageNumbers": "Shows your own hits as numbers over the game, apart from the meter.",
+      "keybinds": "Keys that work while you play. Click a field, then press the combination you want.",
+      "advanced": "For training, stored fights and troubleshooting. You can leave all of this as it is."
+    },
+    "tips": {
+      "location": "Only shown on your character card. Leave it empty and the detected server is used.",
+      "dpsSuffix": "Writes “13k/s” instead of “13k”. Looks only, the value stays the same.",
+      "healAlert": "For healers: names group members who are low on HP right on the meter.",
+      "healThreshold": "From how much HP a member is shown. 50% suits most groups; higher warns earlier but more often.",
+      "layoutButton": "Adds a button to the meter that unlocks everything at once so you can drag it into place.",
+      "language": "The language of the meter, the fight report and skill names.",
+      "theme": "The colours of the damage bars. “Class colours” gives every class its own. Some designs bring their own bars, which then win.",
+      "meterLayout": "How much room the meter takes. The slim layout suits small screens.",
+      "barGap": "The space between two players. More looks airier, less makes the meter shorter.",
+      "bold": "Which texts are bold. Helps on bright backgrounds or from farther away.",
+      "imageFor": "One picture for all characters, or one just for the current one. The character’s own wins.",
+      "crop": "“Fill” covers the whole meter and cuts the edges off. “Whole image” shows everything and may leave bars.",
+      "zoom": "Enlarges the picture. Then drag it in the preview to the part you want.",
+      "rotation": "Turns the picture. 0° is upright.",
+      "overlay": "How strongly the picture shows. Lower it if the figures get hard to read.",
+      "damageNumbers": "Turns the numbers over the game on. Everything below only matters while this is on.",
+      "keyReload": "Clears the meter for a fresh start. Fights already saved stay in the history.",
+      "keyToggle": "Hides the meter and brings it back. It goes on recording while hidden.",
+      "keyLock": "Locked, clicks go through the meter to the game. The same key unlocks it.",
+      "keyLayout": "Starts and ends arranging the meter and its extra windows."
+    },
+    "answers": {
+      "empty": {
+        "q": "The meter shows nothing",
+        "a": "1. Hit an enemy: rows only appear with the first hit.\n2. In “Boss” mode only bosses count. Switch the target at the bottom of the meter to “All” to test.\n3. With a VPN, turn off auto-detect and choose the adapter of the VPN. Then change the area in the game once."
+      },
+      "unknown": {
+        "q": "My character is not recognised",
+        "a": "The game sends your name when you log in or change the area. Start the meter before you log in, or change the area once.\nIf that does not help, enter your name exactly as in the game."
+      },
+      "clicks": {
+        "q": "I keep clicking the meter instead of the game",
+        "a": "Turn on the lock button. Locked, the meter lets every click through to the game."
+      },
+      "gone": {
+        "q": "The meter disappears on its own",
+        "a": "One of the options under “Hide or close the meter” is on. For example, it hides out of combat, without a group, or while another window is in front."
+      },
+      "small": {
+        "q": "I cannot read the figures well",
+        "a": "Turn on bold text and raise the background opacity.\nThe design “Plain and clear” under “Design & image” has the highest contrast."
+      },
+      "fights": {
+        "q": "Where do I find earlier fights?",
+        "a": "Click the scroll symbol at the top of the meter. A click on a fight opens the report with overview, skills, timeline, deaths and comparison.\nIn the report, drag over the small damage curve to look at just one part of the fight."
+      },
+      "slow": {
+        "q": "The game stutters with the meter",
+        "a": "Choose a slower refresh rate and turn off Floating Numbers. Diagnostic logs should be off as well, unless you are looking for a fault."
+      }
+    }
   }
 }

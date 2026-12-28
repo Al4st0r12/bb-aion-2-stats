@@ -13,7 +13,7 @@
   const PREFIX = "bbAion.dps.design.v1";
   const THEME_KEY = `${PREFIX}.theme`;
   const TARGET_KEY = `${PREFIX}.target`;
-  const THEMES = new Set(["abyss", "shugo", "dimension", "frost", "emerald", "crimson"]);
+  const THEMES = new Set(["abyss", "shugo", "dimension", "frost", "emerald", "crimson", "nebula", "terminal", "chronicle", "forge", "sakura", "clear", "voltfox", "lantern", "reef"]);
   const DEFAULTS = Object.freeze({ dataUrl: "", filename: "", sourceBytes: 0, fit: "contain", fitVersion: 3, layoutVersion: 5, zoom: 1, rotation: 0, x: 0, y: 0, opacity: 74 });
   const clamp = (value, min, max) => Math.min(max, Math.max(min, Number(value) || 0));
   const t = (key, fallback) => window.i18n?.t?.(`bbDesign.${key}`, fallback) || fallback;
@@ -35,6 +35,7 @@
   let editingStorageKey = "";
   let saveTimer = 0;
   let drag = null;
+  let handedOver = "";
 
   const safeGet = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const safeSet = (key, value) => { try { localStorage.setItem(key, value); return true; } catch { return false; } };
@@ -98,6 +99,11 @@
   const applyTheme = () => {
     const theme = readTheme();
     document.documentElement.dataset.bbTheme = theme;
+    // The desktop app's pet radar wears the same design.
+    if (window.A2_VIEW === "main" && theme !== handedOver) {
+      handedOver = theme;
+      window.__TAURI__?.core?.invoke?.("bb_design", { theme }).catch(() => { handedOver = ""; });
+    }
     document.querySelectorAll("[data-bb-theme-choice]").forEach((button) => {
       const selected = button.dataset.bbThemeChoice === theme;
       button.classList.toggle("isActive", selected);

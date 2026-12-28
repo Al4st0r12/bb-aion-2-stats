@@ -13,7 +13,7 @@ const maxDpsBodyBytes = 128 * 1024;
 const maxDpsAppearanceBodyBytes = 3 * 1024 * 1024;
 const dpsSnapshotMaxAgeMs = 7_000;
 const dpsMetrics = new Set(["dps", "totalDamage", "damageReceived", "hps", "totalHeal", "stagger"]);
-const bbThemes = new Set(["abyss", "shugo", "dimension", "frost", "emerald", "crimson"]);
+const bbThemes = new Set(["abyss", "shugo", "dimension", "frost", "emerald", "crimson", "nebula", "terminal", "chronicle", "forge", "sakura", "clear", "voltfox", "lantern", "reef"]);
 const dpsAppearanceColors = ["accent", "accentSoft", "border", "panelGlow", "cardBase", "metricDps", "metricTotalDamage", "metricDamageReceived", "metricHps", "gold", "cyan"];
 
 export function cleanObsDisplay(input) {

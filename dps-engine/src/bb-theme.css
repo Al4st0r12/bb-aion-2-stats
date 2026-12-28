@@ -1758,58 +1758,6 @@ html[data-bb-theme] body .meter:is(.bbDesignPreviewMeter,html:not(.settingsWindo
   & .bossHpBar { border-radius:var(--row)!important; border-color:var(--edge)!important; }
   & .meterFooter { border-top:1px solid var(--edge); background:var(--plate); }
 }
-html[data-bb-theme="abyss"] .meter {
-  --frame:12px; --badge:8px; --row:7px; --edge:#65b5da; --face:"Segoe UI",sans-serif;
-  --trim:inset 0 1px 0 #c6eeff29; --plate:linear-gradient(105deg,#132f48dc,#081426e8);
-  --readout:linear-gradient(90deg,#0c2136b0,#09192bf0);
-  --ornament:radial-gradient(ellipse at 86% 0%,#418cce33,transparent 65%);
-  & .list .item .fill { border-radius:6px; box-shadow:inset 0 1px #ffffff24; }
-}
-html[data-bb-theme="shugo"] .meter {
-  --frame:20px 4px; --badge:50%; --row:16px; --edge:#f4cd7d; --face:Georgia,serif;
-  --trim:inset 0 0 0 3px #20150e,inset 0 0 0 4px #b58b4a;
-  --plate:linear-gradient(#49301ce6,#201309e6); --readout:linear-gradient(#4c321e,#241608);
-  --ornament:radial-gradient(circle at 79% 50%,transparent 34px,#e6bc694d 35px,transparent 36px 40px,#e6bc694d 41px,transparent 42px);
-  & .list .item .fill { border-radius:0 30px 30px 0!important; box-shadow:inset 0 2px #fff4,inset 0 -3px #0004; }
-  & .list .item .name { font-family:Georgia,serif!important; }
-  & .list .item .dps { border-radius:18px 0 0 18px; }
-}
-html[data-bb-theme="dimension"] .meter {
-  --frame:2px 20px; --badge:10px 2px; --row:1px 12px; --edge:#c39bff; --face:"Segoe UI",sans-serif;
-  --trim:inset 0 -3px #974bfe; --plate:linear-gradient(110deg,#301a50e6,#130c29de); --readout:#1c1039ed;
-  --ornament:repeating-linear-gradient(116deg,transparent 0 44px,#bc8aff24 45px 47px,transparent 48px 56px);
-  & .bb-card-name, & .list .item .name { font-style:italic!important; }
-  & .list .item .fill { clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%); }
-  & .list .item .dps { clip-path:polygon(10px 0,100% 0,100% 100%,0 100%); }
-}
-html[data-bb-theme="frost"] .meter {
-  --frame:15px; --badge:9px; --row:7px; --edge:#d1f2ff; --face:"Segoe UI Light",sans-serif; --tracking:.06em;
-  --trim:inset 0 1px 0 white,inset 0 0 22px #b3ebff44; --plate:linear-gradient(160deg,#315471db,#0d253aec); --readout:#0b2138b8;
-  --ornament:conic-gradient(from 25deg at 77% 55%,#caf6ff30,transparent 20%,#c2eaff22 20%,transparent 40%,#fff2 40%,transparent 75%,#c9eeff26 75%,transparent);
-  & .list .item .fill { mask-image:linear-gradient(transparent 0 71%,black 71%); }
-  & .bb-card-name { font-weight:400!important; }
-  & .list .item .dps { border-left:0!important; border-radius:7px; }
-}
-html[data-bb-theme="emerald"] .meter {
-  --frame:24px 4px 24px 4px; --badge:50% 12%; --row:12px 2px; --edge:#8deabb; --face:Cambria,Georgia,serif;
-  --trim:inset 0 0 0 3px #09241a,inset 0 0 0 4px #519676;
-  --plate:linear-gradient(90deg,#0d372bee,#071f19e6); --readout:#06251be0;
-  --ornament:repeating-radial-gradient(ellipse at 98% 105%,transparent 0 12px,#8df9b325 13px 14px,transparent 15px 20px);
-  & .list .item .fill { border-radius:14px 0 14px 0!important; mask-image:linear-gradient(#0003 0 34%,#000 34% 66%,#0003 66%); }
-  & .list .item .rank { font-family:Georgia,serif; }
-
-}
-html[data-bb-theme="crimson"] .meter {
-  --frame:2px; --badge:2px; --row:0px; --edge:#ff6876; --face:"Arial Black",sans-serif;
-  --trim:inset 5px 0 #ff2844,inset 0 -2px #b30924;
-  --plate:linear-gradient(90deg,#500c18ee,#1f050bea); --readout:linear-gradient(105deg,#68091a,#28050b);
-  --ornament:repeating-linear-gradient(125deg,transparent 0 17px,#ff143622 17px 23px,transparent 23px 26px);
-  & .bb-card-name { text-transform:uppercase; font-style:italic!important; }
-  & .list .item .fill { background:repeating-linear-gradient(120deg,#ff3850 0 7px,#dd1233 7px 10px)!important; }
-  & .list .item .dps { border-left:3px solid #ff3046!important; }
-  & .list .item .rank { color:#ffe3a2!important; }
-}
-
 /* Keep the class artwork separate from the profile's fallback badge. */
 .meter .bb-character-card.has-class-art .bb-card-emblem { display:none!important; }
 .meter .bb-character-card.has-class-art .bb-card-class-art:not([hidden]) {

@@ -2064,6 +2064,12 @@ impl DpsCalculator {
                     ts_ms: (t - fight_start).min(battle_time),
                     // Back up after the fight ended: down to its end.
                     revived_ms: revived.map(|r| r - fight_start).filter(|&r| r <= battle_time),
+                    hits: self
+                        .data_storage
+                        .hits_before_death(id, t)
+                        .into_iter()
+                        .map(|(at, skill, damage, mob)| DeathHit { ts_ms: at - fight_start, skill, damage, mob })
+                        .collect(),
                 }
             })
             .collect();
@@ -2294,11 +2300,48 @@ mod tests {
         crate::clock::set_override(None);
         let deaths = meter(&storage).get_target_details(50_000, None).deaths.unwrap();
         assert_eq!(deaths, vec![
-            DeathPoint { actor_id: 2259, ts_ms: 3_000, revived_ms: Some(5_000) },
-            DeathPoint { actor_id: 2260, ts_ms: 7_500, revived_ms: None },
+            DeathPoint { actor_id: 2259, ts_ms: 3_000, revived_ms: Some(5_000), hits: Vec::new() },
+            DeathPoint { actor_id: 2260, ts_ms: 7_500, revived_ms: None, hits: Vec::new() },
         ]);
         // A summary carries none, so its count reads as unknown, not 0.
         assert!(meter(&storage).get_hover_details(50_000, None).deaths.is_none());
+    }
+
+    #[test]
+    fn a_death_carries_the_monster_hits_right_before_it_and_no_others() {
+        let storage = Arc::new(DataStorage::new());
+        storage.append_nickname(2259, "Naicha");
+        storage.append_nickname(2260, "Faffy");
+        storage.append_mob(50_000, 2_300_001);
+        storage.append_damage(hit(2259, 50_000, 1_000));
+        for at in (5_000..=30_000).step_by(5_000) {
+            storage.append_damage(hit(2260, 50_000, at));
+        }
+        let taken = |target: i32, at: i64, damage: i32| {
+            let mut p = hit(50_000, target, at);
+            p.set_skill_code(1_301_010);
+            p.set_damage(damage);
+            storage.append_damage(p);
+        };
+        taken(2259, 5_000, 10); // long before
+        taken(2259, 18_000, 300);
+        taken(2260, 19_000, 77); // someone else's
+        crate::clock::set_override(Some(1_500));
+        storage.note_hp(2259, 5_000);
+        crate::clock::set_override(Some(20_000));
+        storage.note_hp(2259, 0);
+        crate::clock::set_override(None);
+        taken(2259, 20_100, 900); // its record came after the HP reading
+        taken(2259, 25_000, 5); // after the revive
+        let deaths = meter(&storage).get_target_details(50_000, None).deaths.unwrap();
+        assert_eq!(deaths.len(), 1);
+        assert_eq!(deaths[0].hits, vec![
+            DeathHit { ts_ms: 17_000, skill: 1_301_010, damage: 300, mob: 2_300_001 },
+            DeathHit { ts_ms: 19_100, skill: 1_301_010, damage: 900, mob: 2_300_001 },
+        ]);
+        // A fight saved before reads with none, and saves without the field.
+        let old: DeathPoint = serde_json::from_str(r#"{"actorId":1,"tsMs":5}"#).unwrap();
+        assert_eq!(serde_json::to_string(&old).unwrap(), r#"{"actorId":1,"tsMs":5}"#);
     }
 
     #[test]

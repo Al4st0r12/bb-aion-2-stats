@@ -9,6 +9,9 @@
     <script src="/src/js/settingsBootstrap.js"></script>
     <link href="/src/styles.css" rel="stylesheet" type="text/css" />
     <link href="/src/bb-theme.css" rel="stylesheet" type="text/css" />
+    <link href="/src/bb-report.css" rel="stylesheet" type="text/css" />
+    <link href="/src/bb-designs.css" rel="stylesheet" type="text/css" />
+    <link href="/src/bb-help.css" rel="stylesheet" type="text/css" />
     <!--
       Webfonts, bundled (public/vendor/fonts), loaded without blocking
       first paint: the media="print" swap applies them once they load, so
@@ -336,6 +339,13 @@
                         </span>
                       </label>
                       <label class="detailsSettingsToggle">
+                        <span class="detailsSettingsToggleLabel" data-i18n="details.skills.frontalTooltip">Frontal %</span>
+                        <span class="detailsSettingsToggleControl">
+                          <input type="checkbox" class="detailsColumnToggle" data-column="frontal" />
+                          <span class="detailsSettingsToggleTrack" aria-hidden="true"></span>
+                        </span>
+                      </label>
+                      <label class="detailsSettingsToggle">
                         <span class="detailsSettingsToggleLabel" data-i18n="details.skills.shieldBlockTooltip">Shield Block %</span>
                         <span class="detailsSettingsToggleControl">
                           <input type="checkbox" class="detailsColumnToggle" data-column="block" />
@@ -609,6 +619,7 @@
 
 
                 <button class="settingsNavItem" type="button" role="tab" id="settingsTab-advanced" aria-controls="settingsSection-advanced" aria-selected="false" tabindex="-1" data-section="advanced"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span data-i18n="settings.advanced">Advanced</span></button>
+                <button class="settingsNavItem" type="button" role="tab" id="settingsTab-help" aria-controls="settingsSection-help" aria-selected="false" tabindex="-1" data-section="help"><i data-lucide="circle-help" aria-hidden="true"></i><span data-i18n="help.title">Help</span></button>
 
 
               </div>
@@ -641,7 +652,7 @@
                       </div>
                     </div>
                   </div>
-                  <div class="settingsRow bb-card-location-row"><label class="settingsLabel" for="bb-card-location">Server / Region (optional)</label><input id="bb-card-location" type="text" maxlength="64" autocomplete="off" placeholder="z. B. Tia · Europa" /></div>
+                  <div class="settingsRow bb-card-location-row"><label class="settingsLabel" for="bb-card-location" data-i18n="help.location">Server / region (optional)</label><input id="bb-card-location" type="text" maxlength="64" autocomplete="off" placeholder="z. B. Tia · Europa" /></div>
                   <div class="settingsRow settingsRowSelect settingsRowWide">
                     <div class="settingsInfo">
                       <div class="settingsLabel" data-i18n="settings.device.label" title="The network connection the meter reads game traffic from. Auto-detect finds it; pick one by hand if you use a VPN." data-i18n-title="settings.tips.device">Network adapter</div>
@@ -686,6 +697,8 @@
                   </div>
                 </div>
               </section>
+
+              <section class="settingsSection settingsHelp" id="settingsSection-help" role="tabpanel" aria-labelledby="settingsTab-help" data-section="help" hidden></section>
 
               <section class="settingsSection" id="settingsSection-meter" role="tabpanel" aria-labelledby="settingsTab-meter" data-section="meter" hidden>
                 <h2 class="settingsSectionTitle" data-i18n="settings.meterSettings">Meter Settings</h2>
@@ -1164,6 +1177,15 @@
                     <button class="bbThemeChoice" type="button" data-bb-theme-choice="frost" aria-pressed="false"><span class="bbThemeSwatch bbSwatchFrost" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeFrost">Ewiger Frost</strong><small data-i18n="bbDesign.themeFrostNote">Kristallkanten und Frostglas</small></button>
                     <button class="bbThemeChoice" type="button" data-bb-theme-choice="emerald" aria-pressed="false"><span class="bbThemeSwatch bbSwatchEmerald" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeEmerald">Smaragdtempel</strong><small data-i18n="bbDesign.themeEmeraldNote">Steinrahmen mit Tempelrelief</small></button>
                     <button class="bbThemeChoice" type="button" data-bb-theme-choice="crimson" aria-pressed="false"><span class="bbThemeSwatch bbSwatchCrimson" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeCrimson">Karmesinrot</strong><small data-i18n="bbDesign.themeCrimsonNote">Dunkles Rot mit Leuchtkanten und Goldakzenten</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="nebula" aria-pressed="false"><span class="bbThemeSwatch" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeNebula">Nebula</strong><small data-i18n="bbDesign.themeNebulaNote">Star field, soft capsules and bars from violet to pink</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="terminal" aria-pressed="false"><span class="bbThemeSwatch" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeTerminal">Neon terminal</strong><small data-i18n="bbDesign.themeTerminalNote">Monospaced type, scan lines and segmented bars</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="chronicle" aria-pressed="false"><span class="bbThemeSwatch" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeChronicle">War chronicle</strong><small data-i18n="bbDesign.themeChronicleNote">Ink on parchment in a leather binding</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="forge" aria-pressed="false"><span class="bbThemeSwatch" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeForge">Dragon forge</strong><small data-i18n="bbDesign.themeForgeNote">Bevelled iron and bars of cracked lava</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="sakura" aria-pressed="false"><span class="bbThemeSwatch" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeSakura">Cherry blossom</strong><small data-i18n="bbDesign.themeSakuraNote">Round shapes, soft pink and drifting petals</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="clear" aria-pressed="false"><span class="bbThemeSwatch" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeClear">Plain and clear</strong><small data-i18n="bbDesign.themeClearNote">Highest contrast, no ornament, also for colour-blind players</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="voltfox" aria-pressed="false"><span class="bbThemeSwatch" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeVoltfox">Storm fox</strong><small data-i18n="bbDesign.themeVoltfoxNote">With Volta, courier of the storm: lightning in every bar</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="lantern" aria-pressed="false"><span class="bbThemeSwatch" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeLantern">Moth lantern</strong><small data-i18n="bbDesign.themeLanternNote">With Luma from the night market: bars like paper lanterns</small></button>
+                    <button class="bbThemeChoice" type="button" data-bb-theme-choice="reef" aria-pressed="false"><span class="bbThemeSwatch" aria-hidden="true"><i class="bbSwatchTop"></i><i class="bbSwatchPortrait"></i><i class="bbSwatchLines"></i></span><strong data-i18n="bbDesign.themeReef">Jellyfish reef</strong><small data-i18n="bbDesign.themeReefNote">With Quilla under her jellyfish cap: bars filled with water</small></button>
                   </div>
                 </div>
               </section>
@@ -1597,7 +1619,9 @@
     <script src="/src/js/staggerPanel.js"></script>
     <script src="/src/js/fightOverview.js?v=2081"></script>
     <script src="/src/js/fightReportAnalysis.js?v=21010"></script>
-    <script src="/src/js/details.js?v=21010"></script>
+    <script src="/src/js/fightReportModel.js"></script>
+    <script src="/src/js/fightReport.js"></script>
+    <script src="/src/js/details.js?v=2130"></script>
     <script src="/src/js/fightReplay.js"></script>
     <script src="/src/js/fightCompare.js?v=2105a"></script>
     <script src="/src/js/fightInsights.js?v=2070a"></script>
@@ -1612,5 +1636,6 @@
     <script src="/src/js/bb-appearance.js?v=4"></script>
     <script src="/src/js/damageNumbersOptions.js"></script>
     <script src="/src/js/damageNumbersSettings.js"></script>
+    <script src="/src/js/settingsHelp.js"></script>
   </body>
 </html>

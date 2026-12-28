@@ -1719,11 +1719,11 @@
     "fightResetLabel": "戦闘データの自動消去",
     "fightResetValue": "最後の戦闘アクティビティから1分30秒後に前回のデータを消去します。",
     "changeImage": "画像を変更",
-    "themeAbyssNote": "発光ラインの戦術フレーム",
-    "themeShugoNote": "ブロンズの装飾フレーム",
-    "themeDimensionNote": "ずれたレイヤーと裂け目の縁",
-    "themeFrostNote": "結晶の縁と霜ガラス",
-    "themeEmeraldNote": "彫刻石と神殿のレリーフ",
+    "themeAbyssNote": "六角模様と光るソナーバーの潜水コンソール",
+    "themeShugoNote": "彫り込みの青銅と磨かれた金のバー",
+    "themeDimensionNote": "砕けたガラス、光る裂け目、刃のようなバー",
+    "themeFrostNote": "つらら、雪の結晶、カットされた氷のバー",
+    "themeEmeraldNote": "つるに覆われた翡翠の板",
     "imageProcessing": "画像を準備中…",
     "recognizingCharacter": "キャラクターを検出しています",
     "waitingForServer": "サーバーを検出しています",
@@ -1733,6 +1733,278 @@
     "previewPlayer": "あなたのキャラクター",
     "previewSample": "サンプル値 · プレビュー専用",
     "themeCrimson": "深紅の先鋒",
-    "themeCrimsonNote": "深い赤のパネル、緋色の光彩と控えめな金色"
+    "themeCrimsonNote": "爪痕と斬られたバー、自分は金色",
+    "themeNebula": "星雲",
+    "themeNebulaNote": "星空と柔らかなカプセル、紫からピンクのバー",
+    "themeTerminal": "ネオン端末",
+    "themeTerminalNote": "等幅フォント、走査線、分割バー",
+    "themeChronicle": "戦記",
+    "themeChronicleNote": "革装丁の羊皮紙にインク",
+    "themeForge": "竜の鍛冶場",
+    "themeForgeNote": "角ばった鉄とひび割れた溶岩のバー",
+    "themeSakura": "桜",
+    "themeSakuraNote": "丸い形と淡いピンク、舞う花びら",
+    "themeClear": "くっきり",
+    "themeClearNote": "装飾なしの最高コントラスト、色覚特性にも対応",
+    "themeVoltfox": "嵐のキツネ",
+    "themeVoltfoxNote": "嵐の配達人ヴォルタ：どのバーにも稲妻",
+    "themeLantern": "蛾のランタン",
+    "themeLanternNote": "夜市のルーマ：紙灯籠のようなバー",
+    "themeReef": "クラゲの礁",
+    "themeReefNote": "クラゲ帽子のキラ：水で満ちたバー"
+  },
+  "report": {
+    "tab": {
+      "overview": "概要",
+      "skills": "スキル",
+      "timeline": "推移とバフ",
+      "deaths": "死亡",
+      "compare": "比較"
+    },
+    "unknown": "不明",
+    "everyone": "全員",
+    "you": "自分",
+    "focusHint": "クリックでこのプレイヤーのスキル・バフ・分析を表示",
+    "kpi": {
+      "duration": "時間",
+      "groupDps": "パーティーDPS",
+      "rank": "{count}人中{rank}位・{share}",
+      "active": "攻撃時間",
+      "activeHint": "生存中",
+      "deaths": "死亡",
+      "notRecorded": "記録なし",
+      "lost": "約{amount}のダメージ損失",
+      "noDeaths": "死亡者なし"
+    },
+    "scope": {
+      "whole": "戦闘全体",
+      "part": "選択範囲"
+    },
+    "help": {
+      "active": "生存中に攻撃していた時間の割合。2.5秒を超える間隔は待機とみなします。",
+      "lost": "推定値：倒れていた時間×生存中の自分のDPS。",
+      "taken": "戦闘全体でのみ記録されるため、選択範囲では空欄です。"
+    },
+    "nav": {
+      "hint": "ドラッグで範囲を選択",
+      "label": "戦闘中のダメージと死亡、マーカー",
+      "whole": "全体",
+      "first": "最初の30秒",
+      "burst": "最大の30秒",
+      "last": "最後の30秒"
+    },
+    "death": {
+      "of": "{name}が死亡",
+      "unknown": "この戦闘の死亡は記録されていません。",
+      "none": "死亡者なし。見事な戦闘です！",
+      "summary": "死亡{count}回・約{lost}のダメージ損失",
+      "killers": "最も多いとどめ：",
+      "stayed": "最後まで戦闘不能",
+      "down": "{time}秒間戦闘不能",
+      "cost": "約{amount}のダメージ損失",
+      "show": "推移で見る",
+      "lastHit": "とどめ",
+      "before": "{time}秒前",
+      "noHits": "この死亡前の被弾記録はありません。バージョン2.1.3以降の戦闘に含まれます。",
+      "buffs": "有効なバフ："
+    },
+    "find": {
+      "heading": "注目点",
+      "hint": "{name}・戦闘全体",
+      "noDeaths": {
+        "title": "死亡者なし",
+        "text": "パーティー全員が最後まで生存しました。"
+      },
+      "deathsCost": {
+        "title": "死亡{count}回でダメージの約{percent}を損失",
+        "text": "パーティー全体で約{lost}減。"
+      },
+      "ownDeaths": {
+        "title": "{name}：{time}戦闘不能",
+        "text": "死亡{count}回、約{lost}のダメージ損失。"
+      },
+      "aboveMedian": {
+        "title": "普段より{percent}高い",
+        "text": "このボスとの直近{count}戦との比較。"
+      },
+      "belowMedian": {
+        "title": "普段より{percent}低い",
+        "text": "このボスとの直近{count}戦との比較。"
+      },
+      "lessActive": {
+        "title": "{name}の攻撃時間は{percent}",
+        "text": "{otherName}は{otherPercent}。間隔を短くするとダメージが伸びます。"
+      },
+      "veryActive": {
+        "title": "{name}の攻撃時間は{percent}",
+        "text": "待機時間はほとんどありません。"
+      },
+      "buffGap": {
+        "title": "{buff}：{name}は{percent}のみ",
+        "text": "{otherName}は戦闘の{otherPercent}で維持。"
+      },
+      "staggerMissed": {
+        "title": "よろめきゲージ{total}回中{count}回失敗",
+        "text": "クリックで各自の貢献を表示。"
+      },
+      "staggerAll": {
+        "title": "よろめきゲージをすべて破壊（{total}）",
+        "text": "すべての機会を活かしました。"
+      },
+      "topSkill": {
+        "title": "{skill}がダメージの{percent}",
+        "text": "この戦闘での{name}の最強スキル。"
+      },
+      "strongest": {
+        "title": "最も強い時間帯：{from} – {to}",
+        "text": "パーティーは{dps}を記録。"
+      }
+    },
+    "col": {
+      "player": "プレイヤー",
+      "dps": "DPS",
+      "share": "割合",
+      "active": "攻撃時間",
+      "crit": "クリ",
+      "heal": "回復",
+      "taken": "被ダメ",
+      "deaths": "死亡",
+      "skill": "スキル"
+    },
+    "group": {
+      "heading": "パーティー",
+      "hint": "プレイヤーをクリックして注目",
+      "part": "{from} – {to}のみ"
+    },
+    "skills": {
+      "heading": "主要スキル：{name}",
+      "all": "すべて"
+    },
+    "buffs": {
+      "heading": "バフ：{name}",
+      "hint": "戦闘全体に対する割合",
+      "all": "すべて",
+      "none": "時間制限付きバフの記録はありません。"
+    },
+    "notes": {
+      "heading": "自分のメモ",
+      "hint": "このPCのみに保存",
+      "placeholder": "良かった点、次に変える点は？",
+      "time": "時点（分:秒）",
+      "marker": "マーカー（例：フェーズ2）",
+      "add": "追加",
+      "remove": "マーカー{name}を削除"
+    },
+    "compare": {
+      "none": "このボスとの過去の戦闘がまだありません。次の戦闘から比較できます。",
+      "with": "比較対象",
+      "best": "自己最高",
+      "failed": "この戦闘を読み込めませんでした。",
+      "loading": "戦闘を読み込み中…",
+      "this": "この戦闘",
+      "other": "過去の戦闘",
+      "diff": "差",
+      "dpsDiff": "DPSの差",
+      "figures": "自分との比較",
+      "note": "パーティー、装備、ボスのギミックも結果に影響します。",
+      "curve": "自分のダメージ推移",
+      "skills": "差の内訳",
+      "skillsHint": "スキルごとのDPSと毎分ヒット数",
+      "perMinute": "{count}/分",
+      "modeHistory": "自分の過去の戦闘",
+      "modePlayers": "この戦闘の2人"
+    },
+    "vs": {
+      "myDps": "自分のDPS",
+      "groupDps": "パーティーDPS",
+      "duration": "時間",
+      "share": "自分の割合",
+      "active": "攻撃時間",
+      "crit": "クリティカル",
+      "back": "背面攻撃",
+      "myDeaths": "自分の死亡",
+      "groupDeaths": "パーティーの死亡"
+    },
+    "tools": {
+      "buffsOf": "表示：",
+      "columns": "列：",
+      "columnsHint": "個別の列は右上の歯車で選べます。",
+      "compare": "比較："
+    },
+    "columns": {
+      "simple": "シンプル",
+      "combat": "戦闘",
+      "all": "すべて"
+    }
+  },
+  "help": {
+    "title": "ヘルプ",
+    "intro": "よくある質問への回答です。設定の横の「?」でその項目の説明が開きます。",
+    "always": "すべての説明を常に表示",
+    "explain": "説明",
+    "search": "設定を検索",
+    "nothing": "見つかりません。別の言葉でお試しください。",
+    "goTo": "「{name}」へ",
+    "location": "サーバー／地域（任意）",
+    "pages": {
+      "connection": "メーターがゲームとキャラクターを見つける方法です。通常はすべて自動で検出されます。",
+      "meter": "戦闘中の表示内容、隠れる条件、ボタンを設定します。",
+      "appearance": "言語、フォント、サイズ、不透明度。デザイン一式は「デザイン」にあります。",
+      "damageNumbers": "メーターとは別に、自分の攻撃をゲーム上に数字で表示します。",
+      "keybinds": "プレイ中も使えるキーです。欄をクリックして組み合わせを押してください。",
+      "advanced": "トレーニング、保存した戦闘、トラブル対応用です。そのままで問題ありません。"
+    },
+    "tips": {
+      "location": "キャラクターカードにのみ表示されます。空欄なら検出したサーバーを使います。",
+      "dpsSuffix": "「13k」を「13k/s」と表示します。値は変わりません。",
+      "healAlert": "ヒーラー向け：HPの低いパーティーメンバーをメーターに表示します。",
+      "healThreshold": "通知するHPの基準です。通常は50%が適切で、高くすると早く頻繁に通知します。",
+      "layoutButton": "すべてをまとめて動かせるようにするボタンを追加します。",
+      "language": "メーター、戦闘レポート、スキル名の言語です。",
+      "theme": "ダメージバーの色です。「クラスカラー」はクラスごとに色分けします。独自のバーを持つデザインではそちらが優先されます。",
+      "meterLayout": "メーターの占有サイズです。スリムは小さな画面に向いています。",
+      "barGap": "プレイヤー間の間隔です。広いとゆったり、狭いとメーターが短くなります。",
+      "bold": "太字にする文字です。明るい背景や離れて見るときに便利です。",
+      "imageFor": "全キャラクター共通か、現在のキャラクター専用の画像です。専用画像が優先されます。",
+      "crop": "「塗りつぶし」は全体を覆い端を切ります。「画像全体」はすべて表示し余白が出ることがあります。",
+      "zoom": "画像を拡大します。その後プレビューで位置を調整できます。",
+      "rotation": "画像を回転します。0°がまっすぐです。",
+      "overlay": "画像の濃さです。数字が読みにくい場合は下げてください。",
+      "damageNumbers": "ゲーム上の数字をオンにします。以下の設定はオンのときだけ有効です。",
+      "keyReload": "メーターをリセットします。保存済みの戦闘は履歴に残ります。",
+      "keyToggle": "メーターの表示を切り替えます。非表示中も記録は続きます。",
+      "keyLock": "ロック中はクリックがゲームに通ります。同じキーで解除します。",
+      "keyLayout": "メーターと追加ウィンドウの配置を開始・終了します。"
+    },
+    "answers": {
+      "empty": {
+        "q": "メーターに何も表示されない",
+        "a": "1. 敵を攻撃してください。最初の一撃で行が表示されます。\n2. 「ボス」モードではボスのみ集計します。メーター下の対象を「すべて」にして試してください。\n3. VPN使用時は自動検出をオフにしてVPNのアダプターを選び、ゲーム内で一度地域を移動してください。"
+      },
+      "unknown": {
+        "q": "キャラクターが認識されない",
+        "a": "ゲームはログイン時か地域移動時に名前を送ります。ログイン前にメーターを起動するか、一度地域を移動してください。\nそれでもだめな場合は、ゲームと同じ名前を入力してください。"
+      },
+      "clicks": {
+        "q": "ゲームではなくメーターをクリックしてしまう",
+        "a": "ロックボタンをオンにしてください。ロック中はすべてのクリックがゲームに通ります。"
+      },
+      "gone": {
+        "q": "メーターが勝手に消える",
+        "a": "「メーターを隠す・閉じる」の項目がオンです。非戦闘時、パーティーなし、他のウィンドウが前面のときなどに隠れます。"
+      },
+      "small": {
+        "q": "数字が読みにくい",
+        "a": "太字をオンにし、背景の不透明度を上げてください。\nデザイン「くっきり」が最もコントラストが高いです。"
+      },
+      "fights": {
+        "q": "過去の戦闘はどこで見られる？",
+        "a": "メーター上部の巻物アイコンから戦闘を選ぶとレポートが開きます。\n小さなダメージ曲線をドラッグすると、その範囲だけを見られます。"
+      },
+      "slow": {
+        "q": "メーターを使うとゲームがカクつく",
+        "a": "更新間隔を遅くし、フローティング数字をオフにしてください。診断ログも通常はオフにしてください。"
+      }
+    }
   }
 }

@@ -1722,11 +1722,11 @@
     "fightResetLabel": "Automatische Kampfbereinigung",
     "fightResetValue": "Vorherige Kampfdaten werden 1 Minute 30 Sekunden nach der letzten Kampfaktivität geleert.",
     "changeImage": "Bild ändern",
-    "themeAbyssNote": "Tiefblau mit weichen Kanten und durchgehenden Balken",
-    "themeShugoNote": "Ornamentrahmen in Bronze",
-    "themeDimensionNote": "Versetzte Ebenen und Risskante",
-    "themeFrostNote": "Kristallkanten und Frostglas",
-    "themeEmeraldNote": "Steinrahmen mit Tempelrelief",
+    "themeAbyssNote": "Tauchkonsole mit Waben und leuchtenden Sonar-Balken",
+    "themeShugoNote": "Gravierte Bronze mit Balken aus poliertem Gold",
+    "themeDimensionNote": "Zersplittertes Glas, ein glühender Riss und Klingen-Balken",
+    "themeFrostNote": "Eiszapfen, Schneekristall und Balken aus geschliffenem Eis",
+    "themeEmeraldNote": "Jadeplatten, von Ranken überwachsen",
     "imageProcessing": "Bild wird vorbereitet …",
     "recognizingCharacter": "Charakter wird erkannt",
     "waitingForServer": "Server wird erkannt",
@@ -1736,6 +1736,278 @@
     "previewPlayer": "Dein Charakter",
     "previewSample": "Beispielwerte · nur Vorschau",
     "themeCrimson": "Karmesinrot",
-    "themeCrimsonNote": "Dunkles Rot mit Leuchtkanten und Goldakzenten"
+    "themeCrimsonNote": "Krallenspuren und Schnitt-Balken, Gold nur für dich",
+    "themeNebula": "Sternennebel",
+    "themeNebulaNote": "Sternenhimmel, weiche Kapseln, Balken von Violett bis Pink",
+    "themeTerminal": "Neon-Terminal",
+    "themeTerminalNote": "Schreibmaschinenschrift, Bildzeilen und Balken aus Segmenten",
+    "themeChronicle": "Kriegschronik",
+    "themeChronicleNote": "Tinte auf Pergament im Ledereinband",
+    "themeForge": "Drachenschmiede",
+    "themeForgeNote": "Kantiges Eisen und Balken aus rissiger Lava",
+    "themeSakura": "Kirschblüte",
+    "themeSakuraNote": "Runde Formen, zartes Rosa und treibende Blüten",
+    "themeClear": "Klartext",
+    "themeClearNote": "Höchster Kontrast ohne Verzierung, auch bei Farbsehschwäche",
+    "themeVoltfox": "Sturmfuchs",
+    "themeVoltfoxNote": "Mit Volta, der Sturmbotin: Blitze in jedem Balken",
+    "themeLantern": "Mottenlaterne",
+    "themeLanternNote": "Mit Luma vom Nachtmarkt: Balken wie Papierlaternen",
+    "themeReef": "Quallenriff",
+    "themeReefNote": "Mit Quilla unter ihrem Quallenhut: Balken voller Wasser"
+  },
+  "report": {
+    "tab": {
+      "overview": "Übersicht",
+      "skills": "Skills",
+      "timeline": "Verlauf & Buffs",
+      "deaths": "Tode",
+      "compare": "Vergleich"
+    },
+    "unknown": "Unbekannt",
+    "everyone": "Alle",
+    "you": "Du",
+    "focusHint": "Klicken, um Skills, Buffs und Erkenntnisse dieses Spielers zu sehen",
+    "kpi": {
+      "duration": "Dauer",
+      "groupDps": "Gruppen-DPS",
+      "rank": "Platz {rank} von {count} · {share}",
+      "active": "Aktive Zeit",
+      "activeHint": "der Lebenszeit",
+      "deaths": "Tode",
+      "notRecorded": "Nicht aufgezeichnet",
+      "lost": "≈ {amount} Schaden verloren",
+      "noDeaths": "Niemand gestorben"
+    },
+    "scope": {
+      "whole": "Ganzer Kampf",
+      "part": "Gewählter Abschnitt"
+    },
+    "help": {
+      "active": "Wie viel seiner Lebenszeit ein Spieler angegriffen hat. Pausen über 2,5 Sekunden zählen als Leerlauf.",
+      "lost": "Schätzung: Zeit am Boden mal eigener DPS, solange der Spieler lebte.",
+      "taken": "Wird nur für den ganzen Kampf erfasst und bleibt bei einem Abschnitt leer."
+    },
+    "nav": {
+      "hint": "Ziehen, um einen Abschnitt zu wählen",
+      "label": "Schaden im Kampfverlauf mit Toden und deinen Markern",
+      "whole": "Ganzer Kampf",
+      "first": "Erste 30 s",
+      "burst": "Stärkste 30 s",
+      "last": "Letzte 30 s"
+    },
+    "death": {
+      "of": "{name} stirbt",
+      "unknown": "Für diesen Kampf wurden keine Todeszeitpunkte aufgezeichnet.",
+      "none": "Niemand ist gestorben. Sauberer Kampf!",
+      "summary": "{count} Tode · ≈ {lost} Schaden verloren",
+      "killers": "Häufigster letzter Treffer:",
+      "stayed": "bis zum Ende am Boden",
+      "down": "{time} s am Boden",
+      "cost": "≈ {amount} Schaden verloren",
+      "show": "Im Verlauf zeigen",
+      "lastHit": "Letzter Treffer",
+      "before": "{time} s davor",
+      "noHits": "Keine Treffer vor diesem Tod aufgezeichnet. Kämpfe ab Version 2.1.3 enthalten sie.",
+      "buffs": "Aktive Buffs:"
+    },
+    "find": {
+      "heading": "Das fällt auf",
+      "hint": "Für {name}, ganzer Kampf",
+      "noDeaths": {
+        "title": "Niemand ist gestorben",
+        "text": "Die ganze Gruppe hat bis zum Ende überlebt."
+      },
+      "deathsCost": {
+        "title": "{count} Tode kosteten ≈ {percent} des Schadens",
+        "text": "Rund {lost} weniger für die Gruppe."
+      },
+      "ownDeaths": {
+        "title": "{name}: {time} am Boden",
+        "text": "{count}× gestorben, rund {lost} Schaden verloren."
+      },
+      "aboveMedian": {
+        "title": "{percent} über deinem Schnitt",
+        "text": "Verglichen mit deinen letzten {count} Kämpfen gegen diesen Boss."
+      },
+      "belowMedian": {
+        "title": "{percent} unter deinem Schnitt",
+        "text": "Verglichen mit deinen letzten {count} Kämpfen gegen diesen Boss."
+      },
+      "lessActive": {
+        "title": "{name} griff {percent} der Zeit an",
+        "text": "{otherName} kam auf {otherPercent}. Kürzere Pausen bringen mehr Schaden."
+      },
+      "veryActive": {
+        "title": "{name} griff {percent} der Zeit an",
+        "text": "Kaum Leerlauf."
+      },
+      "buffGap": {
+        "title": "{buff}: nur {percent} bei {name}",
+        "text": "{otherName} hatte ihn {otherPercent} des Kampfes."
+      },
+      "staggerMissed": {
+        "title": "{count} von {total} Taumelleisten nicht gebrochen",
+        "text": "Klick zeigt, wer wie viel Taumelschaden gemacht hat."
+      },
+      "staggerAll": {
+        "title": "Alle Taumelleisten gebrochen ({total})",
+        "text": "Die Gruppe hat jede Chance genutzt."
+      },
+      "topSkill": {
+        "title": "{skill} machte {percent} des Schadens",
+        "text": "Stärkster Skill von {name} in diesem Kampf."
+      },
+      "strongest": {
+        "title": "Stärkste Phase: {from} – {to}",
+        "text": "Dort machte die Gruppe {dps}."
+      }
+    },
+    "col": {
+      "player": "Spieler",
+      "dps": "DPS",
+      "share": "Anteil",
+      "active": "Aktiv",
+      "crit": "Krit",
+      "heal": "Heilung",
+      "taken": "Erlitten",
+      "deaths": "Tode",
+      "skill": "Skill"
+    },
+    "group": {
+      "heading": "Die Gruppe",
+      "hint": "Klick auf einen Spieler stellt ihn in den Mittelpunkt",
+      "part": "Nur {from} – {to}"
+    },
+    "skills": {
+      "heading": "Top-Skills: {name}",
+      "all": "Alle Skills"
+    },
+    "buffs": {
+      "heading": "Buffs: {name}",
+      "hint": "Anteil am ganzen Kampf",
+      "all": "Alle Buffs",
+      "none": "Keine zeitlichen Buffs aufgezeichnet."
+    },
+    "notes": {
+      "heading": "Meine Notizen",
+      "hint": "Nur auf diesem PC",
+      "placeholder": "Was lief gut? Was nächstes Mal anders?",
+      "time": "Zeitpunkt (Minuten:Sekunden)",
+      "marker": "Marker, z. B. Phase 2",
+      "add": "Setzen",
+      "remove": "Marker {name} entfernen"
+    },
+    "compare": {
+      "none": "Noch kein früherer Kampf von dir gegen diesen Boss gespeichert. Den nächsten kannst du mit diesem vergleichen.",
+      "with": "Vergleichen mit",
+      "best": "dein bester",
+      "failed": "Dieser Kampf konnte nicht geladen werden.",
+      "loading": "Kampf wird geladen …",
+      "this": "Dieser Kampf",
+      "other": "Früherer Kampf",
+      "diff": "Unterschied",
+      "dpsDiff": "DPS-Unterschied",
+      "figures": "Du gegen dich selbst",
+      "note": "Auch Gruppe, Ausrüstung und Bossmechanik verändern das Ergebnis.",
+      "curve": "Dein Schaden im Verlauf",
+      "skills": "Woher der Unterschied kommt",
+      "skillsHint": "DPS und Treffer pro Minute je Skill",
+      "perMinute": "{count}/min",
+      "modeHistory": "Meine früheren Kämpfe",
+      "modePlayers": "Zwei Spieler dieses Kampfes"
+    },
+    "vs": {
+      "myDps": "Dein DPS",
+      "groupDps": "Gruppen-DPS",
+      "duration": "Dauer",
+      "share": "Dein Anteil",
+      "active": "Aktive Zeit",
+      "crit": "Kritische Treffer",
+      "back": "Treffer von hinten",
+      "myDeaths": "Deine Tode",
+      "groupDeaths": "Tode der Gruppe"
+    },
+    "tools": {
+      "buffsOf": "Anzeigen:",
+      "columns": "Spalten:",
+      "columnsHint": "Einzelne Spalten wählst du oben rechts über das Zahnrad.",
+      "compare": "Vergleichen:"
+    },
+    "columns": {
+      "simple": "Einfach",
+      "combat": "Kampf",
+      "all": "Alles"
+    }
+  },
+  "help": {
+    "title": "Hilfe",
+    "intro": "Antworten auf die häufigsten Fragen. Das Fragezeichen neben einer Einstellung erklärt genau diese.",
+    "always": "Alle Erklärungen immer anzeigen",
+    "explain": "Erklärung",
+    "search": "Einstellung suchen",
+    "nothing": "Nichts gefunden. Versuch ein anderes Wort.",
+    "goTo": "Zu „{name}“",
+    "location": "Server / Region (optional)",
+    "pages": {
+      "connection": "Wie das Meter dein Spiel und deinen Charakter findet. Meist wird hier alles von selbst erkannt.",
+      "meter": "Was das Meter im Kampf zeigt, wann es sich ausblendet und welche Tasten es hat.",
+      "appearance": "Sprache, Schrift, Größen und Deckkraft. Die kompletten Designs findest du unter „Design & Bild“.",
+      "damageNumbers": "Zeigt deine eigenen Treffer als Zahlen über dem Spiel, unabhängig vom Meter.",
+      "keybinds": "Tasten, die auch im Spiel funktionieren. Klick auf ein Feld und drück dann die gewünschte Kombination.",
+      "advanced": "Für Training, gespeicherte Kämpfe und Fehlersuche. Hier kannst du alles lassen, wie es ist."
+    },
+    "tips": {
+      "location": "Steht nur auf deiner Charakterkarte. Bleibt das Feld leer, wird der erkannte Server verwendet.",
+      "dpsSuffix": "Schreibt „13k/s“ statt „13k“. Nur Optik, der Wert bleibt gleich.",
+      "healAlert": "Für Heiler: Nennt direkt im Meter Gruppenmitglieder, die wenig HP haben.",
+      "healThreshold": "Ab wie viel HP jemand gemeldet wird. 50 % passt für die meisten Gruppen, ein höherer Wert warnt früher, aber öfter.",
+      "layoutButton": "Fügt dem Meter eine Taste hinzu, die alles auf einmal zum Verschieben freigibt.",
+      "language": "Sprache von Meter, Kampfbericht und Skillnamen.",
+      "theme": "Die Farben der Schadensbalken. „Klassenfarben“ gibt jeder Klasse ihre eigene. Manche Designs bringen eigene Balken mit, die dann Vorrang haben.",
+      "meterLayout": "Wie viel Platz das Meter braucht. Das schmale Layout passt gut auf kleine Bildschirme.",
+      "barGap": "Abstand zwischen zwei Spielern. Mehr wirkt luftiger, weniger macht das Meter kürzer.",
+      "bold": "Welche Texte fett sind. Hilft bei hellem Hintergrund oder größerem Abstand zum Bildschirm.",
+      "imageFor": "Ein Bild für alle Charaktere oder nur für den aktuellen. Das eigene Bild eines Charakters hat Vorrang.",
+      "crop": "„Füllen“ bedeckt das ganze Meter und schneidet Ränder ab. „Ganzes Bild“ zeigt alles, dafür können Ränder frei bleiben.",
+      "zoom": "Vergrößert das Bild. Danach kannst du es in der Vorschau an die passende Stelle ziehen.",
+      "rotation": "Dreht das Bild. 0° ist gerade.",
+      "overlay": "Wie kräftig das Bild zu sehen ist. Stell es niedriger, wenn die Zahlen schlecht lesbar werden.",
+      "damageNumbers": "Schaltet die Zahlen über dem Spiel ein. Alles darunter wirkt nur, solange das an ist.",
+      "keyReload": "Leert das Meter für einen frischen Start. Bereits gespeicherte Kämpfe bleiben im Verlauf.",
+      "keyToggle": "Blendet das Meter aus und wieder ein. Es zeichnet auch ausgeblendet weiter auf.",
+      "keyLock": "Gesperrt gehen Klicks durch das Meter ins Spiel. Dieselbe Taste entsperrt es wieder.",
+      "keyLayout": "Startet und beendet das Verschieben von Meter und Zusatzfenstern."
+    },
+    "answers": {
+      "empty": {
+        "q": "Das Meter zeigt nichts an",
+        "a": "1. Triff einen Gegner: Zeilen erscheinen erst mit dem ersten Treffer.\n2. Im Modus „Boss“ zählen nur Bosse. Stell das Ziel unten am Meter zum Testen auf „Alle“.\n3. Mit VPN: Schalte die automatische Erkennung aus und wähle den Adapter des VPN. Wechsle danach im Spiel einmal das Gebiet."
+      },
+      "unknown": {
+        "q": "Mein Charakter wird nicht erkannt",
+        "a": "Das Spiel schickt deinen Namen beim Einloggen oder Gebietswechsel. Starte das Meter vor dem Einloggen oder wechsle einmal das Gebiet.\nHilft das nicht, trag deinen Namen genau wie im Spiel ein."
+      },
+      "clicks": {
+        "q": "Ich klicke ständig ins Meter statt ins Spiel",
+        "a": "Schalte die Taste für die Durchklick-Sperre ein. Gesperrt lässt das Meter jeden Klick ins Spiel durch."
+      },
+      "gone": {
+        "q": "Das Meter verschwindet von selbst",
+        "a": "Unter „Meter ausblenden oder schließen“ ist eine Option an. Es blendet sich zum Beispiel außerhalb des Kampfes, ohne Gruppe oder hinter anderen Fenstern aus."
+      },
+      "small": {
+        "q": "Ich kann die Zahlen schlecht lesen",
+        "a": "Schalte Fettschrift ein und erhöhe die Hintergrund-Deckkraft.\nDen höchsten Kontrast hat das Design „Klartext“ unter „Design & Bild“."
+      },
+      "fights": {
+        "q": "Wo finde ich frühere Kämpfe?",
+        "a": "Klick oben am Meter auf das Schriftrollen-Symbol. Ein Klick auf einen Kampf öffnet den Bericht mit Übersicht, Skills, Verlauf, Toden und Vergleich.\nIm Bericht kannst du über die kleine Schadenskurve ziehen, um nur einen Abschnitt anzusehen."
+      },
+      "slow": {
+        "q": "Das Spiel ruckelt mit dem Meter",
+        "a": "Wähle eine langsamere Aktualisierungsrate und schalte die schwebenden Zahlen aus. Auch die Diagnose-Protokolle sollten aus sein, solange du keinen Fehler suchst."
+      }
+    }
   }
 }

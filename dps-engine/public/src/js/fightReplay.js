@@ -72,19 +72,12 @@ const buildReplayModel = (record) => {
   };
 };
 
-// A row as it stood at `t`: null before its first hit, the row itself once
-// all of it has happened. A row with no hit times (an older or partial
-// record) counts at the end, unless `untimedWhole`.
-const replayCutRow = ({ row, ts }, t, atEnd, untimedWhole) => {
-  const n = ts.length;
-  if (!n) return untimedWhole || atEnd ? row : null;
-  const k = atEnd ? n : replayHitsUpTo(ts, t);
-  if (k >= n) return row;
-  if (k <= 0) return null;
-  const f = k / n;
-  const out = { ...row, hitTimestamps: ts.slice(0, k) };
+// A row with `inside` of its hits: every figure in that proportion.
+const replayPartRow = (row, inside, n) => {
+  const f = inside.length / n;
+  const out = { ...row, hitTimestamps: inside };
   const time = Number(row.time) || 0;
-  out.time = time === n ? k : Math.round(time * f);
+  out.time = time === n ? inside.length : Math.round(time * f);
   out.dmg = Math.round((Number(row.dmg) || 0) * f);
   for (const field of REPLAY_COUNT_FIELDS) {
     if (row[field] !== undefined) out[field] = Math.round((Number(row[field]) || 0) * f);
@@ -94,17 +87,39 @@ const replayCutRow = ({ row, ts }, t, atEnd, untimedWhole) => {
   if (row.powershard !== undefined && row.perfectBlock === undefined) out.perfectBlock = Math.round((Number(row.powershard) || 0) * f);
   return out;
 };
+// Only the hits from `from` to `to`.
+const replayRangeRow = ({ row, ts }, from, to, untimedWhole) => {
+  if (!ts.length) return untimedWhole ? row : null;
+  const inside = ts.slice(replayHitsUpTo(ts, from - 1), replayHitsUpTo(ts, to));
+  if (!inside.length) return null;
+  return inside.length === ts.length ? row : replayPartRow(row, inside, ts.length);
+};
+
+// A row as it stood at `t`: null before its first hit, the row itself once
+// all of it has happened. A row with no hit times (an older or partial
+// record) counts at the end, unless `untimedWhole`.
+const replayCutRow = ({ row, ts }, t, atEnd, untimedWhole) => {
+  const n = ts.length;
+  if (!n) return untimedWhole || atEnd ? row : null;
+  const k = atEnd ? n : replayHitsUpTo(ts, t);
+  if (k >= n) return row;
+  if (k <= 0) return null;
+  return replayPartRow(row, ts.slice(0, k), n);
+};
 
 // The record's details as they stood `t` ms into the fight, in the shape
 // load_fight returns them, plus the target's per-actor damage and total.
-const cutReplayAt = (model, tMs) => {
+//
+// With `fromMs`, only what happened from then on: a chosen part of the fight.
+const cutReplayAt = (model, tMs, fromMs = 0) => {
   const t = Math.max(0, Number(tMs) || 0);
-  const atEnd = t >= model.durationMs;
+  const from = Math.max(0, Number(fromMs) || 0);
+  const atEnd = !from && t >= model.durationMs;
   const skills = [];
   const actorDamage = {};
   let skillDamage = 0;
   for (const entry of model.damage) {
-    const row = replayCutRow(entry, t, atEnd, false);
+    const row = from ? replayRangeRow(entry, from, t, false) : replayCutRow(entry, t, atEnd, false);
     if (!row) continue;
     skills.push(row);
     const dmg = Number(row.dmg) || 0;
@@ -114,25 +129,25 @@ const cutReplayAt = (model, tMs) => {
   }
   const healSkills = [];
   for (const entry of model.heals) {
-    const row = replayCutRow(entry, t, atEnd, !model.healTimed);
+    const row = from ? replayRangeRow(entry, from, t, !model.healTimed) : replayCutRow(entry, t, atEnd, !model.healTimed);
     if (row) healSkills.push(row);
   }
   const deathsIn = Array.isArray(model.details.deaths) ? model.details.deaths : null;
   const deaths = deathsIn && (atEnd ? deathsIn : deathsIn
-    .filter((d) => Number(d?.tsMs) <= t)
+    .filter((d) => Number(d?.tsMs) <= t && Number(d?.tsMs) >= from)
     .map((d) => (d.revivedMs != null && Number(d.revivedMs) > t ? { actorId: d.actorId, tsMs: d.tsMs } : d)));
   // Damage the record names no actor for keeps the whole fight's share.
   const totalDamage = atEnd
     ? model.totalDamage
     : model.fullSkillDamage > 0 ? Math.round(model.totalDamage * (skillDamage / model.fullSkillDamage)) : skillDamage;
   // DPS is over the time so far, at least a second (as Details' Avg DPS is).
-  const battleTime = atEnd ? model.durationMs : Math.max(1000, Math.round(t));
+  const battleTime = atEnd ? model.durationMs : Math.max(1000, Math.round(t - from));
   const details = { ...model.details, battleTime, totalTargetDamage: totalDamage, skills, healSkills };
   if (deathsIn) details.deaths = deaths;
   // HP loss has no hit times. Do not distribute Others over the replay;
   // the observed aggregate is available only at the full-fight endpoint.
   const worldBossObservedDamage = atEnd ? model.record?.worldBossObservedDamage : null;
-  return { t: atEnd ? model.durationMs : t, atEnd, details, actorDamage, totalDamage, battleTime, worldBossObservedDamage };
+  return { t: atEnd ? model.durationMs : t, from, atEnd, details, actorDamage, totalDamage, battleTime, worldBossObservedDamage };
 };
 
 if (typeof module !== "undefined" && module.exports) {
@@ -313,6 +328,8 @@ if (typeof module !== "undefined" && module.exports) {
     let active = false;
     let playing = false;
     let at = 0; // ms into the fight
+    let start = 0; // a chosen part begins here (setRange); 0: from the start
+    let ranged = false;
     let frame = 0;
     let dragging = false; // the slider held (see the drag handling below)
     let lastFiguresTs = 0;
@@ -440,7 +457,7 @@ if (typeof module !== "undefined" && module.exports) {
         try { hooks.renderFigures(null); } finally { observer.takeRecords(); ownRender = false; }
         return;
       }
-      const cut = cutReplayAt(model, at);
+      const cut = cutReplayAt(model, at, start);
       const sel = hooks.selection?.() || {};
       const attackerIds = Array.isArray(sel.attackerIds) && sel.attackerIds.length ? sel.attackerIds : null;
       const row = { id: null, job: "", name: record?.bossName || "" };
@@ -558,6 +575,7 @@ if (typeof module !== "undefined" && module.exports) {
       if (!model.damageTimed || durationMs() <= 0) return false;
       active = true;
       at = 0;
+      start = 0;
       geometry = null;
       progWidth = 0;
       panel.classList.add("isReplaying");
@@ -566,8 +584,38 @@ if (typeof module !== "undefined" && module.exports) {
       return true;
     };
 
+    // A chosen part of the fight (fightReport.js): the figures of only that,
+    // standing still. Playing or scrubbing goes back to a replay.
+    const leaveRange = () => {
+      start = 0;
+      if (!ranged) return;
+      ranged = false;
+      panel.classList.remove("isRanged");
+      hooks.onRange?.(null);
+    };
+    const setRange = (from, to) => {
+      const dur = durationMs() || Number(hooks.record?.()?.durationMs) || 0;
+      if (!(to > from) || (from <= 0 && to >= dur)) {
+        exit();
+        return false;
+      }
+      if (!enter()) return false;
+      if (playing) pause();
+      start = Math.max(0, from);
+      at = Math.min(dur, to);
+      ranged = true;
+      panel.classList.add("isRanged");
+      figuresPending = false;
+      lastFiguresTs = performance.now();
+      drawFigures();
+      paintControls();
+      paintTimeline();
+      return true;
+    };
+
     const exit = () => {
       const was = active;
+      leaveRange();
       active = false;
       playing = false;
       cutSeq++;
@@ -591,6 +639,9 @@ if (typeof module !== "undefined" && module.exports) {
     const play = () => {
       if (!active) {
         if (!enter()) return;
+      } else if (ranged) {
+        at = start;
+        leaveRange();
       } else if (at >= durationMs()) {
         at = 0;
       }
@@ -616,6 +667,7 @@ if (typeof module !== "undefined" && module.exports) {
 
     const seek = (ms) => {
       if (!active && !enter()) return;
+      leaveRange();
       at = Math.max(0, Math.min(durationMs(), Number(ms) || 0));
       follow();
       if (playing) {
@@ -700,6 +752,7 @@ if (typeof module !== "undefined" && module.exports) {
         return;
       }
       if (!active && !enter()) return;
+      leaveRange();
       at = Math.max(0, Math.min(durationMs(), Number(scrub.value) || 0));
       follow();
       if (!dragFrame) dragFrame = requestAnimationFrame(dragPaint);
@@ -815,7 +868,7 @@ if (typeof module !== "undefined" && module.exports) {
     syncPlayButton();
     syncAvailability();
     // details.js draws the moment again when the timeline's view moves.
-    return { repaint: () => paintTimeline() };
+    return { repaint: () => paintTimeline(), redraw: () => { if (active) drawFigures(); }, setRange, exit, seek, isActive: () => active };
   };
 
   window.fightReplay = { attach };

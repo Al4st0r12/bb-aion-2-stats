@@ -214,8 +214,14 @@ function show(value) {
 }
 api.onPetMap(show);
 api.onLanguageChanged((value) => { language = normalizeLanguage(value); applyStaticTranslations(document, language); render(); });
+function applyDesign(value) {
+  if (value) document.documentElement.dataset.design = value;
+  else delete document.documentElement.dataset.design;
+}
+api.onPetDesign(applyDesign);
 const initial = await api.loadPetMap();
 if (initial) {
+  applyDesign(initial.design);
   language = normalizeLanguage(initial.language);
   applyStaticTranslations(document, language);
   show(initial.pet);

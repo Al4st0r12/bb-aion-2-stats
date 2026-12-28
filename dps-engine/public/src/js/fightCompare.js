@@ -586,7 +586,13 @@ const attachCompare = ({ panel, record }) => {
       if (open && !panel.classList.contains("open")) reset();
     }).observe(panel, { attributes: true, attributeFilter: ["class"] });
   }
-  return { refresh: render, reset, isOpen: () => open };
+  // From the report's own tab.
+  const show = (on) => {
+    if (open === (on && !!record())) return;
+    setOpen(on && !!record());
+    render();
+  };
+  return { refresh: render, reset, show, isOpen: () => open };
 };
 
 if (typeof module !== "undefined" && module.exports) {

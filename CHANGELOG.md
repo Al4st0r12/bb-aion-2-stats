@@ -1,4 +1,20 @@
 # Änderungsprotokoll
+## 2.1.3 – Neuer Kampfbericht, 15 Designs und eingebaute Hilfe
+
+- Kampfdetails neu aufgebaut: Kennzahlen im Kopf und die Bereiche Übersicht, Skills, Verlauf & Buffs, Tode und Vergleich.
+- „Das fällt auf“ nennt nicht gebrochene Taumelleisten, Pausen, Tode und den stärksten Skill und führt per Klick zur Stelle.
+- Über die Schadenskurve ziehen wertet nur diesen Abschnitt aus.
+- Tode: letzte Monstertreffer der 10 Sekunden davor (für Kämpfe ab 2.1.3), geschätzter Schadensverlust, Sprung zum Zeitpunkt.
+- Vergleich mit früheren Kämpfen gegen denselben Boss oder zwischen zwei Spielern. Eigene Notizen und Marken, wählbare Spalten.
+- Sechs neue Designs: Sternennebel, Terminal, Chronik, Schmiede, Kirschblüte und Klartext, auch für die OBS-Quelle.
+- Die sechs älteren Designs sind neu gezeichnet: Abgrundblau, Shugo-Relikt, Dimensionsriss, Ewiger Frost, Smaragdtempel und Karmesinrot haben eigene Rahmen, Muster und Balken. Einstellungen, Verlauf und Kampfbericht übernehmen sie.
+- Drei neue Designs mit eigenen Figuren: Sturmfuchs (Volta), Mottenlaterne (Luma) und Quallenriff (Quilla).
+- Pet-Radar und Pet-Karte tragen dasselbe Design wie das DPS-Meter und wechseln sofort mit.
+- Wer als Farbschema „Klassenfarben“ wählt, sieht sie jetzt in jedem Design.
+- Hilfe in den DPS-Einstellungen: Fragezeichen mit Erklärung, Suche über alle Seiten, Seite „Hilfe“ mit häufigen Fragen.
+- Skills des Faustkämpfers hießen in Deutsch, Französisch, Spanisch, Portugiesisch und Russisch „???“. Sie zeigen jetzt den englischen Namen.
+- Die lokalen Versionshinweise stehen in [release-notes/v2.1.3.md](release-notes/v2.1.3.md).
+
 ## 2.1.2 – Pet-Radar ohne Meterangaben
 
 - Meter- und Richtungsangaben sind aus dem Pet-Radar, dem Favoriten-Alarm und der Karte entfernt, weil sie nicht zuverlässig stimmten.

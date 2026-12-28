@@ -50,6 +50,7 @@ contextBridge.exposeInMainWorld("bbAionStats", Object.freeze({
   closePetMap: function() { return ipcRenderer.invoke("pets:map-close"); },
   loadPetMap: function() { return ipcRenderer.invoke("pets:map"); },
   onPetMap: function(callback) { ipcRenderer.on("pets:map", function(_event, value) { callback(value); }); },
+  onPetDesign: function(callback) { ipcRenderer.on("pets:design", function(_event, value) { callback(value); }); },
   onPetView: function(callback) { ipcRenderer.on("pets:view", function(_event, value) { callback(value); }); },
   onPetSettings: function(callback) { ipcRenderer.on("pets:settings", function(_event, value) { callback(value); }); },
   onPetChanged: function(callback) { ipcRenderer.on("pets:changed", function() { callback(); }); },
