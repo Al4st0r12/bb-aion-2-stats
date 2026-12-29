@@ -18,6 +18,8 @@ const ARRIVALS_MS = 8_000;
 const STALE_POSITION_MS = 20_000;
 const FORGET_M = 200;
 const AREA_ROWS = 40;
+// How far a list without a name may be past a collection to be taken for it.
+const SAME_SOULS = 300;
 
 const whole = (value, max = 1e9) => {
   const number = Number(value);
@@ -55,6 +57,11 @@ export function cleanPetStore(input) {
     activeId: collections.some((c) => c.id === input?.activeId) ? input.activeId : null,
     // The run of the meter in which each collection was last confirmed.
     syncedRun: whole(input?.syncedRun, 1e14), syncedId: text(input?.syncedId, 60),
+    // The last list that came without a name, until it is said whose it is.
+    unowned: input?.unowned ? {
+      run: whole(input.unowned.run, 1e14), at: whole(input.unowned.at, 1e14),
+      levels: cleanCounts(input.unowned.levels, 20), points: cleanCounts(input.unowned.points, 1_000_000)
+    } : null,
     collections,
     session: {
       startedAt: whole(s.startedAt, 1e14), lastAt: whole(s.lastAt, 1e14), activeMs: whole(s.activeMs, 1e12),
@@ -132,16 +139,23 @@ function countsOf(event) {
 // name the account. A character seen before belongs where it was. A new one
 // joins a collection of its server only if its list is that collection or
 // further on (souls are never lost); otherwise it is another account's.
+const progressOf = (c) => [...new Set([...Object.keys(c.levels), ...Object.keys(c.points)])]
+  .reduce((sum, id) => sum + soulsDone(c.levels[id] || 0, c.points[id] || 0), 0);
+const continues = (counts, c) => progressOf(c) > 0 && Object.keys({ ...c.levels, ...c.points }).every((id) =>
+  soulsDone(counts.levels[id] || 0, counts.points[id] || 0) >= soulsDone(c.levels[id] || 0, c.points[id] || 0));
+
+// A list without a name: the one collection it continues, and only when it is
+// hardly past it. Another account's list differs far more.
+function sameCollection(store, counts) {
+  const near = store.collections.filter((c) => continues(counts, c) && progressOf(counts) - progressOf(c) <= SAME_SOULS);
+  return near.length === 1 ? near[0] : null;
+}
+
 function collectionFor(store, who, counts) {
   const onServer = store.collections.filter((c) => c.server === who.server);
   const known = onServer.find((c) => c.characters.includes(who.name));
   if (known || !counts) return known || null;
-  const match = onServer.find((c) => {
-    const pets = new Set([...Object.keys(c.levels), ...Object.keys(c.points)]);
-    const has = [...pets].filter((id) => soulsDone(c.levels[id] || 0, c.points[id] || 0) > 0);
-    return has.length > 0 && has.every((id) =>
-      soulsDone(counts.levels[id] || 0, counts.points[id] || 0) >= soulsDone(c.levels[id] || 0, c.points[id] || 0));
-  });
+  const match = onServer.find((c) => continues(counts, c));
   if (match) { match.characters.push(who.name); return match; }
   let number = 1;
   while (store.collections.some((c) => c.id === who.server + "-" + number)) number += 1;
@@ -194,16 +208,31 @@ export function applyPetEvents(store, file) {
     const who = text(event.who?.name, 60) && whole(event.who?.server, 9999)
       ? { name: text(event.who.name, 60), server: whole(event.who.server, 9999) } : null;
     if (event.type === "list") {
-      // Whose list it is must be known: it replaces a whole collection.
-      if (!who) continue;
       const counts = countsOf(event);
-      const collection = collectionFor(store, who, counts);
+      // Without a name it is kept until the meter says whose it is
+      // ("owner"), and shown at once where there is no doubt.
+      store.unowned = who ? null : { run, at, levels: { ...counts.levels }, points: { ...counts.points } };
+      const collection = who ? collectionFor(store, who, counts) : sameCollection(store, counts);
+      if (!collection) { store.syncedRun = 0; continue; }
       Object.assign(collection, counts, { syncedAt: at, updatedAt: at });
       store.activeId = collection.id;
       store.syncedRun = run;
       store.syncedId = collection.id;
       continue;
     }
+    if (event.type === "owner") {
+      const list = store.unowned;
+      store.unowned = null;
+      if (!who || list?.run !== run) continue;
+      const collection = collectionFor(store, who, list);
+      Object.assign(collection, { levels: list.levels, points: list.points, syncedAt: list.at, updatedAt: at });
+      store.activeId = collection.id;
+      store.syncedRun = run;
+      store.syncedId = collection.id;
+      continue;
+    }
+    // What comes before the name counts for the list it follows.
+    const unowned = who || store.unowned?.run !== run ? null : store.unowned;
     // Without a name: only while this run already has a confirmed collection.
     const collection = who ? collectionFor(store, who, null)
       : store.syncedRun === run ? store.collections.find((c) => c.id === store.syncedId) : null;
@@ -220,13 +249,18 @@ export function applyPetEvents(store, file) {
       for (const [pet, amount] of Array.isArray(event.souls) ? event.souls : []) {
         if (!isPetId(pet) || !whole(amount, 1000)) continue;
         session.souls[pet] = (session.souls[pet] || 0) + amount;
+        if (unowned) {
+          unowned.points[pet] = (unowned.points[pet] || 0) + amount;
+          levelUp(unowned, pet);
+        }
         if (!collection) continue;
         collection.points[pet] = (collection.points[pet] || 0) + amount;
         collection.lastGains[pet] = at;
         if (levelUp(collection, pet)) notice(pet);
       }
-    } else if (collection && isPetId(event.pet) && (event.type === "level" || event.type === "unlocked")) {
-      if (setLevel(collection, event.pet, whole(event.level, 20), event.type === "level")) notice(event.pet);
+    } else if (isPetId(event.pet) && (event.type === "level" || event.type === "unlocked")) {
+      if (unowned) setLevel(unowned, event.pet, whole(event.level, 20), event.type === "level");
+      if (collection && setLevel(collection, event.pet, whole(event.level, 20), event.type === "level")) notice(event.pet);
     }
     if (collection) {
       collection.updatedAt = Math.max(collection.updatedAt, at);
@@ -331,9 +365,8 @@ export function locate(around, now) {
 export function radarStatus({ enabled, live, store, now }) {
   if (!enabled) return "off";
   if (!live || Math.abs(now - whole(live.at, 1e14)) > LIVE_MAX_AGE_MS) return "no-meter";
-  if (!live.who) return "waiting";
   const collection = activeCollection(store, live);
-  if (!collection) return "waiting";
+  if (!collection || (!live.who && store.syncedRun !== live.session)) return "waiting";
   return store.syncedRun === live.session && store.syncedId === collection.id ? "live" : "saved";
 }
 

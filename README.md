@@ -6,7 +6,7 @@ BB-Aion 2 Stats zeigt dir unter Windows deine Charakterwerte, Ausrüstung, Seele
 
 [Zur Schritt-für-Schritt-Anleitung](#installation)
 
-[**Windows-Installer herunterladen · v2.1.3**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.3/BB-AION-2-Stats-Setup-2.1.3.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
+[**Windows-Installer herunterladen · v2.1.4**](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.4/BB-AION-2-Stats-Setup-2.1.4.exe) · [Alle Releases](https://github.com/Al4st0r12/bb-aion-2-stats/releases) · [Änderungsprotokoll](CHANGELOG.md)
 
 ## Programmvorschau
 
@@ -87,8 +87,8 @@ Die Screenshots sind Programmvorschauen mit **fiktiven Charakter- und Wertebeisp
 
 ### 1. Windows-App installieren
 
-1. Lade den [Windows-Installer für BB-Aion 2 Stats 2.1.3](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.3/BB-AION-2-Stats-Setup-2.1.3.exe) herunter. Der Link startet den Download direkt. Du brauchst weder ein GitHub-Konto noch Programmierwerkzeuge.
-2. Öffne im Ordner **Downloads** die Datei **BB-AION-2-Stats-Setup-2.1.3.exe**. Windows kann einen unbekannten Herausgeber anzeigen, da der Installer unsigniert ist. Prüfe vor dem Fortfahren, ob die Datei aus dem oben verlinkten GitHub-Release stammt.
+1. Lade den [Windows-Installer für BB-Aion 2 Stats 2.1.4](https://github.com/Al4st0r12/bb-aion-2-stats/releases/download/v2.1.4/BB-AION-2-Stats-Setup-2.1.4.exe) herunter. Der Link startet den Download direkt. Du brauchst weder ein GitHub-Konto noch Programmierwerkzeuge.
+2. Öffne im Ordner **Downloads** die Datei **BB-AION-2-Stats-Setup-2.1.4.exe**. Windows kann einen unbekannten Herausgeber anzeigen, da der Installer unsigniert ist. Prüfe vor dem Fortfahren, ob die Datei aus dem oben verlinkten GitHub-Release stammt.
 3. Wähle den Installationsordner oder übernimm den Vorschlag. Schließe die Installation ab und öffne **BB-AION 2 Stats** über das Startmenü.
 
 ### 2. Dein erstes Profil laden
@@ -189,6 +189,6 @@ Das Elgato Stream Deck Plugin ist ein **separates Projekt** und wird hier nicht 
 
 ## Lizenz, Herkunft und Spielinhalte
 
-Der Projektquellcode steht unter **GNU GPL-3.0-only**. Der DPS-Begleiter enthält abgeleiteten Quellcode aus [A2Tools DPS Meter](https://github.com/taengu/A2Tools-DPS-Meter), Snapshot 2.1.34. Die GPL-Lizenz, der konkrete Quellstand und die BB-AION-Änderungen sind im Repository dokumentiert. Details zu A2Tools, Spielgrafiken, Schrift und weiteren Drittinhalten stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) und `dps-engine/BB-AION-NOTICE.md`.
+Der Projektquellcode steht unter **GNU GPL-3.0-only**. Der DPS-Begleiter enthält abgeleiteten Quellcode aus [A2Tools DPS Meter](https://github.com/taengu/A2Tools-DPS-Meter), Snapshot 2.1.44. Die GPL-Lizenz, der konkrete Quellstand und die BB-AION-Änderungen sind im Repository dokumentiert. Details zu A2Tools, Spielgrafiken, Schrift und weiteren Drittinhalten stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) und `dps-engine/BB-AION-NOTICE.md`.
 
 AION-2-Namen, Klassen- und Eventgrafiken gehören NCSOFT beziehungsweise den jeweiligen Rechteinhabern. Sie werden zur Kennzeichnung der Spielinhalte verwendet und sind nicht durch die GPL lizenziert. Das Elgato Stream-Deck-Plugin bleibt ein separates Projekt.

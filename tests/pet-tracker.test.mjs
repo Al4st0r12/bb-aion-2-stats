@@ -349,3 +349,32 @@ test("a favourite nearby is announced once, and again only after it was away", (
   assert.equal(at(60, { favourite: false }).length, 0);
   assert.equal(at(60, { state: "complete" }).length, 0);
 });
+
+test("the whole list counts at once, also before the game has named the character", () => {
+  const store = fresh();
+  feed(store, [list(1, A, [[1005, 2], [1007, 1]], [[1005, 40]])]);
+  const nameless = { format: 1, session: 200, at: 50_000, who: null, gameActive: true };
+  const status = () => radarStatus({ enabled: true, live: nameless, store, now: 50_000 });
+  assert.equal(status(), "waiting", "a new run has not confirmed anything");
+  feed(store, [list(1, null, [[1005, 2], [1007, 2]], [[1005, 60]])], 200);
+  assert.equal(status(), "live");
+  assert.deepEqual([store.collections[0].levels[1007], store.collections[0].points[1005]], [2, 60]);
+  feed(store, [souls(2, null, [[1005, 5]]), { seq: 3, at: 3_000, who: A, type: "owner" }], 200);
+  assert.equal(store.collections.length, 1);
+  assert.equal(store.collections[0].points[1005], 65, "counted once");
+  assert.equal(store.unowned, null);
+});
+
+test("a list without a name that fits no collection waits for its owner and touches no other", () => {
+  let store = fresh();
+  feed(store, [list(1, A, [[1005, 1]])]);
+  const before = JSON.stringify(store.collections);
+  const far = Array.from({ length: 20 }, (_, i) => [1005 + i, 3]);
+  feed(store, [list(1, null, far), souls(2, null, [[1090, 6]])], 200);
+  assert.equal(JSON.stringify(store.collections), before, "far past it: another account's");
+  store = cleanPetStore(JSON.parse(JSON.stringify(store)));
+  feed(store, [{ seq: 3, at: 3_000, who: { name: "Neu", server: 2301 }, type: "owner" }], 200);
+  assert.equal(JSON.stringify([store.collections[0]]), before);
+  assert.deepEqual([store.collections[1].server, store.collections[1].levels[1090], store.collections[1].points[1090]], [2301, 1, 1]);
+  assert.equal(store.activeId, store.collections[1].id);
+});

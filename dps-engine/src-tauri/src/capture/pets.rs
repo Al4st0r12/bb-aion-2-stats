@@ -35,6 +35,10 @@ use crate::capture::stream_processor::read_varint;
 const SETTLE_MS: i64 = 600;
 /// An event whose character stays unknown this long goes out without one.
 const NAME_WAIT_MS: i64 = 30_000;
+/// A whole list doesn't wait that long: the game sends it only at login and
+/// on a map load, and with the meter started later your name may come first
+/// with a kill's loot. It goes out without a name, and `Owner` follows.
+const LIST_WAIT_MS: i64 = 2_000;
 const MAX_EVENTS: usize = 600;
 /// Whole lists are large and each replaces the last.
 const MAX_LISTS: usize = 4;
@@ -55,6 +59,8 @@ pub enum PetEvent {
     Souls { souls: Vec<(u32, u32)> },
     Level { pet: u32, level: u32 },
     Unlocked { pet: u32, level: u32 },
+    /// Whose the last list that went out without a name is.
+    Owner,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -314,6 +320,8 @@ struct Inner {
     around_rev: u64,
     seq: u64,
     waiting: VecDeque<(i64, PetEvent)>,
+    /// The last list went out without a name.
+    unowned: bool,
     events: VecDeque<Numbered>,
     map: Option<u32>,
     me: Option<Me>,
@@ -448,12 +456,24 @@ impl Feed {
     /// `who`: that character, None while a login is under way or unknown.
     pub fn settle(&self, now: i64, who: Option<Who>) {
         let mut inner = self.inner.lock();
-        while let Some((at, _)) = inner.waiting.front() {
+        // Not while a newer list waits: that may be another character's.
+        if inner.unowned && who.is_some() && !inner.waiting.iter().any(|(_, e)| matches!(e, PetEvent::List { .. })) {
+            inner.waiting.push_front((now - SETTLE_MS, PetEvent::Owner));
+        }
+        while let Some((at, event)) = inner.waiting.front() {
             let age = now - at;
-            if age < SETTLE_MS || (who.is_none() && age < NAME_WAIT_MS) {
+            let list = matches!(event, PetEvent::List { .. });
+            // After a list without a name, what follows belongs to it.
+            let wait = if list || inner.unowned { LIST_WAIT_MS } else { NAME_WAIT_MS };
+            if age < SETTLE_MS || (who.is_none() && age < wait) {
                 break;
             }
             let Some((at, event)) = inner.waiting.pop_front() else { break };
+            if list {
+                inner.unowned = who.is_none();
+            } else if event == PetEvent::Owner {
+                inner.unowned = false;
+            }
             inner.seq += 1;
             inner.events_rev += 1;
             let numbered = Numbered { seq: inner.seq, at, who: who.clone(), event };
@@ -564,6 +584,35 @@ mod tests {
         f.frame(&souls(&[(1005, 1)]), 1_000, || None);
         f.settle(1_000 + NAME_WAIT_MS, None);
         assert_eq!(f.events_since(rev).unwrap().1[1].who, None);
+    }
+
+    #[test]
+    fn a_list_does_not_wait_for_a_kill_to_name_you() {
+        let f = Feed::default();
+        let list = include_bytes!("genus_sample.bin");
+        f.frame(list, 0, || None);
+        f.settle(1_000, None);
+        assert!(f.events_since(0).is_none(), "a login names you within moments");
+        f.settle(LIST_WAIT_MS, None);
+        f.frame(&souls(&[(1005, 1)]), 5_000, || None);
+        f.settle(7_000, None);
+        let (rev, events) = f.events_since(0).unwrap();
+        assert!(matches!(events[0].event, PetEvent::List { .. }) && events[0].who.is_none());
+        assert!(matches!(events[1].event, PetEvent::Souls { .. }) && events[1].who.is_none());
+        f.settle(9_000, who("A", 1301));
+        f.settle(9_250, who("A", 1301));
+        let (rev, events) = f.events_since(rev).unwrap();
+        assert_eq!(events.len(), 3, "said once");
+        assert_eq!((&events[2].event, events[2].who.clone()), (&PetEvent::Owner, who("A", 1301)));
+        // The next login's list is never given to who played before.
+        f.frame(list, 20_000, || None);
+        f.settle(22_000, None);
+        f.frame(list, 23_000, || None);
+        f.settle(23_100, who("B", 1301));
+        assert_eq!(f.events_since(rev).unwrap().1.len(), 4, "a newer list waits");
+        f.settle(23_600, who("B", 1301));
+        let last = f.events_since(rev).unwrap().1.pop().unwrap();
+        assert!(matches!(last.event, PetEvent::List { .. }) && last.who == who("B", 1301));
     }
 
     #[test]

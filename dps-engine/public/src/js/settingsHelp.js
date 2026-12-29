@@ -53,14 +53,23 @@
     for (const label of pane.querySelectorAll(LABELS)) {
       if (marks.has(label) || label.closest(".bbDesignPreviewMeter,.settingsHelp") || !explain(label)) continue;
       const row = rowOf(label);
-      const button = el("button", "settingsHelpButton", "?");
-      button.type = "button";
+      // Not a <button>: a <label> passes every click to the first button or
+      // field in it, so one before the switch would take the switch's clicks.
+      const button = el("span", "settingsHelpButton", "?");
+      button.setAttribute("role", "button");
+      button.tabIndex = 0;
       const text = el("p", "settingsHelpText");
       text.id = `settingsHelp-${(count += 1)}`;
       button.setAttribute("aria-controls", text.id);
       const mark = { button, text, label, row };
       button.addEventListener("click", (event) => {
         // Inside a <label>, a click would also flip its switch.
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(mark, text.hidden);
+      });
+      button.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         event.stopPropagation();
         setOpen(mark, text.hidden);
@@ -112,7 +121,7 @@
     row.classList.add("isFound");
     const mark = marks.get(label);
     if (mark) setOpen(mark, true);
-    (row.querySelector("input:not([disabled]),select,button:not(.settingsHelpButton)") || mark?.button)?.focus({ preventScroll: true });
+    (row.querySelector("input:not([disabled]),select,button") || mark?.button)?.focus({ preventScroll: true });
   };
   const fold = (text) => text.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const search = () => {

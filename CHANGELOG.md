@@ -1,4 +1,10 @@
 # Änderungsprotokoll
+## 2.1.4 – Hotfix: DPS-Einstellungen und Pet-Liste
+
+- Die Schalter in den DPS-Einstellungen lassen sich wieder umlegen, auch „Schwebende Zahlen anzeigen“. In 2.1.3 fing das neue Fragezeichen die Klicks ab.
+- Die vollständige Pet-Liste wird sofort übernommen, wenn das Spiel sie schickt. Bisher ging sie verloren, solange der Charaktername noch nicht bekannt war, und die Pets aktualisierten sich erst nach einem Kill.
+- Die lokalen Versionshinweise stehen in [release-notes/v2.1.4.md](release-notes/v2.1.4.md).
+
 ## 2.1.3 – Neuer Kampfbericht, 15 Designs und eingebaute Hilfe
 
 - Kampfdetails neu aufgebaut: Kennzahlen im Kopf und die Bereiche Übersicht, Skills, Verlauf & Buffs, Tode und Vergleich.

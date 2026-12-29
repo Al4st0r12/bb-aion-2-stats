@@ -26,3 +26,10 @@ test("explanations and links to settings name labels that exist", () => {
   const made = read("public/src/js/damageNumbersSettings.js") + page;
   for (const [, key] of script.matchAll(/"((?:settings|bbDesign|help)\.[\w.]+)"/g)) assert.ok(made.includes(key), key);
 });
+
+test("the question mark cannot take a switch's clicks", () => {
+  // Inside a <label> a <button> before the checkbox becomes what the label
+  // operates: in 2.1.3 no switch in Settings could be clicked.
+  assert.doesNotMatch(script, /el\("button", "settingsHelpButton"/);
+  assert.match(script, /el\("span", "settingsHelpButton"/);
+});
